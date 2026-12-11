@@ -164,8 +164,25 @@
   }
   applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
   document.querySelectorAll("[data-theme-toggle]").forEach((b) =>
-    b.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"))
+    b.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      trackEvent("design-umgeschaltet", { modus: next, seite: "/shop" });
+    })
   );
+
+  document.addEventListener("click", (e) => {
+    const a = e.target?.closest?.("a[href]");
+    if (!a) return;
+    const href = (a.getAttribute("href") || "").trim();
+    if (/instagram\.com/i.test(href)) {
+      trackEvent("instagram-klick", { seite: "/shop" });
+    } else if (/^mailto:/i.test(href)) {
+      trackEvent("email-klick", { seite: "/shop" });
+    } else if (/^https:\/\/zweierlei\.studio\/?$/i.test(href)) {
+      trackEvent("studio-website-klick", { seite: "/shop" });
+    }
+  });
 
   function closeDrawers() {
     cartDrawer.classList.remove("is-open");
