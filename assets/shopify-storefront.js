@@ -9,6 +9,7 @@
     shopDomain: "zweierlei.myshopify.com",
     apiVersion: "2026-07",
     cartStorageKey: "zweierlei_shopify_cart_id_v1",
+    wishlistStorageKey: "zweierlei_wishlist_v1",
     taxNote: "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Zzgl. Versandkosten.",
     shippingSummary: "Standardversand innerhalb Deutschlands: 5,99 € (ab 55,00 € versandkostenfrei). Expressversand: 9,99 €.",
     colorGroups: [
@@ -32,6 +33,7 @@
   const headerLeft = document.querySelector("[data-header-left]");
   const backdrop = document.querySelector("[data-drawer-backdrop]");
   const cartDrawer = document.querySelector("[data-cart-drawer]");
+  const wishlistDrawer = document.querySelector("[data-wishlist-drawer]");
   const checkoutBtn = document.querySelector("[data-checkout-btn]");
   const cartFeedback = document.querySelector("[data-cart-feedback]");
   const lightbox = document.querySelector("[data-lightbox]");
@@ -46,6 +48,23 @@
   let cartBusy = false;
   let filterColor = "alle";
   let filterForm = "alle";
+  let wishlist = loadWishlist();
+
+  function loadWishlist() {
+    try {
+      const raw = localStorage.getItem(CONFIG.wishlistStorageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+  function saveWishlist() {
+    try { localStorage.setItem(CONFIG.wishlistStorageKey, JSON.stringify(wishlist)); } catch {}
+  }
+  function isWished(handle) {
+    return wishlist.includes(handle);
+  }
 
   const esc = (s) =>
     String(s ?? "")
@@ -94,23 +113,39 @@
     b.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"))
   );
 
+  function closeDrawers() {
+    cartDrawer.classList.remove("is-open");
+    cartDrawer.setAttribute("aria-hidden", "true");
+    if (wishlistDrawer) {
+      wishlistDrawer.classList.remove("is-open");
+      wishlistDrawer.setAttribute("aria-hidden", "true");
+    }
+    backdrop.classList.remove("is-open");
+    document.body.classList.remove("drawer-open");
+  }
   function openCart() {
+    closeDrawers();
     cartDrawer.classList.add("is-open");
     cartDrawer.setAttribute("aria-hidden", "false");
     backdrop.classList.add("is-open");
     document.body.classList.add("drawer-open");
   }
-  function closeCart() {
-    cartDrawer.classList.remove("is-open");
-    cartDrawer.setAttribute("aria-hidden", "true");
-    backdrop.classList.remove("is-open");
-    document.body.classList.remove("drawer-open");
+  function openWishlist() {
+    if (!wishlistDrawer) return;
+    closeDrawers();
+    renderWishlistUI();
+    wishlistDrawer.classList.add("is-open");
+    wishlistDrawer.setAttribute("aria-hidden", "false");
+    backdrop.classList.add("is-open");
+    document.body.classList.add("drawer-open");
   }
+  const closeCart = closeDrawers;
   document.querySelectorAll("[data-open-cart]").forEach((b) => b.addEventListener("click", openCart));
-  document.querySelectorAll("[data-drawer-close]").forEach((b) => b.addEventListener("click", closeCart));
-  backdrop.addEventListener("click", closeCart);
+  document.querySelectorAll("[data-open-wishlist]").forEach((b) => b.addEventListener("click", openWishlist));
+  document.querySelectorAll("[data-drawer-close]").forEach((b) => b.addEventListener("click", closeDrawers));
+  backdrop.addEventListener("click", closeDrawers);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeCart();
+    if (e.key === "Escape") closeDrawers();
   });
   lightbox.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", () => lightbox.close()));
   lightbox.addEventListener("click", (e) => {
@@ -315,7 +350,7 @@
   }
 
   checkoutBtn?.addEventListener("click", () => {
-    if (!cart?.checkoutUrl) return;
+    if (!cart?.checkoutUrl || !(cart?.lines?.nodes?.length)) return;
     try {
       const url = new URL(cart.checkoutUrl);
       const validHost = url.hostname === CONFIG.shopDomain || url.hostname.endsWith(".shopify.com");
@@ -349,6 +384,95 @@
       const added = inCart.has(pdpBtn.dataset.pdpVariant);
       pdpBtn.textContent = added ? "Im Warenkorb" : "In den Warenkorb";
     }
+    if (wishlistDrawer?.classList.contains("is-open")) {
+      renderWishlistUI();
+    }
+  }
+
+  function syncWishButtons() {
+    const activeHandles = catalogLoaded
+      ? wishlist.filter((h) => catalog.some((p) => p.handle === h))
+      : wishlist;
+    const count = activeHandles.length;
+    document.querySelectorAll("[data-wish-count]").forEach((el) => {
+      el.textContent = `(${count})`;
+      el.hidden = count === 0;
+    });
+    document.querySelectorAll("[data-open-wishlist]").forEach((btn) => {
+      btn.dataset.hasItems = String(count > 0);
+    });
+    document.querySelectorAll("[data-wish-handle]").forEach((btn) => {
+      const wished = isWished(btn.dataset.wishHandle);
+      btn.dataset.wished = String(wished);
+      btn.setAttribute("aria-pressed", String(wished));
+      const label = btn.querySelector("[data-wish-label]");
+      if (label) label.textContent = wished ? "Gemerkt" : "Merken";
+    });
+  }
+
+  function toggleWish(handle) {
+    if (!handle) return;
+    if (isWished(handle)) {
+      wishlist = wishlist.filter((h) => h !== handle);
+    } else {
+      wishlist = [handle, ...wishlist];
+    }
+    saveWishlist();
+    syncWishButtons();
+    if (wishlistDrawer?.classList.contains("is-open")) {
+      renderWishlistUI();
+    }
+  }
+
+  function renderWishlistUI() {
+    const body = document.querySelector("[data-wishlist-drawer-body]");
+    if (!body) return;
+    const items = wishlist
+      .map((h) => catalog.find((p) => p.handle === h))
+      .filter(Boolean);
+
+    if (!items.length) {
+      body.innerHTML = `<div class="sig-empty"><p>Deine Merkliste ist noch leer.</p><p style="font-size:12.5px;color:var(--muted);max-width:28ch;margin:0 auto;">Tippe auf das kleine Herz an einem Paar, um es dir hier zu merken.</p></div>`;
+      return;
+    }
+
+    const inCart = cartVariantIds();
+    body.innerHTML = `<ul class="sig-cart-list">${items
+      .map((p) => {
+        const imgUrl = p.images?.nodes?.[0]?.url || p.featuredImage?.url || "";
+        const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
+        const price = variant?.price || p.priceRange?.minVariantPrice;
+        const avail = Boolean(p.availableForSale && variant?.availableForSale);
+        const alreadyInCart = Boolean(variant?.id && inCart.has(variant.id));
+        return `
+          <li class="sig-cart-item">
+            <a class="sig-cart-item__img" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="Ohrringe">` : ""}</a>
+            <div class="sig-cart-item__body">
+              <a class="sig-cart-item__title" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${esc(formatMoney(price))}</a>
+              <span class="sig-cart-item__price">${avail ? "Einzelstück · verfügbar" : "Dieses Einzelstück ist vergeben"}</span>
+              <div class="sig-wish-actions">
+                ${
+                  avail
+                    ? `<button class="sig-wish-add" type="button" data-wish-to-cart="${esc(variant.id)}" ${alreadyInCart ? "disabled" : ""}>${alreadyInCart ? "Im Warenkorb ✓" : "In den Warenkorb"}</button>`
+                    : ""
+                }
+                <button class="sig-remove" type="button" data-remove-wish="${esc(p.handle)}">Entfernen</button>
+              </div>
+            </div>
+          </li>`;
+      })
+      .join("")}</ul>`;
+
+    body.querySelectorAll("[data-remove-wish]").forEach((b) =>
+      b.addEventListener("click", () => toggleWish(b.dataset.removeWish))
+    );
+    body.querySelectorAll("[data-wish-to-cart]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        await addVariantToCart(b.dataset.wishToCart, true);
+      })
+    );
+    body.querySelectorAll("[data-drawer-nav]").forEach((a) => a.addEventListener("click", closeDrawers));
   }
 
   function renderCartUI() {
@@ -366,10 +490,14 @@
       body.innerHTML = `<div class="sig-empty"><p>Dein Warenkorb ist noch leer.</p><a class="sig-btn sig-btn--secondary" href="#/" data-close-empty>Stücke ansehen</a></div>`;
       body.querySelector("[data-close-empty]")?.addEventListener("click", closeCart);
       foot.hidden = true;
+      if (sub) sub.textContent = "0,00 €";
+      if (checkoutBtn) checkoutBtn.disabled = true;
+      if (cartFeedback) cartFeedback.textContent = "";
       return;
     }
 
     foot.hidden = false;
+    if (checkoutBtn) checkoutBtn.disabled = false;
     sub.textContent = formatMoney(cart.cost?.subtotalAmount);
 
     body.innerHTML = `<ul class="sig-cart-list">${lines
@@ -412,9 +540,16 @@
             ${primary ? `<img class="sig-card__img" src="${esc(primary.url)}" alt="${esc(primary.altText || p.title)}" loading="lazy">` : ""}
             ${secondary ? `<img class="sig-card__img sig-card__img--alt" src="${esc(secondary.url)}" alt="${esc(secondary.altText || p.title)}" loading="lazy">` : ""}
           </a>
+          <button class="sig-wish-btn" type="button" data-wish-handle="${esc(p.handle)}" data-wished="${isWished(p.handle)}" aria-pressed="${isWished(p.handle)}" aria-label="Auf die Merkliste">
+            <span class="sig-wish-btn__box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
           ${
             variant?.availableForSale
-              ? `<button class="sig-quick-add" type="button" data-quick-variant="${esc(variant.id)}" aria-label="${esc(p.title)} in den Warenkorb">
+              ? `<button class="sig-quick-add" type="button" data-quick-variant="${esc(variant.id)}" aria-label="In den Warenkorb">
                   <span class="sig-quick-add__box">+</span>
                 </button>`
               : ""
@@ -529,7 +664,11 @@
     mainEl.querySelectorAll("[data-quick-variant]").forEach((b) =>
       b.addEventListener("click", () => addVariantToCart(b.dataset.quickVariant, false))
     );
+    mainEl.querySelectorAll("[data-wish-handle]").forEach((b) =>
+      b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
+    );
     syncQuickButtons();
+    syncWishButtons();
   }
 
   function renderProduct(handle) {
@@ -576,7 +715,15 @@
 
             <div class="sig-pdp__info">
               <div class="sig-pdp__head">
-                <h1 class="sig-pdp__price">${esc(formatMoney(price))}</h1>
+                <div class="sig-pdp__head-row">
+                  <h1 class="sig-pdp__price">${esc(formatMoney(price))}</h1>
+                  <button class="sig-pdp__wish-btn" type="button" data-wish-handle="${esc(p.handle)}" data-wished="${isWished(p.handle)}" aria-pressed="${isWished(p.handle)}" aria-label="Auf die Merkliste">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                    <span data-wish-label>${isWished(p.handle) ? "Gemerkt" : "Merken"}</span>
+                  </button>
+                </div>
                 <p class="sig-pdp__tax">${esc(CONFIG.taxNote)}</p>
               </div>
 
@@ -660,7 +807,11 @@
     mainEl.querySelectorAll("[data-quick-variant]").forEach((b) =>
       b.addEventListener("click", () => addVariantToCart(b.dataset.quickVariant, false))
     );
+    mainEl.querySelectorAll("[data-wish-handle]").forEach((b) =>
+      b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
+    );
     syncQuickButtons();
+    syncWishButtons();
   }
 
   function renderRoute() {
@@ -678,6 +829,7 @@
       if (window.__zweierleiGateReady) await window.__zweierleiGateReady;
       await Promise.all([loadCatalog(), restoreCart()]);
       renderCartUI();
+      syncWishButtons();
       renderRoute();
     } catch (err) {
       mainEl.innerHTML = `<div class="sig-empty"><p>${esc(err.message || "Shop konnte nicht geladen werden.")}</p><button class="sig-btn sig-btn--secondary" type="button" onclick="location.reload()">Erneut versuchen</button></div>`;
