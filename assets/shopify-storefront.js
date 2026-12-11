@@ -377,12 +377,11 @@
         const m = line.merchandise;
         const imgUrl = m.image?.url || m.product?.featuredImage?.url || "";
         const handle = m.product?.handle || "";
-        const title = m.product?.title || "Ohrringe";
         return `
           <li class="sig-cart-item">
-            <div class="sig-cart-item__img">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(title)}">` : ""}</div>
+            <div class="sig-cart-item__img">${imgUrl ? `<img src="${esc(imgUrl)}" alt="Ohrringe">` : ""}</div>
             <div class="sig-cart-item__body">
-              <a class="sig-cart-item__title" href="#/stueck/${esc(handle)}" data-drawer-nav>${esc(title)}</a>
+              <a class="sig-cart-item__title" href="#/stueck/${esc(handle)}" data-drawer-nav>Ohrringe</a>
               <span class="sig-cart-item__price">${esc(formatMoney(line.cost?.totalAmount || m.price))}</span>
               <div class="sig-cart-item__foot">
                 <span>${line.quantity}× Einzelstück</span>
@@ -577,8 +576,7 @@
 
             <div class="sig-pdp__info">
               <div class="sig-pdp__head">
-                <h1 class="sig-pdp__title">${esc(p.title)}</h1>
-                <div class="sig-pdp__price">${esc(formatMoney(price))}</div>
+                <h1 class="sig-pdp__price">${esc(formatMoney(price))}</h1>
                 <p class="sig-pdp__tax">${esc(CONFIG.taxNote)}</p>
               </div>
 
@@ -598,13 +596,6 @@
 
               <div class="sig-accordions">
                 <details class="sig-acc" open>
-                  <summary>Beschreibung &amp; Material</summary>
-                  <div class="sig-acc__body">
-                    <div class="shopify-rte">${safeHtml(p.descriptionHtml) || `<p>${esc(p.description || "Handgefertigtes Einzelstück aus Polymer Clay.")}</p>`}</div>
-                  </div>
-                </details>
-
-                <details class="sig-acc">
                   <summary>Versand</summary>
                   <div class="sig-acc__body"><p>${esc(CONFIG.shippingSummary)}</p></div>
                 </details>
@@ -647,8 +638,8 @@
     mainEl.querySelector("[data-zoom]")?.addEventListener("click", () => {
       if (!mainImg) return;
       lightboxImg.src = mainImg.src;
-      lightboxImg.alt = mainImg.alt;
-      lightboxTitle.textContent = p.title;
+      lightboxImg.alt = "Detailansicht";
+      lightboxTitle.textContent = "Detailansicht";
       lightbox.showModal();
     });
 
