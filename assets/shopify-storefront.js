@@ -732,11 +732,13 @@
     mainEl.querySelectorAll("[data-color]").forEach((b) =>
       b.addEventListener("click", () => {
         filterColor = b.dataset.color;
+        if (filterColor !== "alle") trackEvent("filter-genutzt", { typ: "farbe", wert: filterColor });
         renderGallery();
       })
     );
     mainEl.querySelector("[data-form]")?.addEventListener("change", (e) => {
       filterForm = e.target.value;
+      if (filterForm !== "alle") trackEvent("filter-genutzt", { typ: "form", wert: filterForm });
       renderGallery();
     });
     mainEl.querySelector("[data-reset]")?.addEventListener("click", () => {
@@ -919,10 +921,12 @@
       const ta = shareBody.querySelector("[data-wish-textarea]");
       const fb = shareBody.querySelector("[data-share-feedback]");
       shareBody.querySelector("[data-wish-send-wa]")?.addEventListener("click", () => {
+        trackEvent("wunsch-gesendet", { kanal: "whatsapp", sku: skuFromHandle(p.handle) });
         const msg = ta?.value || defaultWish;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
       shareBody.querySelector("[data-wish-copy-msg]")?.addEventListener("click", async () => {
+        trackEvent("wunsch-gesendet", { kanal: "kopiert", sku: skuFromHandle(p.handle) });
         const ok = await copyTextSafe(ta?.value || defaultWish);
         if (fb) fb.textContent = ok ? "Nachricht kopiert ✓" : "Konnte nicht kopiert werden.";
       });
@@ -1024,15 +1028,18 @@
 
       const fb = shareBody.querySelector("[data-share-feedback]");
       shareBody.querySelector("[data-share-wa]")?.addEventListener("click", () => {
+        trackEvent("auswahl-geteilt", { kanal: "whatsapp", anzahl: items.length });
         const msg = `Meine ZWEIERLEI-Auswahl (${countLabel}):\n${url}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
       shareBody.querySelector("[data-share-copy]")?.addEventListener("click", async () => {
+        trackEvent("auswahl-geteilt", { kanal: "link", anzahl: items.length });
         const ok = await copyTextSafe(url);
         if (fb) fb.textContent = ok ? "Link kopiert ✓" : "Link konnte nicht kopiert werden.";
       });
       shareBody.querySelector("[data-share-wish]")?.addEventListener("click", renderWishComposer);
       shareBody.querySelector("[data-share-native]")?.addEventListener("click", async () => {
+        trackEvent("auswahl-geteilt", { kanal: "system", anzahl: items.length });
         try {
           await navigator.share({
             title: `ZWEIERLEI — Meine Auswahl (${countLabel})`,
@@ -1069,10 +1076,12 @@
       const ta = shareBody.querySelector("[data-wish-textarea]");
       const fb = shareBody.querySelector("[data-share-feedback]");
       shareBody.querySelector("[data-wish-send-wa]")?.addEventListener("click", () => {
+        trackEvent("auswahl-geteilt", { kanal: "wunschliste-whatsapp", anzahl: items.length });
         const msg = ta?.value || defaultWish;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
       shareBody.querySelector("[data-wish-copy-msg]")?.addEventListener("click", async () => {
+        trackEvent("auswahl-geteilt", { kanal: "wunschliste-kopiert", anzahl: items.length });
         const ok = await copyTextSafe(ta?.value || defaultWish);
         if (fb) fb.textContent = ok ? "Nachricht kopiert ✓" : "Konnte nicht kopiert werden.";
       });
@@ -1250,6 +1259,9 @@
         mainImg.src = t.dataset.src;
         mainImg.alt = t.dataset.alt;
         mainEl.querySelectorAll("[data-thumb]").forEach((x) => x.classList.toggle("is-active", x === t));
+        if (String(t.dataset.src || "").includes("/tragebilder/")) {
+          trackEvent("tragebild-angesehen", { sku: skuFromHandle(p.handle) });
+        }
       })
     );
 
