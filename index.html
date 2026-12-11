@@ -41,7 +41,7 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="assets/shop.css?v=11">
+  <link rel="stylesheet" href="assets/shop.css?v=12">
 </head>
 <body>
   <a class="skip-link" href="#MainContent">Direkt zum Inhalt</a>
@@ -187,6 +187,18 @@
     </div>
   </aside>
 
+  <!-- Share Bottom Sheet (Dieses Stück teilen + Als Wunsch verschicken) -->
+  <aside id="ShareSheet" class="sig-sheet" data-share-sheet aria-hidden="true" aria-label="Dieses Stück teilen">
+    <div class="sig-sheet__head">
+      <div>
+        <h2 class="sig-drawer__title" data-share-heading>Dieses Stück teilen</h2>
+        <p class="sig-sheet__sub" data-share-sub>Manche Dinge sind zu schön, um sie für sich zu behalten.</p>
+      </div>
+      <button class="sig-icon-btn" type="button" data-drawer-close aria-label="Schließen">✕</button>
+    </div>
+    <div class="sig-sheet__body" data-share-body></div>
+  </aside>
+
   <!-- Detail Lightbox -->
   <dialog class="sig-modal" data-lightbox aria-label="Detailansicht">
     <div class="sig-modal__head">
@@ -214,6 +226,6 @@
   </div>
 
   <script src="assets/preview-gate.js?v=2"></script>
-  <script src="assets/shopify-storefront.js?v=10"></script>
+  <script src="assets/shopify-storefront.js?v=11"></script>
 </body>
 </html>

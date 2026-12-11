@@ -1485,4 +1485,248 @@ html[data-theme="dark"] .sig-wish-btn__box {
   font-size: 12px;
 }
 
+/* === Dezente Produktseiten-Aktionen (Merken & Teilen unter Warenkorb) === */
+.sig-pdp__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 6px 0 4px;
+}
+
+.sig-pdp__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 6px 10px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.16s ease, opacity 0.16s ease;
+}
+
+.sig-pdp__action:hover {
+  color: var(--ink);
+}
+
+.sig-pdp__action[data-wished="true"] {
+  color: var(--ink);
+}
+
+.sig-pdp__action[data-wished="true"] svg path {
+  fill: #c95d63;
+  stroke: #c95d63;
+}
+
+/* === Share Bottom Sheet (mobil von unten, Desktop zentriertes ruhiges Modal) === */
+.sig-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 105;
+  background: var(--surface);
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  transform: translateY(105%);
+  visibility: hidden;
+  transition: transform 0.28s var(--ease), visibility 0s linear 0.28s;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.sig-sheet.is-open {
+  transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s, 0s;
+}
+
+.sig-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sig-sheet__sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.sig-sheet__body {
+  padding: 16px 22px 24px;
+  display: grid;
+  gap: 10px;
+}
+
+.sig-share-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.sig-share-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.sig-share-item:last-child {
+  border-bottom: 0;
+}
+
+.sig-share-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 2px;
+  text-align: left;
+  color: var(--ink);
+  transition: opacity 0.16s ease;
+}
+
+.sig-share-row:hover {
+  opacity: 0.72;
+}
+
+.sig-share-row__icon {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.sig-share-row__text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+
+.sig-share-row__title {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sig-share-row__desc {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.sig-share-feedback {
+  margin: 4px 0 0;
+  min-height: 18px;
+  font-size: 12px;
+  color: var(--ok);
+  text-align: center;
+}
+
+.sig-wish-compose {
+  display: grid;
+  gap: 14px;
+}
+
+.sig-wish-preview {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.sig-wish-preview img {
+  width: 54px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.sig-wish-preview__meta {
+  display: grid;
+  gap: 2px;
+  font-size: 12.5px;
+}
+
+.sig-wish-preview__meta strong {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.sig-wish-preview__meta span {
+  color: var(--muted);
+}
+
+.sig-share__textarea {
+  width: 100%;
+  min-height: 116px;
+  padding: 12px 14px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  resize: vertical;
+  border-radius: 0;
+}
+
+.sig-share__textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.sig-wish-compose__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sig-share-link-btn {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 6px 0;
+}
+
+.sig-share-link-btn:hover {
+  color: var(--ink);
+}
+
+@media (min-width: 640px) {
+  .sig-sheet {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    width: min(92vw, 440px);
+    border: 1px solid var(--line);
+    transform: translate(-50%, -46%);
+    opacity: 0;
+    transition: transform 0.24s var(--ease), opacity 0.2s ease, visibility 0s linear 0.24s;
+  }
+
+  .sig-sheet.is-open {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+    transition-delay: 0s, 0s, 0s;
+  }
+}
+
 

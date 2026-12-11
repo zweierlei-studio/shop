@@ -59,6 +59,10 @@
   const backdrop = document.querySelector("[data-drawer-backdrop]");
   const cartDrawer = document.querySelector("[data-cart-drawer]");
   const wishlistDrawer = document.querySelector("[data-wishlist-drawer]");
+  const shareSheet = document.querySelector("[data-share-sheet]");
+  const shareHeading = document.querySelector("[data-share-heading]");
+  const shareSub = document.querySelector("[data-share-sub]");
+  const shareBody = document.querySelector("[data-share-body]");
   const checkoutBtn = document.querySelector("[data-checkout-btn]");
   const cartFeedback = document.querySelector("[data-cart-feedback]");
   const lightbox = document.querySelector("[data-lightbox]");
@@ -144,6 +148,10 @@
     if (wishlistDrawer) {
       wishlistDrawer.classList.remove("is-open");
       wishlistDrawer.setAttribute("aria-hidden", "true");
+    }
+    if (shareSheet) {
+      shareSheet.classList.remove("is-open");
+      shareSheet.setAttribute("aria-hidden", "true");
     }
     backdrop.classList.remove("is-open");
     document.body.classList.remove("drawer-open");
@@ -722,6 +730,174 @@
     return CONFIG.estimatedSizes?.[p.handle] || "";
   }
 
+  function shareUrlFor(p) {
+    // Echte Produkt-URL mit eigener Open-Graph-Vorschau für WhatsApp / iMessage
+    return `https://shop.zweierlei.studio/stueck/${encodeURIComponent(p.handle)}/`;
+  }
+
+  async function copyTextSafe(text) {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {}
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    ta.remove();
+    return ok;
+  }
+
+  function openShareSheet(handle) {
+    if (!shareSheet || !shareBody) return;
+    const p = catalog.find((x) => x.handle === handle);
+    if (!p) return;
+
+    const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
+    const priceStr = formatMoney(variant?.price || p.priceRange?.minVariantPrice);
+    const url = shareUrlFor(p);
+    const imgs = productImages(p);
+    const thumbUrl = imgs[0]?.url || "";
+
+    const renderMainMenu = () => {
+      if (shareHeading) shareHeading.textContent = "Dieses Stück teilen";
+      if (shareSub) shareSub.textContent = "Manche Dinge sind zu schön, um sie für sich zu behalten.";
+      const hasNativeShare = typeof navigator.share === "function";
+      shareBody.innerHTML = `
+        <ul class="sig-share-list">
+          <li class="sig-share-item">
+            <button class="sig-share-row" type="button" data-share-wa>
+              <span class="sig-share-row__icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M20 11.5a8.5 8.5 0 0 1-12.5 7.5L4 20l1.1-3.3A8.5 8.5 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="sig-share-row__text">
+                <span class="sig-share-row__title">WhatsApp</span>
+                <span class="sig-share-row__desc">Direkt mit Produktvorschau verschicken</span>
+              </span>
+            </button>
+          </li>
+          <li class="sig-share-item">
+            <button class="sig-share-row" type="button" data-share-copy>
+              <span class="sig-share-row__icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.1.2l2.1-2.1a5 5 0 0 0-7.1-7.1l-1.2 1.2M14 11a5 5 0 0 0-7.1-.2L4.8 13a5 5 0 0 0 7.1 7.1l1.2-1.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="sig-share-row__text">
+                <span class="sig-share-row__title">Link kopieren</span>
+                <span class="sig-share-row__desc">Direkten Link zu diesem Einzelstück kopieren</span>
+              </span>
+            </button>
+          </li>
+          <li class="sig-share-item">
+            <button class="sig-share-row" type="button" data-share-wish>
+              <span class="sig-share-row__icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="4" y="9" width="16" height="11" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M3 9h18v3H3V9ZM12 9v11M12 9c-1.5-2.5-4.5-2.5-4.5-.8 0 1.2 1.7 1.8 4.5.8Zm0 0c1.5-2.5 4.5-2.5 4.5-.8 0 1.2-1.7 1.8-4.5.8Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="sig-share-row__text">
+                <span class="sig-share-row__title">Als Wunsch verschicken</span>
+                <span class="sig-share-row__desc">Mit persönlichem Nachrichtenvorschlag</span>
+              </span>
+            </button>
+          </li>
+          ${
+            hasNativeShare
+              ? `<li class="sig-share-item">
+                  <button class="sig-share-row" type="button" data-share-native>
+                    <span class="sig-share-row__icon">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span class="sig-share-row__text">
+                      <span class="sig-share-row__title">Weitere Optionen</span>
+                      <span class="sig-share-row__desc">Teilen-Menü deines Smartphones öffnen</span>
+                    </span>
+                  </button>
+                </li>`
+              : ""
+          }
+        </ul>
+        <p class="sig-share-feedback" data-share-feedback role="status" aria-live="polite"></p>
+      `;
+
+      const fb = shareBody.querySelector("[data-share-feedback]");
+      shareBody.querySelector("[data-share-wa]")?.addEventListener("click", () => {
+        const msg = `Schau mal, dieses handgefertigte Einzelstück von ZWEIERLEI (${priceStr}):\n${url}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+      shareBody.querySelector("[data-share-copy]")?.addEventListener("click", async () => {
+        const ok = await copyTextSafe(url);
+        if (fb) fb.textContent = ok ? "Link kopiert ✓" : "Link konnte nicht kopiert werden.";
+      });
+      shareBody.querySelector("[data-share-wish]")?.addEventListener("click", renderWishComposer);
+      shareBody.querySelector("[data-share-native]")?.addEventListener("click", async () => {
+        try {
+          await navigator.share({
+            title: `ZWEIERLEI — Handgefertigtes Einzelstück · ${priceStr}`,
+            text: `Handgefertigtes Einzelstück von ZWEIERLEI (${priceStr})`,
+            url,
+          });
+        } catch {}
+      });
+    };
+
+    const renderWishComposer = () => {
+      if (shareHeading) shareHeading.textContent = "Als Wunsch verschicken";
+      if (shareSub) shareSub.textContent = "Du kannst den Text vor dem Abschicken ganz nach Lust und Laune anpassen.";
+      const defaultWish = `Falls du noch eine kleine Geschenkidee für mich suchst … 🤍\n\nZWEIERLEI · Handgefertigtes Einzelstück · ${priceStr}\n${url}`;
+      shareBody.innerHTML = `
+        <div class="sig-wish-compose">
+          <div class="sig-wish-preview">
+            ${thumbUrl ? `<img src="${esc(thumbUrl)}" alt="Ohrringe">` : ""}
+            <div class="sig-wish-preview__meta">
+              <strong>ZWEIERLEI · Einzelstück</strong>
+              <span>${esc(priceStr)} · shop.zweierlei.studio</span>
+            </div>
+          </div>
+          <label class="sr-only" for="WishMessageText">Persönliche Nachricht</label>
+          <textarea id="WishMessageText" class="sig-share__textarea" data-wish-textarea>${esc(defaultWish)}</textarea>
+          <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-wish-send-wa>Per WhatsApp senden</button>
+          <div class="sig-wish-compose__foot">
+            <button class="sig-share-link-btn" type="button" data-wish-back>← Zurück</button>
+            <button class="sig-share-link-btn" type="button" data-wish-copy-msg>Nachricht kopieren</button>
+          </div>
+          <p class="sig-share-feedback" data-share-feedback role="status" aria-live="polite"></p>
+        </div>
+      `;
+      const ta = shareBody.querySelector("[data-wish-textarea]");
+      const fb = shareBody.querySelector("[data-share-feedback]");
+      shareBody.querySelector("[data-wish-send-wa]")?.addEventListener("click", () => {
+        const msg = ta?.value || defaultWish;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+      shareBody.querySelector("[data-wish-copy-msg]")?.addEventListener("click", async () => {
+        const ok = await copyTextSafe(ta?.value || defaultWish);
+        if (fb) fb.textContent = ok ? "Nachricht kopiert ✓" : "Konnte nicht kopiert werden.";
+      });
+      shareBody.querySelector("[data-wish-back]")?.addEventListener("click", renderMainMenu);
+    };
+
+    closeDrawers();
+    renderMainMenu();
+    shareSheet.classList.add("is-open");
+    shareSheet.setAttribute("aria-hidden", "false");
+    backdrop.classList.add("is-open");
+    document.body.classList.add("drawer-open");
+  }
+
   function renderProduct(handle) {
     const p = catalog.find((x) => x.handle === handle);
     if (!p) {
@@ -767,15 +943,7 @@
 
             <div class="sig-pdp__info">
               <div class="sig-pdp__head">
-                <div class="sig-pdp__head-row">
-                  <h1 class="sig-pdp__price">${esc(formatMoney(price))}</h1>
-                  <button class="sig-pdp__wish-btn" type="button" data-wish-handle="${esc(p.handle)}" data-wished="${isWished(p.handle)}" aria-pressed="${isWished(p.handle)}" aria-label="Auf die Merkliste">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                    </svg>
-                    <span data-wish-label>${isWished(p.handle) ? "Gemerkt" : "Merken"}</span>
-                  </button>
-                </div>
+                <h1 class="sig-pdp__price">${esc(formatMoney(price))}</h1>
                 <p class="sig-pdp__tax">${esc(CONFIG.taxNote)}</p>
               </div>
 
@@ -801,6 +969,21 @@
                     </div>`
                   : `<button class="sig-btn sig-btn--full" type="button" disabled>Dieses Einzelstück ist vergeben</button>`
               }
+
+              <div class="sig-pdp__actions">
+                <button class="sig-pdp__action" type="button" data-wish-handle="${esc(p.handle)}" data-wished="${isWished(p.handle)}" aria-pressed="${isWished(p.handle)}" aria-label="Auf die Merkliste">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                  </svg>
+                  <span data-wish-label>${isWished(p.handle) ? "Gemerkt" : "Merken"}</span>
+                </button>
+                <button class="sig-pdp__action" type="button" data-open-share="${esc(p.handle)}" aria-label="Dieses Stück teilen">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Teilen</span>
+                </button>
+              </div>
 
               <div class="sig-accordions">
                 <details class="sig-acc" open>
@@ -870,6 +1053,9 @@
     );
     mainEl.querySelectorAll("[data-wish-handle]").forEach((b) =>
       b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
+    );
+    mainEl.querySelectorAll("[data-open-share]").forEach((b) =>
+      b.addEventListener("click", () => openShareSheet(b.dataset.openShare))
     );
     syncQuickButtons();
     syncWishButtons();
