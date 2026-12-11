@@ -16,11 +16,13 @@
 
   function unlock() {
     try { sessionStorage.setItem(STORAGE_KEY, EXPECTED_HASH); } catch {}
+    if (input) input.blur();
     document.documentElement.classList.remove("gate-locked");
     if (gate) {
       gate.setAttribute("aria-hidden", "true");
       gate.hidden = true;
     }
+    window.scrollTo(0, 0);
     resolveReady();
   }
 
@@ -42,7 +44,8 @@
     gate.hidden = false;
     gate.setAttribute("aria-hidden", "false");
   }
-  if (input) {
+  // Nur auf Desktop automatisch fokussieren, um iOS-Safari-Auto-Zoom zu vermeiden
+  if (input && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
     setTimeout(() => input.focus(), 60);
   }
 
