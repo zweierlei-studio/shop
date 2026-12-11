@@ -1209,8 +1209,8 @@ html.gate-locked .sig-footer {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: #11100f;
-  color: #f3efe8;
+  background: #090909;
+  color: #ffffff;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -1222,8 +1222,8 @@ html.gate-locked .sig-footer {
 
 .sig-gate__card {
   width: min(100%, 440px);
-  border: 1px solid rgba(243, 239, 232, 0.14);
-  background: #181614;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #111111;
   padding: clamp(34px, 6vw, 48px) clamp(24px, 5vw, 38px) 30px;
   display: grid;
   justify-items: center;
@@ -1235,6 +1235,7 @@ html.gate-locked .sig-footer {
   width: 168px;
   height: auto;
   margin-bottom: 4px;
+  filter: brightness(0) invert(1);
 }
 
 .sig-gate__eyebrow {
@@ -1242,7 +1243,7 @@ html.gate-locked .sig-footer {
   font-size: 10.5px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #9e978b;
+  color: #8f8f8f;
 }
 
 .sig-gate__quote {
@@ -1252,7 +1253,7 @@ html.gate-locked .sig-footer {
   font-weight: 300;
   line-height: 1.28;
   letter-spacing: 0.02em;
-  color: #f7f4ee;
+  color: #ffffff;
   max-width: 22ch;
 }
 
@@ -1260,7 +1261,7 @@ html.gate-locked .sig-footer {
   margin: 0 0 8px;
   font-size: 13px;
   line-height: 1.65;
-  color: #c7c0b4;
+  color: #c6c6c6;
   max-width: 34ch;
 }
 
@@ -1268,7 +1269,7 @@ html.gate-locked .sig-footer {
   width: 100%;
   margin-top: 4px;
   padding-top: 18px;
-  border-top: 1px solid rgba(243, 239, 232, 0.11);
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
   display: grid;
   justify-items: center;
   gap: 8px;
@@ -1279,19 +1280,19 @@ html.gate-locked .sig-footer {
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #f3efe8;
-  border-bottom: 1px solid rgba(243, 239, 232, 0.28);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
   padding-bottom: 3px;
   transition: border-color 0.16s ease;
 }
 
 .sig-gate__notify-link:hover {
-  border-bottom-color: #f3efe8;
+  border-bottom-color: #ffffff;
 }
 
 .sig-gate__meta {
   font-size: 11px;
-  color: #8f887d;
+  color: #7c7c7c;
   letter-spacing: 0.06em;
 }
 
@@ -1304,9 +1305,9 @@ html.gate-locked .sig-footer {
 .sig-gate__input {
   width: 100%;
   padding: 12px 14px;
-  background: #11100f;
-  color: #f3efe8;
-  border: 1px solid rgba(243, 239, 232, 0.24);
+  background: #0a0a0a;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   font: inherit;
   font-size: 16px;
   text-align: center;
@@ -1315,9 +1316,24 @@ html.gate-locked .sig-footer {
   -webkit-appearance: none;
 }
 
+.sig-gate__input::placeholder {
+  color: #7a7a7a;
+}
+
 .sig-gate__input:focus {
   outline: none;
-  border-color: #f3efe8;
+  border-color: #ffffff;
+}
+
+.sig-gate .sig-btn--primary {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+}
+
+.sig-gate .sig-btn--primary:hover {
+  background: #eaeaea;
+  border-color: #eaeaea;
 }
 
 .sig-gate__error {
