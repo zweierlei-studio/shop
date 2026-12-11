@@ -95,6 +95,19 @@
     return wishlist.includes(handle);
   }
 
+  function trackEvent(name, data) {
+    try {
+      if (window.umami && typeof window.umami.track === "function") {
+        window.umami.track(name, data);
+      }
+    } catch {}
+  }
+
+  function skuFromHandle(handle) {
+    const m = String(handle || "").match(/^(zwe-\d{3})\b/i);
+    return m ? m[1].toUpperCase() : String(handle || "");
+  }
+
   const esc = (s) =>
     String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -347,6 +360,8 @@
       if (result?.cart) {
         cart = result.cart;
         try { localStorage.setItem(CONFIG.cartStorageKey, cart.id); } catch {}
+        const addedProd = catalog.find((p) => p.variants?.nodes?.some((v) => v.id === variantId));
+        if (addedProd) trackEvent("in-warenkorb", { sku: skuFromHandle(addedProd.handle) });
         renderCartUI();
         syncQuickButtons();
         if (openDrawerAfter) openCart();
@@ -395,6 +410,10 @@
         cartFeedback.dataset.error = "false";
         cartFeedback.textContent = "Weiter zum sicheren Shopify-Checkout …";
       }
+      trackEvent("checkout-gestartet", {
+        anzahl: cart.totalQuantity || 1,
+        summe: Number(cart.cost?.subtotalAmount?.amount || 0),
+      });
       window.location.assign(url.href);
     } catch (err) {
       if (cartFeedback) {
@@ -450,6 +469,7 @@
       wishlist = wishlist.filter((h) => h !== handle);
     } else {
       wishlist = [handle, ...wishlist];
+      trackEvent("gemerkt", { sku: skuFromHandle(handle) });
     }
     saveWishlist();
     syncWishButtons();
@@ -839,15 +859,18 @@
 
       const fb = shareBody.querySelector("[data-share-feedback]");
       shareBody.querySelector("[data-share-wa]")?.addEventListener("click", () => {
+        trackEvent("geteilt", { kanal: "whatsapp", sku: skuFromHandle(p.handle) });
         const msg = `Schau mal, dieses handgefertigte Einzelstück von ZWEIERLEI (${priceStr}):\n${url}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
       shareBody.querySelector("[data-share-copy]")?.addEventListener("click", async () => {
+        trackEvent("geteilt", { kanal: "link", sku: skuFromHandle(p.handle) });
         const ok = await copyTextSafe(url);
         if (fb) fb.textContent = ok ? "Link kopiert ✓" : "Link konnte nicht kopiert werden.";
       });
       shareBody.querySelector("[data-share-wish]")?.addEventListener("click", renderWishComposer);
       shareBody.querySelector("[data-share-native]")?.addEventListener("click", async () => {
+        trackEvent("geteilt", { kanal: "system", sku: skuFromHandle(p.handle) });
         try {
           await navigator.share({
             title: `ZWEIERLEI — Handgefertigtes Einzelstück · ${priceStr}`,
@@ -1099,6 +1122,7 @@
     const imgs = productImages(p);
     const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
     const price = variant?.price || p.priceRange?.minVariantPrice;
+    trackEvent("stueck-angesehen", { sku: skuFromHandle(p.handle), preis: Number(price?.amount || 0) });
     const sizeText = productSizeText(p);
     const related = catalog.filter((x) => x.availableForSale && x.handle !== p.handle).slice(0, 4);
 
