@@ -44,6 +44,12 @@
       "zwe-024-blau-creme": "ca. 3,7 × 1,8 cm",
       "zwe-025-salbei-ringe": "ca. 4,8 × 2,4 cm",
     },
+    aiWearSkus: new Set([
+      "ZWE-001", "ZWE-002", "ZWE-003", "ZWE-004", "ZWE-005", "ZWE-006",
+      "ZWE-007", "ZWE-008", "ZWE-009", "ZWE-011", "ZWE-012", "ZWE-013",
+      "ZWE-014", "ZWE-015", "ZWE-016", "ZWE-017", "ZWE-018", "ZWE-019",
+      "ZWE-020", "ZWE-021", "ZWE-022", "ZWE-023", "ZWE-024", "ZWE-025",
+    ]),
   };
 
   const ENDPOINT = `https://${CONFIG.shopDomain}/api/${CONFIG.apiVersion}/graphql.json`;
@@ -545,9 +551,23 @@
     body.querySelectorAll("[data-drawer-nav]").forEach((a) => a.addEventListener("click", closeCart));
   }
 
+  function productImages(p) {
+    const base = p.images?.nodes?.length ? [...p.images.nodes] : p.featuredImage ? [p.featuredImage] : [];
+    const m = (p.handle || "").match(/^(zwe-\d{3})\b/i);
+    if (m) {
+      const sku = m[1].toUpperCase();
+      if (CONFIG.aiWearSkus?.has(sku)) {
+        const wearImg = { url: `assets/tragebilder/${sku}.jpg`, altText: "KI-generiertes Tragebild" };
+        if (base.length) base.splice(1, 0, wearImg);
+        else base.push(wearImg);
+      }
+    }
+    return base;
+  }
+
   function cardHTML(p) {
-    const imgs = p.images?.nodes || [];
-    const primary = imgs[0] || p.featuredImage;
+    const imgs = productImages(p);
+    const primary = imgs[0];
     const secondary = imgs[1];
     const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
     const price = variant?.price || p.priceRange?.minVariantPrice;
@@ -709,7 +729,7 @@
       return;
     }
     headerLeft.innerHTML = `<a class="sig-back-link" href="#/">← Zurück</a>`;
-    const imgs = p.images?.nodes?.length ? p.images.nodes : p.featuredImage ? [p.featuredImage] : [];
+    const imgs = productImages(p);
     const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
     const price = variant?.price || p.priceRange?.minVariantPrice;
     const sizeText = productSizeText(p);
