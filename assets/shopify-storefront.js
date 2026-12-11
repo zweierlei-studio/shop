@@ -20,10 +20,9 @@
       { id: "sonne", label: "Senf & Gold", hex: "#c8962e", tag: "farbe-sonne" },
     ],
     formGroups: [
-      { id: "alle", label: "Alle Formen", tag: "" },
-      { id: "haenger", label: "Hänger", tag: "form-haenger" },
-      { id: "creolen", label: "Creolen", tag: "form-creolen" },
-      { id: "stecker", label: "Stecker", tag: "form-stecker" },
+      { id: "alle", label: "Alle Formen", tags: [] },
+      { id: "haenger", label: "Hängeohrringe", tags: ["form-haenger", "form-creolen"] },
+      { id: "stecker", label: "Stecker", tags: ["form-stecker"] },
     ],
   };
 
@@ -423,8 +422,7 @@
           }
         </div>
         <div class="sig-card__meta">
-          <h3 class="sig-card__title"><a href="#/stueck/${esc(p.handle)}">${esc(p.title)}</a></h3>
-          <span class="sig-card__price">${esc(formatMoney(price))}</span>
+          <a class="sig-card__price" href="#/stueck/${esc(p.handle)}">${esc(formatMoney(price))}</a>
         </div>
       </article>`;
   }
@@ -435,7 +433,7 @@
 
     const allTags = new Set(available.flatMap((p) => (p.tags || []).map((t) => t.toLowerCase())));
     const hasColorTags = CONFIG.colorGroups.some((g) => g.tag && allTags.has(g.tag));
-    const hasFormTags = CONFIG.formGroups.some((g) => g.tag && allTags.has(g.tag));
+    const hasFormTags = CONFIG.formGroups.some((g) => g.tags?.some((t) => allTags.has(t)));
     const isDemoCatalog = available.some((p) => p.handle.includes("demo") || /dummy/i.test(p.description || ""));
 
     const filtered = available.filter((p) => {
@@ -446,7 +444,7 @@
       }
       if (hasFormTags && filterForm !== "alle") {
         const fg = CONFIG.formGroups.find((g) => g.id === filterForm);
-        if (fg?.tag && !tags.includes(fg.tag)) return false;
+        if (fg?.tags?.length && !fg.tags.some((t) => tags.includes(t))) return false;
       }
       return true;
     });
