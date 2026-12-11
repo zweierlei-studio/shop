@@ -159,7 +159,7 @@
   function applyTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
     try { localStorage.setItem("zweierlei_shop_theme_v2", t); } catch {}
-    if (themeMeta) themeMeta.setAttribute("content", t === "dark" ? "#151412" : "#f8f6f2");
+    if (themeMeta) themeMeta.setAttribute("content", t === "dark" ? "#0b0b0b" : "#ffffff");
     document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(t === "dark")));
   }
   applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
@@ -662,7 +662,7 @@
   }
 
   function renderGallery() {
-    headerLeft.innerHTML = "";
+    headerLeft.innerHTML = `<a class="sig-header__nav" href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram ↗</a><a class="sig-header__nav" href="https://zweierlei.studio/">← Studio</a>`;
     const available = catalog.filter((p) => p.availableForSale);
 
     const allTags = new Set(available.flatMap((p) => (p.tags || []).map((t) => t.toLowerCase())));
