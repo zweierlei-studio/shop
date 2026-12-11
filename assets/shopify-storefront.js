@@ -11,7 +11,7 @@
     cartStorageKey: "zweierlei_shopify_cart_id_v1",
     wishlistStorageKey: "zweierlei_wishlist_v1",
     taxNote: "zzgl. Versand · kein USt.-Ausweis (§ 19 UStG)",
-    shippingSummary: "Standardversand innerhalb Deutschlands: 5,99 € (ab 55,00 € versandkostenfrei). Expressversand: 9,99 €.",
+    shippingSummary: "Standardversand innerhalb Deutschlands: 5,99 € (ab 55,00 € versandkostenfrei).",
     colorGroups: [
       { id: "alle", label: "Alle Farbwelten", hex: "#d8d1c5", tag: "" },
       { id: "schwarz", label: "Schwarz & Marmor", hex: "#1f1e1c", tag: "farbe-schwarz" },
