@@ -4,8 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ZWEIERLEI — Shop</title>
-  <meta name="description" content="Handgefertigte Ohrringe als Einzelstücke aus Polymer Clay, Edelstahl und Messing – ZWEIERLEI Studio Bad Nauheim.">
+  <meta name="description" content="Handgefertigte Ohrringe als Einzelstücke aus Polymer Ton, Edelstahl und vergoldeten Details – ZWEIERLEI Studio Bad Nauheim.">
   <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ZWEIERLEI">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="ZWEIERLEI — Handgefertigte Einzelstücke">
+  <meta property="og:description" content="Persönliche Auswahl aus dem ZWEIERLEI Studio in Bad Nauheim – federleichte Ohrringe, fast ausschließlich Unikate.">
+  <meta property="og:image" content="https://shop.zweierlei.studio/assets/brand/studio-gruenderinnen.jpg">
   <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" sizes="180x180">
   <meta name="theme-color" content="#141312">
@@ -41,7 +47,7 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="assets/shop.css?v=12">
+  <link rel="stylesheet" href="assets/shop.css?v=13">
 </head>
 <body>
   <a class="skip-link" href="#MainContent">Direkt zum Inhalt</a>
@@ -162,8 +168,11 @@
       <button class="sig-icon-btn" type="button" data-drawer-close aria-label="Merkliste schließen">✕</button>
     </div>
     <div class="sig-drawer__body" data-wishlist-drawer-body></div>
-    <div class="sig-drawer__foot sig-drawer__foot--note">
-      <p class="sig-summary-note">Deine Favoriten werden nur lokal auf diesem Gerät gespeichert – ganz ohne Konto.</p>
+    <div class="sig-drawer__foot" data-wishlist-drawer-foot hidden>
+      <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-share-wishlist>
+        Meine Auswahl teilen
+      </button>
+      <p class="sig-summary-note">Lokal auf diesem Gerät gespeichert – ganz ohne Konto.</p>
     </div>
   </aside>
 
@@ -226,6 +235,6 @@
   </div>
 
   <script src="assets/preview-gate.js?v=2"></script>
-  <script src="assets/shopify-storefront.js?v=11"></script>
+  <script src="assets/shopify-storefront.js?v=12"></script>
 </body>
 </html>

@@ -175,6 +175,7 @@
   const closeCart = closeDrawers;
   document.querySelectorAll("[data-open-cart]").forEach((b) => b.addEventListener("click", openCart));
   document.querySelectorAll("[data-open-wishlist]").forEach((b) => b.addEventListener("click", openWishlist));
+  document.querySelectorAll("[data-share-wishlist]").forEach((b) => b.addEventListener("click", () => openWishlistShareSheet()));
   document.querySelectorAll("[data-drawer-close]").forEach((b) => b.addEventListener("click", closeDrawers));
   backdrop.addEventListener("click", closeDrawers);
   document.addEventListener("keydown", (e) => {
@@ -459,6 +460,7 @@
 
   function renderWishlistUI() {
     const body = document.querySelector("[data-wishlist-drawer-body]");
+    const foot = document.querySelector("[data-wishlist-drawer-foot]");
     if (!body) return;
     const items = wishlist
       .map((h) => catalog.find((p) => p.handle === h))
@@ -466,9 +468,11 @@
 
     if (!items.length) {
       body.innerHTML = `<div class="sig-empty"><p>Deine Merkliste ist noch leer.</p><p style="font-size:12.5px;color:var(--muted);max-width:28ch;margin:0 auto;">Tippe auf das kleine Herz an einem Paar, um es dir hier zu merken.</p></div>`;
+      if (foot) foot.hidden = true;
       return;
     }
 
+    if (foot) foot.hidden = false;
     const inCart = cartVariantIds();
     body.innerHTML = `<ul class="sig-cart-list">${items
       .map((p) => {
@@ -599,7 +603,7 @@
               ? `<button class="sig-quick-add" type="button" data-quick-variant="${esc(variant.id)}" aria-label="In den Warenkorb">
                   <span class="sig-quick-add__box">+</span>
                 </button>`
-              : ""
+              : `<span class="sig-card__sold-pill">Vergeben</span>`
           }
         </div>
         <div class="sig-card__meta">
@@ -898,6 +902,193 @@
     document.body.classList.add("drawer-open");
   }
 
+  function openWishlistShareSheet() {
+    if (!shareSheet || !shareBody) return;
+    const items = wishlist
+      .map((h) => catalog.find((p) => p.handle === h))
+      .filter(Boolean);
+    if (!items.length) return;
+
+    // Bei genau 1 Stück direkt den einzelnen Produkt-Link mit eigener OG-Vorschau nutzen!
+    if (items.length === 1) {
+      openShareSheet(items[0].handle);
+      return;
+    }
+
+    const handles = items.map((p) => p.handle);
+    const countLabel = `${items.length} Stücke`;
+    const url = `https://shop.zweierlei.studio/#/auswahl/${handles.map(encodeURIComponent).join(",")}`;
+    const thumbUrl = productImages(items[0])[0]?.url || "";
+
+    const renderMainMenu = () => {
+      if (shareHeading) shareHeading.textContent = "Meine Auswahl teilen";
+      if (shareSub) shareSub.textContent = `${countLabel} aus deiner Merkliste — als Empfehlung oder Wunschliste.`;
+      const hasNativeShare = typeof navigator.share === "function";
+      shareBody.innerHTML = `
+        <ul class="sig-share-list">
+          <li class="sig-share-item">
+            <button class="sig-share-row" type="button" data-share-wa>
+              <span class="sig-share-row__icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M20 11.5a8.5 8.5 0 0 1-12.5 7.5L4 20l1.1-3.3A8.5 8.5 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="sig-share-row__text">
+                <span class="sig-share-row__title">WhatsApp</span>
+                <span class="sig-share-row__desc">Auswahl direkt über WhatsApp schicken</span>
+              </span>
+            </button>
+          </li>
+          <li class="sig-share-item">
+            <button class="sig-share-row" type="button" data-share-copy>
+              <span class="sig-share-row__icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.1.2l2.1-2.1a5 5 0 0 0-7.1-7.1l-1.2 1.2M14 11a5 5 0 0 0-7.1-.2L4.8 13a5 5 0 0 0 7.1 7.1l1.2-1.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="sig-share-row__text">
+                <span class="sig-share-row__title">Link kopieren</span>
+                <span class="sig-share-row__desc">Persönlichen Auswahl-Link kopieren</span>
+              </span>
+            </button>
+          </li>
+          <li class="sig-share-item">
+            <button class="sig-share-row" type="button" data-share-wish>
+              <span class="sig-share-row__icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="4" y="9" width="16" height="11" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M3 9h18v3H3V9ZM12 9v11M12 9c-1.5-2.5-4.5-2.5-4.5-.8 0 1.2 1.7 1.8 4.5.8Zm0 0c1.5-2.5 4.5-2.5 4.5-.8 0 1.2-1.7 1.8-4.5.8Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="sig-share-row__text">
+                <span class="sig-share-row__title">Als Wunschliste verschicken</span>
+                <span class="sig-share-row__desc">Mit persönlichem Nachrichtenvorschlag</span>
+              </span>
+            </button>
+          </li>
+          ${
+            hasNativeShare
+              ? `<li class="sig-share-item">
+                  <button class="sig-share-row" type="button" data-share-native>
+                    <span class="sig-share-row__icon">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span class="sig-share-row__text">
+                      <span class="sig-share-row__title">Weitere Optionen</span>
+                      <span class="sig-share-row__desc">Teilen-Menü deines Smartphones öffnen</span>
+                    </span>
+                  </button>
+                </li>`
+              : ""
+          }
+        </ul>
+        <p class="sig-share-feedback" data-share-feedback role="status" aria-live="polite"></p>
+      `;
+
+      const fb = shareBody.querySelector("[data-share-feedback]");
+      shareBody.querySelector("[data-share-wa]")?.addEventListener("click", () => {
+        const msg = `Meine ZWEIERLEI-Auswahl (${countLabel}):\n${url}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+      shareBody.querySelector("[data-share-copy]")?.addEventListener("click", async () => {
+        const ok = await copyTextSafe(url);
+        if (fb) fb.textContent = ok ? "Link kopiert ✓" : "Link konnte nicht kopiert werden.";
+      });
+      shareBody.querySelector("[data-share-wish]")?.addEventListener("click", renderWishComposer);
+      shareBody.querySelector("[data-share-native]")?.addEventListener("click", async () => {
+        try {
+          await navigator.share({
+            title: `ZWEIERLEI — Meine Auswahl (${countLabel})`,
+            text: `Meine persönliche ZWEIERLEI-Auswahl (${countLabel})`,
+            url,
+          });
+        } catch {}
+      });
+    };
+
+    const renderWishComposer = () => {
+      if (shareHeading) shareHeading.textContent = "Als Wunschliste verschicken";
+      if (shareSub) shareSub.textContent = "Du kannst den Text vor dem Abschicken ganz nach Lust und Laune anpassen.";
+      const defaultWish = `Falls du noch eine kleine Geschenkidee für mich suchst – hier ist meine kleine ZWEIERLEI-Auswahl … 🤍\n\n${countLabel} ansehen:\n${url}`;
+      shareBody.innerHTML = `
+        <div class="sig-wish-compose">
+          <div class="sig-wish-preview">
+            ${thumbUrl ? `<img src="${esc(thumbUrl)}" alt="Ohrringe">` : ""}
+            <div class="sig-wish-preview__meta">
+              <strong>ZWEIERLEI · Meine Auswahl</strong>
+              <span>${esc(countLabel)} · shop.zweierlei.studio</span>
+            </div>
+          </div>
+          <label class="sr-only" for="WishListMessageText">Persönliche Nachricht</label>
+          <textarea id="WishListMessageText" class="sig-share__textarea" data-wish-textarea>${esc(defaultWish)}</textarea>
+          <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-wish-send-wa>Per WhatsApp senden</button>
+          <div class="sig-wish-compose__foot">
+            <button class="sig-share-link-btn" type="button" data-wish-back>← Zurück</button>
+            <button class="sig-share-link-btn" type="button" data-wish-copy-msg>Nachricht kopieren</button>
+          </div>
+          <p class="sig-share-feedback" data-share-feedback role="status" aria-live="polite"></p>
+        </div>
+      `;
+      const ta = shareBody.querySelector("[data-wish-textarea]");
+      const fb = shareBody.querySelector("[data-share-feedback]");
+      shareBody.querySelector("[data-wish-send-wa]")?.addEventListener("click", () => {
+        const msg = ta?.value || defaultWish;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+      shareBody.querySelector("[data-wish-copy-msg]")?.addEventListener("click", async () => {
+        const ok = await copyTextSafe(ta?.value || defaultWish);
+        if (fb) fb.textContent = ok ? "Nachricht kopiert ✓" : "Konnte nicht kopiert werden.";
+      });
+      shareBody.querySelector("[data-wish-back]")?.addEventListener("click", renderMainMenu);
+    };
+
+    closeDrawers();
+    renderMainMenu();
+    shareSheet.classList.add("is-open");
+    shareSheet.setAttribute("aria-hidden", "false");
+    backdrop.classList.add("is-open");
+    document.body.classList.add("drawer-open");
+  }
+
+  function renderSharedSelection(rawHandles) {
+    headerLeft.innerHTML = `<a class="sig-back-link" href="#/">← Alle Stücke</a>`;
+    const handles = rawHandles
+      .split(",")
+      .map((s) => decodeURIComponent(s).trim())
+      .filter(Boolean);
+    const items = handles
+      .map((h) => catalog.find((p) => p.handle === h))
+      .filter(Boolean);
+
+    mainEl.innerHTML = `
+      <section class="sig-gallery">
+        <div class="container">
+          <div class="sig-selection-head">
+            <p class="sig-selection-head__eyebrow">ZWEIERLEI · Persönliche Merkliste</p>
+            <h1 class="sig-selection-head__title">Geteilte Auswahl</h1>
+            <p class="sig-selection-head__sub">${items.length} ${items.length === 1 ? "handgefertigtes Einzelstück" : "handgefertigte Einzelstücke"}</p>
+          </div>
+          ${
+            items.length
+              ? `<div class="sig-grid">${items.map(cardHTML).join("")}</div>`
+              : `<div class="sig-empty"><p>Diese Auswahl enthält aktuell keine verfügbaren Stücke mehr.</p><a class="sig-btn sig-btn--secondary" href="#/">Alle Stücke ansehen</a></div>`
+          }
+        </div>
+      </section>
+    `;
+
+    mainEl.querySelectorAll("[data-quick-variant]").forEach((b) =>
+      b.addEventListener("click", () => addVariantToCart(b.dataset.quickVariant, false))
+    );
+    mainEl.querySelectorAll("[data-wish-handle]").forEach((b) =>
+      b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
+    );
+    syncQuickButtons();
+    syncWishButtons();
+  }
+
   function renderProduct(handle) {
     const p = catalog.find((x) => x.handle === handle);
     if (!p) {
@@ -1066,6 +1257,7 @@
     const h = location.hash || "#/";
     window.scrollTo(0, 0);
     if (h.startsWith("#/stueck/")) renderProduct(decodeURIComponent(h.replace("#/stueck/", "")));
+    else if (h.startsWith("#/auswahl/")) renderSharedSelection(h.replace("#/auswahl/", ""));
     else renderGallery();
   }
 
