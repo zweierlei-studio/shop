@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ZWEIERLEI — Shop</title>
+  <meta name="description" content="Handgefertigte Ohrringe als Einzelstücke aus Polymer Clay, Edelstahl und Messing – ZWEIERLEI Studio Bad Nauheim.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" sizes="180x180">
+  <meta name="theme-color" content="#141312">
+  <script>
+    (() => {
+      const p = new URLSearchParams(location.search).get("theme");
+      let saved = null;
+      try { saved = localStorage.getItem("zweierlei_shop_theme_v2"); } catch {}
+      const t = p === "dark" || p === "light" ? p : (saved === "dark" || saved === "light" ? saved : "dark");
+      document.documentElement.setAttribute("data-theme", t);
+      try {
+        if (sessionStorage.getItem("zweierlei_preview_gate_v1") !== "46150fbedc9b1ecbf5a56f5b4bebe2139215feed894ae4846eed3b68c4ab26e2") {
+          document.documentElement.classList.add("gate-locked");
+        }
+      } catch {
+        document.documentElement.classList.add("gate-locked");
+      }
+    })();
+  </script>
+  <style>
+    @font-face {
+      font-family: "Blosta";
+      src: url("assets/fonts/BLOSTA.otf") format("opentype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Genome";
+      src: url("assets/fonts/Genome-Thin.otf") format("opentype");
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+  </style>
+  <link rel="stylesheet" href="assets/shop.css?v=3">
+</head>
+<body>
+  <a class="skip-link" href="#MainContent">Direkt zum Inhalt</a>
+
+  <header class="sig-header">
+    <div class="container sig-header__inner">
+      <div class="sig-header__left" data-header-left></div>
+
+      <a class="sig-brand" href="#/" aria-label="ZWEIERLEI – Übersicht">
+        <img class="sig-logo" src="assets/brand/zweierlei-logo.svg" alt="ZWEIERLEI" width="148" height="26">
+      </a>
+
+      <div class="sig-header__right">
+        <button class="sig-icon-btn" type="button" data-theme-toggle aria-label="Darstellung umschalten" title="Hell / Dunkel">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button class="sig-cart-btn" type="button" data-open-cart aria-label="Warenkorb öffnen">
+          <span class="sig-cart-btn__label">Warenkorb</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 4h2l2.4 10h10.8l2-7H6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9" cy="18.5" r="1.25" fill="currentColor"/>
+            <circle cx="17.5" cy="18.5" r="1.25" fill="currentColor"/>
+          </svg>
+          <span class="sig-cart-btn__count" data-cart-count>(0)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="MainContent" role="main">
+    <div class="sig-loading">Lade verfügbare Stücke …</div>
+  </main>
+
+  <section class="sig-values" aria-label="Studio-Werte">
+    <div class="container sig-values__grid">
+      <div class="sig-value">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3l2.4 5.4L20 10.5l-4.2 3.8 1.1 5.7L12 17l-4.9 3 1.1-5.7L4 10.5l5.6-2.1L12 3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+        <h3>Einzelstücke</h3>
+        <p>Jedes Paar entsteht genau einmal.</p>
+      </div>
+      <div class="sig-value">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 20c5-3.2 8-7.2 8-12 0-2.8-2.2-5-5-5-1.5 0-2.9.8-3 2-.1-1.2-1.5-2-3-2-2.8 0-5 2.2-5 5 0 4.8 3 8.8 8 12Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+        <h3>Handgefertigt</h3>
+        <p>Mit Ruhe und Sorgfalt im eigenen Studio in Bad Nauheim geformt.</p>
+      </div>
+      <div class="sig-value">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 13c3.5-6 12.5-6 16 0-3.5 6-12.5 6-16 0Z" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="12" cy="13" r="2.2" stroke="currentColor" stroke-width="1.2"/>
+        </svg>
+        <h3>Federleicht</h3>
+        <p>Polymer Clay, Edelstahl und Messing – angenehm leicht den ganzen Tag.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="sig-footer">
+    <div class="container">
+      <div class="sig-footer__top">
+        <div class="sig-footer__brand">
+          <img class="sig-footer__logo" src="assets/brand/zweierlei-logo.svg" alt="ZWEIERLEI" width="146" height="25">
+          <p>Handgefertigter Ohrschmuck in klaren Formen und Farben – gefertigt in Bad Nauheim.</p>
+        </div>
+
+        <div class="sig-footer__col">
+          <h3>Kontakt</h3>
+          <ul class="sig-footer__links">
+            <li><a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram @zweierlei_studio ↗</a></li>
+            <li><a href="mailto:hi@zweierlei.studio">hi@zweierlei.studio</a></li>
+          </ul>
+        </div>
+
+        <div class="sig-footer__col">
+          <h3>Rechtliches</h3>
+          <ul class="sig-footer__links" data-legal-links>
+            <li><a href="https://zweierlei.studio/impressum.html" target="_blank" rel="noopener">Impressum ↗</a></li>
+            <li><a href="https://zweierlei.studio/datenschutz.html" target="_blank" rel="noopener">Datenschutz ↗</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sig-footer__bottom">
+        <span>© 2026 ZWEIERLEI · Katharina Rausch &amp; Sonja Jung GbR · Bad Nauheim</span>
+        <span>Gemäß § 19 UStG ohne Umsatzsteuer · Versand DE 5,99 € (frei ab 55 €)</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Cart Drawer (Live Shopify Cart) -->
+  <aside id="CartDrawer" class="sig-drawer" data-cart-drawer aria-hidden="true" aria-label="Warenkorb">
+    <div class="sig-drawer__head">
+      <h2 class="sig-drawer__title">Warenkorb</h2>
+      <button class="sig-icon-btn" type="button" data-drawer-close aria-label="Warenkorb schließen">✕</button>
+    </div>
+    <div class="sig-drawer__body" data-cart-drawer-body></div>
+    <div class="sig-drawer__foot" data-cart-drawer-foot hidden>
+      <div class="sig-summary-row">
+        <span>Zwischensumme</span>
+        <strong data-cart-subtotal>0,00 €</strong>
+      </div>
+      <p class="sig-summary-note">Gemäß § 19 UStG ohne Umsatzsteuer. Versand DE 5,99 € (kostenlos ab 55 €).</p>
+      <p class="sig-feedback" data-cart-feedback role="status" aria-live="polite"></p>
+      <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-checkout-btn>
+        Zur Kasse
+      </button>
+    </div>
+  </aside>
+
+  <!-- Detail Lightbox -->
+  <dialog class="sig-modal" data-lightbox aria-label="Detailansicht">
+    <div class="sig-modal__head">
+      <span class="sig-drawer__title" data-lightbox-title>Detailansicht</span>
+      <button class="sig-icon-btn" type="button" data-close-modal aria-label="Schließen">✕</button>
+    </div>
+    <img class="sig-modal__img" data-lightbox-img src="" alt="">
+  </dialog>
+
+  <div class="sig-backdrop" data-drawer-backdrop aria-hidden="true"></div>
+
+  <!-- Temporäre Passwort-Sperre für Testphase -->
+  <div class="sig-gate" data-preview-gate hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Shop-Vorschau">
+    <div class="sig-gate__card">
+      <img class="sig-gate__logo" src="assets/brand/zweierlei-logo-weiss.svg" alt="ZWEIERLEI" width="168" height="30">
+      <p class="sig-gate__eyebrow">Geschützte Vorschau</p>
+      <p class="sig-gate__desc">Der ZWEIERLEI Shop befindet sich gerade in der Testphase. Bitte gib das Zugangspasswort ein.</p>
+      <form class="sig-gate__form" data-gate-form novalidate>
+        <label class="sr-only" for="GatePassword">Passwort</label>
+        <input id="GatePassword" class="sig-gate__input" type="password" autocomplete="current-password" placeholder="Passwort" data-gate-input required>
+        <button class="sig-btn sig-btn--primary sig-btn--full" type="submit">Shop öffnen</button>
+      </form>
+      <p class="sig-gate__error" data-gate-error role="alert" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script src="assets/preview-gate.js?v=1"></script>
+  <script src="assets/shopify-storefront.js?v=3"></script>
+</body>
+</html>

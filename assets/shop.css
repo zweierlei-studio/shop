@@ -1,0 +1,1266 @@
+/* ZWEIERLEI Studio — Prestige-Signature-inspirierte Alternative (v1)
+ * Warmes Off-White, scharfe 1px-Linien, klare Typografie, 1-zeilige Filterleiste,
+ * 4-Spalten-Desktop / 2-Spalten-Mobile, dezentes Quick-Add im Bild, dunkler Signature-Footer,
+ * umschaltbarer warmer Dark Mode. Kein Portfolio-/Checkout-/Hersteller-Ballast.
+ */
+
+:root {
+  color-scheme: light;
+  --bg: #f8f6f2;
+  --bg-soft: #f1ede6;
+  --surface: #fdfcfa;
+  --media-bg: #eeeae2;
+  --ink: #161513;
+  --muted: #56524b;
+  --subtle: #767168;
+  --line: rgba(22, 21, 19, 0.11);
+  --line-strong: rgba(22, 21, 19, 0.28);
+  --ok: #2c5234;
+  --sold: #7a746b;
+  --footer-bg: #161513;
+  --footer-ink: #f4f1eb;
+  --footer-muted: rgba(244, 241, 235, 0.68);
+  --footer-line: rgba(244, 241, 235, 0.14);
+  --max: 1320px;
+  --gutter: clamp(14px, 3.5vw, 44px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display: "Blosta", "Genome", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-editorial: "Genome", "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11100f;
+  --bg-soft: #1c1a17;
+  --surface: #1e1c19;
+  --media-bg: #24211d;
+  --ink: #f3efe8;
+  --muted: #bcb5a9;
+  --subtle: #928b80;
+  --line: rgba(243, 239, 232, 0.12);
+  --line-strong: rgba(243, 239, 232, 0.28);
+  --ok: #88b893;
+  --sold: #8c867c;
+  --footer-bg: #0a0909;
+  --footer-ink: #f3efe8;
+  --footer-muted: rgba(243, 239, 232, 0.64);
+  --footer-line: rgba(243, 239, 232, 0.12);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body.drawer-open {
+  overflow: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -64px;
+  z-index: 200;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.container {
+  width: min(100% - (var(--gutter) * 2), var(--max));
+  margin-inline: auto;
+}
+
+/* === Header (Prestige Signature: ultra-clean, centered wordmark, no Portfolio clutter) === */
+.sig-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(248, 246, 242, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-theme="dark"] .sig-header {
+  background: rgba(17, 16, 15, 0.94);
+}
+
+.sig-header__inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 54px;
+  gap: 8px;
+}
+
+.sig-header__left {
+  display: flex;
+  align-items: center;
+}
+
+.sig-header__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sig-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sig-back-link:hover {
+  color: var(--ink);
+}
+
+.sig-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px;
+}
+
+.sig-logo {
+  width: clamp(118px, 31vw, 148px);
+  height: auto;
+  transition: filter 0.2s ease;
+}
+
+html[data-theme="dark"] .sig-logo {
+  filter: invert(0.95) sepia(0.06);
+}
+
+.sig-icon-btn {
+  width: 40px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  transition: opacity 0.16s ease;
+}
+
+.sig-icon-btn:hover {
+  opacity: 0.65;
+}
+
+.sig-icon-btn .icon-sun {
+  display: none;
+}
+
+html[data-theme="dark"] .sig-icon-btn .icon-moon {
+  display: none;
+}
+
+html[data-theme="dark"] .sig-icon-btn .icon-sun {
+  display: block;
+}
+
+.sig-cart-btn {
+  min-height: 44px;
+  padding: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.sig-cart-btn__label {
+  display: none;
+}
+
+.sig-cart-btn__count {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* === Single-Row Prestige Filter Bar (never wraps into 3 rows on mobile!) === */
+.sig-toolbar-wrap {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.sig-toolbar {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  min-height: 46px;
+  gap: 8px;
+}
+
+.sig-toolbar__count {
+  display: none;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  text-align: center;
+}
+
+.sig-swatches {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -8px;
+}
+
+.sig-swatch {
+  width: 34px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+}
+
+.sig-swatch::before {
+  content: "";
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  transition: border-color 0.16s ease;
+}
+
+.sig-swatch.is-active::before {
+  border-color: var(--ink);
+}
+
+.sig-swatch span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(22, 21, 19, 0.22);
+  display: block;
+}
+
+html[data-theme="dark"] .sig-swatch span {
+  border-color: rgba(243, 239, 232, 0.28);
+}
+
+.sig-swatch--all span {
+  background: conic-gradient(#1f1e1c 0 20%, #2646b2 20% 40%, #506a58 40% 60%, #8b223a 60% 80%, #c8962e 80% 100%);
+}
+
+.sig-toolbar__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.sig-select {
+  border: 0;
+  background: transparent;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  min-height: 44px;
+  padding: 0 2px;
+  text-align: right;
+  cursor: pointer;
+}
+
+html[data-theme="dark"] .sig-select option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* === Product Gallery Grid (Prestige Signature: calm, uniform, crisp) === */
+.sig-gallery {
+  padding-top: clamp(18px, 3vw, 32px);
+  padding-bottom: clamp(48px, 7vw, 88px);
+}
+
+.sig-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 12px;
+}
+
+.sig-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.sig-card__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--media-bg);
+  overflow: hidden;
+}
+
+.sig-card__link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sig-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease), opacity 0.25s ease;
+}
+
+.sig-card__img--alt {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .sig-card:hover .sig-card__img {
+    transform: scale(1.03);
+  }
+  .sig-card:hover .sig-card__img--alt {
+    opacity: 1;
+  }
+}
+
+/* Discreet Prestige Signature quick-add square in bottom-right of image (44x44 touch target!) */
+.sig-quick-add {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+.sig-quick-add__box {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: rgba(248, 246, 242, 0.9);
+  color: var(--ink);
+  border: 1px solid rgba(22, 21, 19, 0.14);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+html[data-theme="dark"] .sig-quick-add__box {
+  background: rgba(21, 20, 18, 0.88);
+  color: var(--ink);
+  border-color: rgba(243, 239, 232, 0.18);
+}
+
+.sig-quick-add:hover:not(:disabled) .sig-quick-add__box {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.sig-quick-add[data-added="true"] .sig-quick-add__box {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-size: 13px;
+}
+
+.sig-quick-add:disabled {
+  cursor: default;
+}
+
+.sig-card__meta {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: center;
+  text-align: center;
+  padding-top: 11px;
+  gap: 3px;
+}
+
+.sig-card__title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sig-card__price {
+  margin-top: auto;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* === Product Detail Page (Prestige Signature Editorial) === */
+.sig-pdp {
+  padding-top: clamp(14px, 2.5vw, 32px);
+  padding-bottom: clamp(48px, 7vw, 88px);
+}
+
+.sig-pdp__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.sig-pdp__gallery {
+  display: grid;
+  gap: 10px;
+}
+
+.sig-pdp__frame {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  background: var(--media-bg);
+  overflow: hidden;
+}
+
+.sig-pdp__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sig-zoom-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: rgba(248, 246, 242, 0.9);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .sig-zoom-btn {
+  background: rgba(21, 20, 18, 0.88);
+}
+
+.sig-thumbs {
+  display: flex;
+  gap: 8px;
+}
+
+.sig-thumb {
+  width: 58px;
+  aspect-ratio: 4 / 5;
+  background: var(--media-bg);
+  border: 1px solid transparent;
+  overflow: hidden;
+  opacity: 0.65;
+  transition: opacity 0.16s ease, border-color 0.16s ease;
+}
+
+.sig-thumb.is-active {
+  border-color: var(--ink);
+  opacity: 1;
+}
+
+.sig-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sig-pdp__info {
+  display: grid;
+  gap: 16px;
+}
+
+.sig-pdp__head {
+  display: grid;
+  gap: 6px;
+}
+
+.sig-pdp__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(20px, 5vw, 26px);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.sig-pdp__price {
+  font-size: 16px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sig-pdp__tax {
+  margin: 0;
+  font-size: 12px;
+  color: var(--subtle);
+}
+
+.sig-pdp__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sig-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.sig-dot--sold {
+  background: var(--sold);
+}
+
+.sig-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.sig-btn--primary {
+  background: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--ink);
+}
+
+.sig-btn--primary:hover:not(:disabled) {
+  opacity: 0.86;
+}
+
+.sig-btn--secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+
+.sig-btn--secondary:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.sig-btn--full {
+  width: 100%;
+}
+
+.sig-btn:disabled {
+  background: var(--bg-soft);
+  color: var(--sold);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+.sig-feedback {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ok);
+}
+
+.sig-feedback:empty {
+  display: none;
+}
+
+.sig-feedback[data-error="true"] {
+  color: #9b3030;
+}
+
+.sig-accordions {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+}
+
+.sig-acc {
+  border-bottom: 1px solid var(--line);
+}
+
+.sig-acc summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sig-acc summary::-webkit-details-marker {
+  display: none;
+}
+
+.sig-acc summary::after {
+  content: "+";
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--muted);
+}
+
+.sig-acc[open] summary::after {
+  content: "−";
+}
+
+.sig-acc__body {
+  padding: 0 0 18px;
+  font-size: 13.5px;
+  color: var(--muted);
+  display: grid;
+  gap: 8px;
+}
+
+.sig-acc__body p,
+.sig-acc__body ul {
+  margin: 0;
+}
+
+.sig-acc__body ul {
+  padding-left: 17px;
+  display: grid;
+  gap: 4px;
+}
+
+.sig-specs {
+  margin: 4px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.sig-spec {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.sig-spec dt {
+  color: var(--subtle);
+}
+
+.sig-spec dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.sig-related {
+  margin-top: clamp(48px, 7vw, 84px);
+}
+
+.sig-related__title {
+  margin: 0 0 22px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* === Cart Drawer === */
+.sig-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(22, 21, 19, 0.36);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease);
+  z-index: 90;
+}
+
+.sig-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sig-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(92vw, 400px);
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(102%);
+  visibility: hidden;
+  transition: transform 0.28s var(--ease), visibility 0s linear 0.28s;
+}
+
+.sig-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s, 0s;
+}
+
+.sig-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sig-drawer__title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.sig-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.sig-drawer__foot {
+  padding: 18px 20px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  display: grid;
+  gap: 10px;
+}
+
+.sig-cart-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.sig-cart-item {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sig-cart-item__img {
+  aspect-ratio: 4 / 5;
+  background: var(--media-bg);
+  overflow: hidden;
+}
+
+.sig-cart-item__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sig-cart-item__body {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.sig-cart-item__title {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sig-cart-item__price {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sig-cart-item__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--subtle);
+}
+
+.sig-remove {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid transparent;
+  padding: 4px 0;
+}
+
+.sig-remove:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.sig-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.sig-summary-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--subtle);
+}
+
+.sig-empty {
+  text-align: center;
+  padding: 44px 12px;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  color: var(--muted);
+}
+
+/* === Prestige Signature Service Strip + Contrast Dark Footer === */
+.sig-values {
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  padding: clamp(34px, 5vw, 56px) 0;
+}
+
+.sig-values__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 26px;
+  text-align: center;
+}
+
+.sig-value {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.sig-value svg {
+  color: var(--ink);
+  opacity: 0.8;
+}
+
+.sig-value h3 {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.sig-value p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  max-width: 28ch;
+}
+
+.sig-footer {
+  background: var(--footer-bg);
+  color: var(--footer-ink);
+  padding: clamp(44px, 6vw, 72px) 0 40px;
+}
+
+.sig-footer__top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--footer-line);
+}
+
+.sig-footer__brand {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.sig-footer__logo {
+  width: 146px;
+  height: auto;
+  filter: invert(0.96) sepia(0.06);
+}
+
+.sig-footer__brand p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--footer-muted);
+  max-width: 34ch;
+  line-height: 1.65;
+}
+
+.sig-footer__col h3 {
+  margin: 0 0 12px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--footer-ink);
+}
+
+.sig-footer__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--footer-muted);
+}
+
+.sig-footer__links a:hover {
+  color: var(--footer-ink);
+}
+
+.sig-footer__bottom {
+  padding-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 20px;
+  font-size: 11.5px;
+  color: var(--footer-muted);
+}
+
+/* Lightbox */
+.sig-modal {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  width: min(94vw, 620px);
+  max-height: 90dvh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sig-modal::backdrop {
+  background: rgba(14, 13, 12, 0.56);
+}
+
+.sig-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sig-modal__img {
+  width: 100%;
+  max-height: 78dvh;
+  object-fit: contain;
+  background: var(--media-bg);
+}
+
+/* Subtle dismissible preview pill */
+.sig-preview-pill {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 80;
+  max-width: 620px;
+  margin-inline: auto;
+  background: rgba(22, 21, 19, 0.92);
+  color: #f4f1eb;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  border: 1px solid rgba(244, 241, 235, 0.14);
+}
+
+.sig-preview-pill[hidden] {
+  display: none;
+}
+
+.sig-preview-pill button {
+  color: #f4f1eb;
+  padding: 4px 6px;
+}
+
+/* === Responsive Breakpoints === */
+@media (min-width: 680px) {
+  .sig-toolbar {
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .sig-toolbar__count {
+    display: block;
+  }
+
+  .sig-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 20px;
+  }
+
+  .sig-values__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sig-footer__top {
+    grid-template-columns: 1.5fr 1fr 1fr;
+  }
+}
+
+@media (min-width: 1040px) {
+  .sig-header__inner {
+    min-height: 62px;
+  }
+
+  .sig-cart-btn__label {
+    display: inline;
+  }
+
+  .sig-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px 22px;
+  }
+
+  .sig-pdp__grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: clamp(36px, 5vw, 76px);
+  }
+
+  .sig-pdp__info {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Live Shopify Storefront loading & description styles */
+.sig-loading {
+  text-align: center;
+  padding: 72px 16px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+
+.sig-acc__body .shopify-rte p + p {
+  margin-top: 8px;
+}
+
+.sig-acc__body .shopify-rte ul {
+  margin-top: 6px;
+}
+
+.sig-banner-info {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-soft);
+  padding: 9px 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sig-banner-info strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Temporäre Passwort-Sperre für Testphase */
+html.gate-locked body {
+  overflow: hidden;
+}
+
+html.gate-locked .sig-header,
+html.gate-locked main,
+html.gate-locked .sig-values,
+html.gate-locked .sig-footer {
+  visibility: hidden;
+}
+
+.sig-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #11100f;
+  color: #f3efe8;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.sig-gate[hidden] {
+  display: none;
+}
+
+.sig-gate__card {
+  width: min(100%, 380px);
+  border: 1px solid rgba(243, 239, 232, 0.14);
+  background: #181614;
+  padding: 36px 28px 30px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.sig-gate__logo {
+  width: 168px;
+  height: auto;
+  margin-bottom: 4px;
+}
+
+.sig-gate__eyebrow {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #9e978b;
+}
+
+.sig-gate__desc {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #c7c0b4;
+}
+
+.sig-gate__form {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+
+.sig-gate__input {
+  width: 100%;
+  padding: 12px 14px;
+  background: #11100f;
+  color: #f3efe8;
+  border: 1px solid rgba(243, 239, 232, 0.24);
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+.sig-gate__input:focus {
+  outline: none;
+  border-color: #f3efe8;
+}
+
+.sig-gate__error {
+  margin: 2px 0 0;
+  min-height: 18px;
+  font-size: 12px;
+  color: #e2877c;
+}
+
