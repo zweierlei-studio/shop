@@ -25,6 +25,25 @@
       { id: "haenger", label: "Hängeohrringe", tags: ["form-haenger", "form-creolen"] },
       { id: "stecker", label: "Stecker", tags: ["form-stecker"] },
     ],
+    // Abgeschätzt anhand der 85 × 55 mm Displaykarte (bzw. baugleichem 30-mm-Goldbügel);
+    // kann je Produkt jederzeit per Shopify-Tag "masse-4,5x2,0cm" überschrieben werden.
+    estimatedSizes: {
+      "zwe-004-bluete-bordeaux": "ca. 5,2 × 2,2 cm",
+      "zwe-005-salbei-facette": "ca. 5,0 × 1,9 cm",
+      "zwe-009-knoten-himbeere": "ca. 1,3 × 1,3 cm",
+      "zwe-012-bluete-taubenblau": "ca. 3,6 × 3,3 cm",
+      "zwe-014-blaue-tropfen": "ca. 5,4 × 1,5 cm",
+      "zwe-016-marmor-stecker": "ca. 1,1 × 0,7 cm",
+      "zwe-017-goldbluete": "ca. 4,4 × 3,2 cm",
+      "zwe-018-perlen-creole": "ca. 2,7 × 2,7 cm",
+      "zwe-019-salbei-oval": "ca. 4,4 × 1,6 cm",
+      "zwe-020-gold-faecher": "ca. 5,0 × 2,2 cm",
+      "zwe-021-flieder-mosaik": "ca. 3,6 × 1,0 cm",
+      "zwe-022-bordeaux-mix": "ca. 4,8 × 2,2 cm",
+      "zwe-023-rose-creole": "ca. 4,0 × 1,7 cm",
+      "zwe-024-blau-creme": "ca. 3,7 × 1,8 cm",
+      "zwe-025-salbei-ringe": "ca. 4,8 × 2,4 cm",
+    },
   };
 
   const ENDPOINT = `https://${CONFIG.shopDomain}/api/${CONFIG.apiVersion}/graphql.json`;
@@ -671,6 +690,18 @@
     syncWishButtons();
   }
 
+  function productSizeText(p) {
+    const sizeTag = (p.tags || []).find((t) => /^masse-/i.test(t));
+    if (sizeTag) {
+      return sizeTag
+        .replace(/^masse-/i, "")
+        .replace(/x/gi, " × ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    return CONFIG.estimatedSizes?.[p.handle] || "";
+  }
+
   function renderProduct(handle) {
     const p = catalog.find((x) => x.handle === handle);
     if (!p) {
@@ -681,6 +712,7 @@
     const imgs = p.images?.nodes?.length ? p.images.nodes : p.featuredImage ? [p.featuredImage] : [];
     const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
     const price = variant?.price || p.priceRange?.minVariantPrice;
+    const sizeText = productSizeText(p);
     const related = catalog.filter((x) => x.availableForSale && x.handle !== p.handle).slice(0, 4);
 
     mainEl.innerHTML = `
@@ -731,6 +763,15 @@
                 <span class="sig-dot${p.availableForSale ? "" : " sig-dot--sold"}"></span>
                 <span>${p.availableForSale ? "Einzelstück · 1 Paar verfügbar" : "Dieses Einzelstück ist vergeben"}</span>
               </div>
+
+              ${
+                sizeText
+                  ? `<div class="sig-pdp__size">
+                      <span class="sig-pdp__size-label">Maße</span>
+                      <span>${esc(sizeText)} <span class="sig-pdp__size-note">(H × B)</span></span>
+                    </div>`
+                  : ""
+              }
 
               ${
                 p.availableForSale && variant
