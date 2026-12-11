@@ -47,7 +47,7 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="assets/shop.css?v=13">
+  <link rel="stylesheet" href="assets/shop.css?v=14">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="8516e0a0-079f-48cb-a4d6-e794cbd708f6" data-domains="shop.zweierlei.studio" data-auto-track="false"></script>
 </head>
 <body>
@@ -220,18 +220,23 @@
 
   <div class="sig-backdrop" data-drawer-backdrop aria-hidden="true"></div>
 
-  <!-- Temporäre Passwort-Sperre für Testphase -->
-  <div class="sig-gate" data-preview-gate hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="Shop-Vorschau">
+  <!-- Early Access / Drop-Zugang (Passwort: zweierlei) -->
+  <div class="sig-gate" data-preview-gate hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="ZWEIERLEI Drop-Zugang">
     <div class="sig-gate__card">
       <img class="sig-gate__logo" src="assets/brand/zweierlei-logo-weiss.svg" alt="ZWEIERLEI" width="168" height="30">
-      <p class="sig-gate__eyebrow">Geschützte Vorschau</p>
-      <p class="sig-gate__desc">Der ZWEIERLEI Shop befindet sich gerade in der Testphase. Bitte gib das Zugangspasswort ein.</p>
+      <p class="sig-gate__eyebrow">Drop N° 01 · Early Access</p>
+      <h1 class="sig-gate__quote">Wir öffnen, wenn wir etwas Schönes haben.</h1>
+      <p class="sig-gate__desc">Wir arbeiten im Studio in Bad Nauheim an neuen Farben, Formen und Einzelstücken. Mit dem Early-Access-Passwort kannst du schon vorab hineinschauen.</p>
       <form class="sig-gate__form" data-gate-form novalidate>
         <label class="sr-only" for="GatePassword">Passwort</label>
-        <input id="GatePassword" class="sig-gate__input" type="password" autocomplete="current-password" placeholder="Passwort" data-gate-input required>
-        <button class="sig-btn sig-btn--primary sig-btn--full" type="submit">Shop öffnen</button>
+        <input id="GatePassword" class="sig-gate__input" type="password" autocomplete="current-password" placeholder="Early-Access-Passwort" data-gate-input required>
+        <button class="sig-btn sig-btn--primary sig-btn--full" type="submit">Zugang öffnen</button>
       </form>
       <p class="sig-gate__error" data-gate-error role="alert" aria-live="polite"></p>
+      <div class="sig-gate__notify">
+        <a class="sig-gate__notify-link" href="mailto:hi@zweierlei.studio?subject=Early%20Access%20f%C3%BCr%20den%20n%C3%A4chsten%20ZWEIERLEI%20Drop&body=Hallo%20Kathi%20%26%20Soni%2C%0A%0Abitte%20gebt%20mir%20gern%20Bescheid%2C%20sobald%20ihr%20den%20Shop%20wieder%20%C3%B6ffnet!">Per E-Mail benachrichtigen ↗</a>
+        <span class="sig-gate__meta">Studio Bad Nauheim · Handgefertigte Unikate</span>
+      </div>
     </div>
   </div>
 
