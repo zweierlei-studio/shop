@@ -47,7 +47,7 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="assets/shop.css?v=15">
+  <link rel="stylesheet" href="assets/shop.css?v=16">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="8516e0a0-079f-48cb-a4d6-e794cbd708f6" data-domains="shop.zweierlei.studio" data-auto-track="false"></script>
 </head>
 <body>
@@ -220,27 +220,93 @@
 
   <div class="sig-backdrop" data-drawer-backdrop aria-hidden="true"></div>
 
-  <!-- Early Access / Drop-Zugang (Passwort: zweierlei) -->
-  <div class="sig-gate" data-preview-gate hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="ZWEIERLEI Drop-Zugang">
-    <div class="sig-gate__card">
-      <img class="sig-gate__logo" src="assets/brand/zweierlei-logo-weiss.svg" alt="ZWEIERLEI" width="168" height="30">
-      <p class="sig-gate__eyebrow">Drop N° 01 · Early Access</p>
-      <h1 class="sig-gate__quote">Wir öffnen, wenn wir etwas Schönes haben.</h1>
-      <p class="sig-gate__desc">Wir arbeiten im Studio in Bad Nauheim an neuen Farben, Formen und Einzelstücken. Mit dem Early-Access-Passwort kannst du schon vorab hineinschauen.</p>
-      <form class="sig-gate__form" data-gate-form novalidate>
-        <label class="sr-only" for="GatePassword">Passwort</label>
-        <input id="GatePassword" class="sig-gate__input" type="password" autocomplete="current-password" placeholder="Early-Access-Passwort" data-gate-input required>
-        <button class="sig-btn sig-btn--primary sig-btn--full" type="submit">Zugang öffnen</button>
-      </form>
-      <p class="sig-gate__error" data-gate-error role="alert" aria-live="polite"></p>
-      <div class="sig-gate__notify">
-        <a class="sig-gate__notify-link" href="mailto:hi@zweierlei.studio?subject=Early%20Access%20f%C3%BCr%20den%20n%C3%A4chsten%20ZWEIERLEI%20Drop&body=Hallo%20Kathi%20%26%20Soni%2C%0A%0Abitte%20gebt%20mir%20gern%20Bescheid%2C%20sobald%20ihr%20den%20Shop%20wieder%20%C3%B6ffnet!">Per E-Mail benachrichtigen ↗</a>
-        <span class="sig-gate__meta">Studio Bad Nauheim · Handgefertigte Unikate</span>
+  <!-- Early Access / Drop-Zugang (Editorial Split im Stil von zweierlei.studio, Hell/Dunkel umschaltbar) -->
+  <div class="sig-gate" data-preview-gate hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="ZWEIERLEI Shop-Zugang">
+    <div class="sig-gate__announcement">EINZELSTÜCKE · HANDMADE IN BAD NAUHEIM</div>
+
+    <header class="sig-gate__header">
+      <div class="sig-gate__header-inner">
+        <a class="sig-gate__nav-link sig-gate__nav-studio" href="https://zweierlei.studio/">← Studio</a>
+        <a class="sig-gate__brand" href="https://zweierlei.studio/" aria-label="ZWEIERLEI Studio">
+          <img class="sig-gate__logo" src="assets/brand/zweierlei-logo.svg" alt="ZWEIERLEI" width="210" height="36">
+        </a>
+        <div class="sig-gate__header-right">
+          <a class="sig-gate__nav-link sig-gate__nav-ig" href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram ↗</a>
+          <button class="sig-icon-btn" type="button" data-theme-toggle aria-label="Darstellung umschalten" title="Hell / Dunkel">
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="sig-gate__main">
+      <div class="sig-gate__split">
+        <figure class="sig-gate__media">
+          <img src="assets/brand/drop-hero.jpg" alt="Handgefertigte ZWEIERLEI Ohrringe auf Displaykarten" width="1100" height="1467">
+        </figure>
+
+        <div class="sig-gate__content">
+          <h1 class="sig-gate__quote">WIR ÖFFNEN,<br>WENN WIR ETWAS<br>SCHÖNES HABEN.</h1>
+
+          <p class="sig-gate__desc">Unser Shop ist gerade geschlossen. Wir fertigen in Bad Nauheim neue Einzelstücke für den nächsten Drop. Dann öffnen wir wieder für zwei bis drei Wochen.</p>
+
+          <div class="sig-gate__notify-block">
+            <p class="sig-gate__lead">Gebt mir Bescheid, wenn ihr öffnet.</p>
+            <form class="sig-gate__line-form" data-notify-form novalidate>
+              <label class="sr-only" for="GateNotifyEmail">Deine E-Mail-Adresse</label>
+              <input id="GateNotifyEmail" class="sig-gate__line-input" type="email" autocomplete="email" placeholder="Deine E-Mail-Adresse" data-notify-input required>
+              <button class="sig-gate__arrow-btn" type="submit" aria-label="Benachrichtigung anfragen">
+                <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+                  <path d="M1 8h21M16 2l6 6-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </form>
+            <p class="sig-gate__status" data-notify-status role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="sig-gate__code-block">
+            <button class="sig-gate__code-toggle" type="button" data-code-toggle aria-expanded="false">
+              <span>Zugangscode eingeben</span>
+              <span class="sig-gate__code-plus" data-code-plus>+</span>
+            </button>
+            <form class="sig-gate__line-form sig-gate__code-form" data-gate-form hidden novalidate>
+              <label class="sr-only" for="GatePassword">Zugangscode</label>
+              <input id="GatePassword" class="sig-gate__line-input" type="password" autocomplete="current-password" placeholder="Zugangscode" data-gate-input required>
+              <button class="sig-gate__arrow-btn" type="submit" aria-label="Shop öffnen">
+                <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+                  <path d="M1 8h21M16 2l6 6-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </form>
+            <p class="sig-gate__error" data-gate-error role="alert" aria-live="polite"></p>
+          </div>
+        </div>
       </div>
     </div>
+
+    <footer class="sig-gate__footer">
+      <div class="sig-gate__footer-mobile">
+        <a href="https://zweierlei.studio/">← Studio</a>
+        <a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram ↗</a>
+      </div>
+      <div class="sig-gate__footer-inner">
+        <span class="sig-gate__footer-brand">ZWEIERLEI STUDIO</span>
+        <div class="sig-gate__footer-links">
+          <a href="mailto:hi@zweierlei.studio">Kontakt</a>
+          <a href="https://zweierlei.studio/impressum.html" target="_blank" rel="noopener">Impressum</a>
+          <a href="https://zweierlei.studio/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>
+        </div>
+      </div>
+    </footer>
   </div>
 
-  <script src="assets/preview-gate.js?v=2"></script>
+  <script src="assets/preview-gate.js?v=3"></script>
   <script src="assets/shopify-storefront.js?v=17"></script>
 </body>
 </html>

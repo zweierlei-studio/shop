@@ -13,6 +13,11 @@
   const form = document.querySelector("[data-gate-form]");
   const input = document.querySelector("[data-gate-input]");
   const errEl = document.querySelector("[data-gate-error]");
+  const codeToggle = document.querySelector("[data-code-toggle]");
+  const codePlus = document.querySelector("[data-code-plus]");
+  const notifyForm = document.querySelector("[data-notify-form]");
+  const notifyInput = document.querySelector("[data-notify-input]");
+  const notifyStatus = document.querySelector("[data-notify-status]");
 
   function unlock() {
     try { sessionStorage.setItem(STORAGE_KEY, EXPECTED_HASH); } catch {}
@@ -44,9 +49,40 @@
     gate.hidden = false;
     gate.setAttribute("aria-hidden", "false");
   }
-  // Nur auf Desktop automatisch fokussieren, um iOS-Safari-Auto-Zoom zu vermeiden
-  if (input && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
-    setTimeout(() => input.focus(), 60);
+
+  // Aufklappbarer Zugangscode ("ZUGANGSCODE EINGEBEN +")
+  if (codeToggle && form) {
+    codeToggle.addEventListener("click", () => {
+      const opening = form.hidden;
+      form.hidden = !opening;
+      codeToggle.setAttribute("aria-expanded", String(opening));
+      if (codePlus) codePlus.textContent = opening ? "−" : "+";
+      if (errEl) errEl.textContent = "";
+      if (opening && input && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+        setTimeout(() => input.focus(), 40);
+      }
+    });
+  }
+
+  // E-Mail-Benachrichtigung (bis Brevo angebunden ist, sauber über Mailto + Feedback)
+  if (notifyForm) {
+    notifyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = (notifyInput?.value || "").trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (notifyStatus) notifyStatus.textContent = "Bitte gib eine gültige E-Mail-Adresse ein.";
+        return;
+      }
+      if (window.umami && typeof window.umami.track === "function") {
+        try { window.umami.track("drop-benachrichtigung"); } catch {}
+      }
+      if (notifyStatus) {
+        notifyStatus.textContent = "Danke! Dein Mailprogramm öffnet sich kurz zur Bestätigung an hi@zweierlei.studio.";
+      }
+      const subject = encodeURIComponent("Bescheid geben beim nächsten ZWEIERLEI Drop");
+      const body = encodeURIComponent(`Hallo Kathi & Soni,\n\nbitte gebt mir unter ${email} gern Bescheid, sobald euer Shop für den nächsten Drop öffnet!\n`);
+      window.location.href = `mailto:hi@zweierlei.studio?subject=${subject}&body=${body}`;
+    });
   }
 
   if (form) {
@@ -55,7 +91,7 @@
       if (errEl) errEl.textContent = "";
       const val = (input?.value || "").trim().toLowerCase();
       if (!val) {
-        if (errEl) errEl.textContent = "Bitte Passwort eingeben.";
+        if (errEl) errEl.textContent = "Bitte Zugangscode eingeben.";
         return;
       }
       try {
@@ -63,7 +99,7 @@
         if (hash === EXPECTED_HASH) {
           unlock();
         } else {
-          if (errEl) errEl.textContent = "Passwort stimmt nicht. Bitte erneut versuchen.";
+          if (errEl) errEl.textContent = "Zugangscode stimmt nicht. Bitte erneut versuchen.";
           if (input) { input.select(); input.focus(); }
         }
       } catch {
