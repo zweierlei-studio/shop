@@ -10,7 +10,7 @@
     apiVersion: "2026-07",
     cartStorageKey: "zweierlei_shopify_cart_id_v1",
     wishlistStorageKey: "zweierlei_wishlist_v1",
-    taxNote: "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Zzgl. Versandkosten.",
+    taxNote: "zzgl. Versand · kein USt.-Ausweis (§ 19 UStG)",
     shippingSummary: "Standardversand innerhalb Deutschlands: 5,99 € (ab 55,00 € versandkostenfrei). Expressversand: 9,99 €.",
     colorGroups: [
       { id: "alle", label: "Alle Farbwelten", hex: "#d8d1c5", tag: "" },
