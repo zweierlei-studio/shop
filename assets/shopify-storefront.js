@@ -103,6 +103,18 @@
     } catch {}
   }
 
+  function trackPageView(virtualPath, attempt = 0) {
+    try {
+      if (window.umami && typeof window.umami.track === "function") {
+        window.umami.track((props) => ({ ...props, url: virtualPath }));
+        return;
+      }
+      if (attempt < 10) {
+        setTimeout(() => trackPageView(virtualPath, attempt + 1), 250);
+      }
+    } catch {}
+  }
+
   function skuFromHandle(handle) {
     const m = String(handle || "").match(/^(zwe-\d{3})\b/i);
     return m ? m[1].toUpperCase() : String(handle || "");
@@ -1280,9 +1292,17 @@
     if (!catalogLoaded) return;
     const h = location.hash || "#/";
     window.scrollTo(0, 0);
-    if (h.startsWith("#/stueck/")) renderProduct(decodeURIComponent(h.replace("#/stueck/", "")));
-    else if (h.startsWith("#/auswahl/")) renderSharedSelection(h.replace("#/auswahl/", ""));
-    else renderGallery();
+    if (h.startsWith("#/stueck/")) {
+      const handle = decodeURIComponent(h.replace("#/stueck/", ""));
+      renderProduct(handle);
+      trackPageView(`/shop/${skuFromHandle(handle)}`);
+    } else if (h.startsWith("#/auswahl/")) {
+      renderSharedSelection(h.replace("#/auswahl/", ""));
+      trackPageView("/shop/auswahl");
+    } else {
+      renderGallery();
+      trackPageView("/shop");
+    }
   }
 
   window.addEventListener("hashchange", renderRoute);
