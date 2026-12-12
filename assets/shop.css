@@ -189,7 +189,9 @@ html[data-theme="dark"] .sig-header {
 }
 
 .zwe-mobile-nav,
-html.gate-locked body > .zwe-mobile-nav {
+.sig-mobile-actions,
+html.gate-locked body > .zwe-mobile-nav,
+html.gate-locked .sig-mobile-actions {
   display: none;
 }
 
@@ -206,18 +208,23 @@ html.gate-locked body > .zwe-mobile-nav {
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 0.3em;
     min-width: 44px;
     min-height: 44px;
   }
 
   .zwe-mobile-nav [aria-current="page"] {
     color: var(--ink);
+  }
+
+  .zwe-mobile-nav [aria-current="page"] > :first-child {
     text-decoration: underline 1px;
     text-underline-offset: 4px;
   }
 }
 
-.sig-header__right {
+.sig-header__right,
+.sig-shop-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -425,15 +432,6 @@ html[data-theme="dark"] .sig-select option {
   .sig-swatch { width: 24px; }
   .sig-toolbar { gap: 4px; }
   .sig-select { letter-spacing: 0.04em; }
-  .sig-header__inner, .sig-header__right { gap: 2px; }
-  .sig-header__right > button {
-    flex-direction: column;
-    gap: 1px;
-    width: 36px;
-    padding: 0;
-    justify-content: center;
-  }
-  .sig-back-link span { display: none; }
 }
 
 /* === Product Gallery Grid (Prestige Signature: calm, uniform, crisp) === */
@@ -1441,6 +1439,45 @@ html[data-theme="dark"] .sig-gate__logo {
 
 .sig-gate__header-right .sig-icon-btn:hover {
   color: var(--gate-ink);
+}
+
+@media (max-width: 819px) {
+  .sig-header__inner,
+  .sig-gate__header-inner {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    min-height: 64px;
+    gap: 8px;
+  }
+
+  .sig-brand {
+    padding: 0;
+  }
+
+  .sig-logo,
+  .sig-gate__logo {
+    width: clamp(170px, 54vw, 210px);
+  }
+
+  .sig-icon-btn[data-theme-toggle],
+  .sig-back-link {
+    width: 44px;
+    justify-content: center;
+  }
+
+  .sig-back-link span,
+  .sig-header__right .sig-shop-actions {
+    display: none;
+  }
+
+  .sig-mobile-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .sig-shop-actions > button {
+    min-width: 44px;
+    justify-content: center;
+  }
 }
 
 .sig-gate__main {

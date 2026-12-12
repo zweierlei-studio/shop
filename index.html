@@ -47,7 +47,7 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="assets/shop.css?v=19">
+  <link rel="stylesheet" href="assets/shop.css?v=20">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="8516e0a0-079f-48cb-a4d6-e794cbd708f6" data-domains="shop.zweierlei.studio" data-auto-track="false"></script>
 </head>
 <body>
@@ -72,30 +72,33 @@
           </svg>
         </button>
 
-        <button class="sig-wish-header-btn" type="button" data-open-wishlist aria-label="Merkliste öffnen" title="Merkliste">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
-          </svg>
-          <span class="sig-cart-btn__count" data-wish-count hidden>(0)</span>
-        </button>
+        <div class="sig-shop-actions">
+          <button class="sig-wish-header-btn" type="button" data-open-wishlist aria-label="Merkliste öffnen" title="Merkliste">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+            </svg>
+            <span class="sig-cart-btn__count" data-wish-count hidden>(0)</span>
+          </button>
 
-        <button class="sig-cart-btn" type="button" data-open-cart aria-label="Warenkorb öffnen">
-          <span class="sig-cart-btn__label">Warenkorb</span>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3 4h2l2.4 10h10.8l2-7H6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="9" cy="18.5" r="1.25" fill="currentColor"/>
-            <circle cx="17.5" cy="18.5" r="1.25" fill="currentColor"/>
-          </svg>
-          <span class="sig-cart-btn__count" data-cart-count>(0)</span>
-        </button>
+          <button class="sig-cart-btn" type="button" data-open-cart aria-label="Warenkorb öffnen">
+            <span class="sig-cart-btn__label">Warenkorb</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 4h2l2.4 10h10.8l2-7H6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="9" cy="18.5" r="1.25" fill="currentColor"/>
+              <circle cx="17.5" cy="18.5" r="1.25" fill="currentColor"/>
+            </svg>
+            <span class="sig-cart-btn__count" data-cart-count>(0)</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
   <nav class="zwe-mobile-nav" aria-label="Hauptnavigation">
-    <a href="https://zweierlei.studio/">Studio</a>
-    <a href="#/" aria-current="page">Shop</a>
-    <a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://zweierlei.studio/">Studio <span aria-hidden="true">↗︎</span></a>
+    <a href="#/" aria-current="page"><span>Shop</span> <span aria-hidden="true">↗︎</span></a>
+    <a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗︎</span></a>
   </nav>
+  <div class="container sig-mobile-actions"></div>
 
   <main id="MainContent" role="main">
     <div class="sig-loading">Lade verfügbare Stücke …</div>
@@ -255,9 +258,9 @@
       </div>
     </header>
     <nav class="zwe-mobile-nav" aria-label="Hauptnavigation">
-      <a href="https://zweierlei.studio/">Studio</a>
-      <span aria-current="page">Shop</span>
-      <a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://zweierlei.studio/">Studio <span aria-hidden="true">↗︎</span></a>
+      <span aria-current="page"><span>Shop</span> <span aria-hidden="true">↗︎</span></span>
+      <a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗︎</span></a>
     </nav>
 
     <div class="sig-gate__main">
@@ -324,6 +327,6 @@
   </div>
 
   <script src="assets/preview-gate.js?v=4"></script>
-  <script src="assets/shopify-storefront.js?v=19"></script>
+  <script src="assets/shopify-storefront.js?v=20"></script>
 </body>
 </html>

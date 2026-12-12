@@ -217,6 +217,19 @@
     document.body.classList.add("drawer-open");
   }
   const closeCart = closeDrawers;
+
+  const shopActions = document.querySelector(".sig-shop-actions");
+  const desktopActionsSlot = shopActions.parentElement;
+  const mobileActionsSlot = document.querySelector(".sig-mobile-actions");
+  const mobileHeader = window.matchMedia("(max-width: 819px)");
+
+  function placeShopActions() {
+    const slot = mobileHeader.matches ? mobileActionsSlot : desktopActionsSlot;
+    if (shopActions.parentElement !== slot) slot.append(shopActions);
+  }
+  placeShopActions();
+  mobileHeader.addEventListener("change", placeShopActions);
+
   document.querySelectorAll("[data-open-cart]").forEach((b) => b.addEventListener("click", openCart));
   document.querySelectorAll("[data-open-wishlist]").forEach((b) => b.addEventListener("click", openWishlist));
   document.querySelectorAll("[data-share-wishlist]").forEach((b) => b.addEventListener("click", () => openWishlistShareSheet()));
