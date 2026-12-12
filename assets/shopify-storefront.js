@@ -7,6 +7,7 @@
 
   const CONFIG = {
     shopDomain: "zweierlei.myshopify.com",
+    storefrontToken: "6e50fcd185853e070a15c360efe4b5ce",
     giftCardEnabled: true, // Still hidden until Shopify lists the native gift card.
     apiVersion: "2026-07",
     cartStorageKey: "zweierlei_shopify_cart_id_v1",
@@ -288,7 +289,7 @@
   async function gql(query, variables = {}) {
     const res = await fetch(ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: { "Content-Type": "application/json", Accept: "application/json", "X-Shopify-Storefront-Access-Token": CONFIG.storefrontToken },
       body: JSON.stringify({ query, variables }),
     });
     if (!res.ok) throw new Error(`Shopify-Anfrage fehlgeschlagen (${res.status}).`);
