@@ -17,11 +17,29 @@
   <meta name="theme-color" content="#0b0b0b">
   <script>
     (() => {
-      const p = new URLSearchParams(location.search).get("theme");
+      const u = new URL(location.href);
+      const p = u.searchParams.get("theme");
+      let ck = null;
+      try {
+        const m = document.cookie.match(/(?:^|;\s*)zweierlei_theme=(dark|light)(?:;|$)/);
+        if (m) ck = m[1];
+      } catch {}
       let saved = null;
       try { saved = localStorage.getItem("zweierlei_shop_theme_v2"); } catch {}
-      const t = p === "dark" || p === "light" ? p : (saved === "dark" || saved === "light" ? saved : "dark");
+      const t = (p === "dark" || p === "light") ? p : (ck || ((saved === "dark" || saved === "light") ? saved : "dark"));
       document.documentElement.setAttribute("data-theme", t);
+      if (p === "dark" || p === "light") {
+        try { localStorage.setItem("zweierlei_shop_theme_v2", t); } catch {}
+        try {
+          const dom = /(^|\.)zweierlei\.studio$/i.test(location.hostname) ? "; domain=.zweierlei.studio" : "";
+          const sec = location.protocol === "https:" ? "; Secure" : "";
+          document.cookie = "zweierlei_theme=" + t + dom + "; path=/; max-age=31536000; SameSite=Lax" + sec;
+        } catch {}
+        try {
+          u.searchParams.delete("theme");
+          history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
+        } catch {}
+      }
       try {
         if (sessionStorage.getItem("zweierlei_preview_gate_v1") !== "46150fbedc9b1ecbf5a56f5b4bebe2139215feed894ae4846eed3b68c4ab26e2") {
           document.documentElement.classList.add("gate-locked");
@@ -341,6 +359,6 @@
 
   <script src="assets/i18n.js?v=1"></script>
   <script src="assets/preview-gate.js?v=8"></script>
-  <script src="assets/shopify-storefront.js?v=30"></script>
+  <script src="assets/shopify-storefront.js?v=31"></script>
 </body>
 </html>

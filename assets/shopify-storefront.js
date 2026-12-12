@@ -165,11 +165,40 @@
     return tpl.innerHTML;
   }
 
+  function readThemeCookie() {
+    try {
+      const m = document.cookie.match(/(?:^|;\s*)zweierlei_theme=(dark|light)(?:;|$)/);
+      return m ? m[1] : null;
+    } catch {
+      return null;
+    }
+  }
+  function writeThemeCookie(mode) {
+    try {
+      const dom = /(^|\.)zweierlei\.studio$/i.test(location.hostname) ? "; domain=.zweierlei.studio" : "";
+      const sec = location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = "zweierlei_theme=" + mode + dom + "; path=/; max-age=31536000; SameSite=Lax" + sec;
+    } catch {}
+  }
+  function syncStudioThemeLinks(mode) {
+    document.querySelectorAll("a[href]").forEach((a) => {
+      const raw = (a.getAttribute("href") || "").trim();
+      if (!/^https?:\/\/(www\.)?zweierlei\.studio(\/|$|\?)/i.test(raw)) return;
+      try {
+        const u = new URL(raw);
+        u.searchParams.set("theme", mode);
+        a.setAttribute("href", u.toString());
+      } catch {}
+    });
+  }
   function applyTheme(t) {
-    document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem("zweierlei_shop_theme_v2", t); } catch {}
-    if (themeMeta) themeMeta.setAttribute("content", t === "dark" ? "#0b0b0b" : "#ffffff");
-    document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(t === "dark")));
+    const mode = t === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", mode);
+    try { localStorage.setItem("zweierlei_shop_theme_v2", mode); } catch {}
+    writeThemeCookie(mode);
+    if (themeMeta) themeMeta.setAttribute("content", mode === "dark" ? "#0b0b0b" : "#ffffff");
+    document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(mode === "dark")));
+    syncStudioThemeLinks(mode);
   }
   applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
   document.querySelectorAll("[data-theme-toggle]").forEach((b) =>
@@ -179,11 +208,29 @@
       trackEvent("design-umgeschaltet", { modus: next, seite: "/shop" });
     })
   );
+  window.addEventListener("pageshow", () => {
+    const ck = readThemeCookie();
+    if (ck && ck !== document.documentElement.getAttribute("data-theme")) {
+      applyTheme(ck);
+    }
+  });
+  window.addEventListener("storage", (e) => {
+    if (e.key === "zweierlei_shop_theme_v2" && (e.newValue === "dark" || e.newValue === "light")) {
+      applyTheme(e.newValue);
+    }
+  });
 
   document.addEventListener("click", (e) => {
     const a = e.target?.closest?.("a[href]");
     if (!a) return;
     const href = (a.getAttribute("href") || "").trim();
+    if (/^https?:\/\/(www\.)?zweierlei\.studio(\/|$|\?)/i.test(href)) {
+      try {
+        const u = new URL(href);
+        u.searchParams.set("theme", document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+        a.setAttribute("href", u.toString());
+      } catch {}
+    }
     if (/instagram\.com/i.test(href)) {
       trackEvent("instagram-klick", { seite: "/shop" });
     } else if (/^mailto:/i.test(href)) {
