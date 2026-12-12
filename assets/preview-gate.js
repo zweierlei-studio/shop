@@ -66,8 +66,14 @@
     });
   }
 
-  // E-Mail-Benachrichtigung direkt an Brevo ("Drop-Warteliste" mit Double-Opt-In)
-  const BREVO_FORM_ACTION = "https://43315511.sibforms.com/serve/MUIFAEfsH7gfpM4O_2g7sBLOR97pn_L4M9KfXtFqSbUZTmEXiXvsaYCcRex9V4-HXxCx6DAPfC73BnN9EJDgWsRaXRUv_EMpjRKmi7bIJBfBnuiPZmoOIaoX5jZTW_IfrXdAlPPcfiqkyS5mJIRjqDZk7eREEgVQhjXSNjhAWbTFAscnz3vcngJtJdv4PTX4NXjvHYqwBcfXsPmJzw==";
+  const t = (key, vars) => (window.ZWE_I18N ? window.ZWE_I18N.t(key, vars) : key);
+  const getLang = () => (window.ZWE_I18N ? window.ZWE_I18N.getLang() : "de");
+
+  // E-Mail-Benachrichtigung direkt an Brevo ("Drop-Warteliste" DE / EN mit Double-Opt-In)
+  const BREVO_FORMS = {
+    de: "https://43315511.sibforms.com/serve/MUIFAEfsH7gfpM4O_2g7sBLOR97pn_L4M9KfXtFqSbUZTmEXiXvsaYCcRex9V4-HXxCx6DAPfC73BnN9EJDgWsRaXRUv_EMpjRKmi7bIJBfBnuiPZmoOIaoX5jZTW_IfrXdAlPPcfiqkyS5mJIRjqDZk7eREEgVQhjXSNjhAWbTFAscnz3vcngJtJdv4PTX4NXjvHYqwBcfXsPmJzw==",
+    en: "https://43315511.sibforms.com/serve/MUIFAIEC3PIQyD22eqoc7EDOr-bt_IUuk9mZyst2qK-QQSUJjn7tQNaMaJMfoTNWdeN3QP_pT9Zx_Xgpj2SCUTSV6MGtV9McpBMHLOGVueVabG1MOXNC2AE497Uhp2BhH6BTKZSlXsmXFSJu2ySOfePJEOcvti1D3_GqiJuVUVif8r9ZIdvjnt-eW9FPvw7dPDhjsHnDHd7fx5y_zA==",
+  };
 
   if (new URLSearchParams(location.search).get("bestaetigt") === "1") {
     if (notifyConfirmed) notifyConfirmed.hidden = false;
@@ -89,21 +95,28 @@
       e.preventDefault();
       const email = (notifyInput?.value || "").trim();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        if (notifyStatus) notifyStatus.textContent = "Bitte gib eine gültige E-Mail-Adresse ein.";
+        if (notifyStatus) {
+          notifyStatus.classList.remove("is-notice");
+          notifyStatus.textContent = t("gate_email_invalid");
+        }
         return;
       }
       const submitBtn = notifyForm.querySelector("button[type='submit']");
       if (submitBtn) submitBtn.disabled = true;
-      if (notifyStatus) notifyStatus.textContent = "Wird eingetragen …";
+      if (notifyStatus) {
+        notifyStatus.classList.remove("is-notice");
+        notifyStatus.textContent = t("gate_email_sending");
+      }
 
       try {
+        const lang = getLang();
         const body = new URLSearchParams();
         body.append("EMAIL", email);
         body.append("email_address_check", "");
-        body.append("locale", "de");
+        body.append("locale", lang);
         body.append("html_type", "simple");
 
-        await fetch(BREVO_FORM_ACTION, {
+        await fetch(BREVO_FORMS[lang] || BREVO_FORMS.de, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -111,16 +124,17 @@
         });
 
         if (window.umami && typeof window.umami.track === "function") {
-          try { window.umami.track("drop-benachrichtigung"); } catch {}
+          try { window.umami.track("drop-benachrichtigung", { sprache: lang }); } catch {}
         }
         if (notifyInput) notifyInput.value = "";
         if (notifyStatus) {
           notifyStatus.classList.add("is-notice");
-          notifyStatus.textContent = "Fast geschafft – schau kurz in dein Postfach und bestätige deine E-Mail-Adresse.";
+          notifyStatus.textContent = t("gate_email_pending");
         }
       } catch {
         if (notifyStatus) {
-          notifyStatus.textContent = "Hat gerade nicht geklappt – schreib uns gern kurz an hi@zweierlei.studio.";
+          notifyStatus.classList.remove("is-notice");
+          notifyStatus.textContent = t("gate_email_error");
         }
       } finally {
         if (submitBtn) submitBtn.disabled = false;
@@ -134,7 +148,7 @@
       if (errEl) errEl.textContent = "";
       const val = (input?.value || "").trim().toLowerCase();
       if (!val) {
-        if (errEl) errEl.textContent = "Bitte Zugangscode eingeben.";
+        if (errEl) errEl.textContent = t("gate_code_empty");
         return;
       }
       try {
@@ -142,11 +156,11 @@
         if (hash === EXPECTED_HASH) {
           unlock();
         } else {
-          if (errEl) errEl.textContent = "Zugangscode stimmt nicht. Bitte erneut versuchen.";
+          if (errEl) errEl.textContent = t("gate_code_wrong");
           if (input) { input.select(); input.focus(); }
         }
       } catch {
-        if (errEl) errEl.textContent = "Bitte über HTTPS öffnen.";
+        if (errEl) errEl.textContent = t("gate_code_https");
       }
     });
   }

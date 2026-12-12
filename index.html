@@ -47,13 +47,13 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="assets/shop.css?v=25">
+  <link rel="stylesheet" href="assets/shop.css?v=26">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="8516e0a0-079f-48cb-a4d6-e794cbd708f6" data-domains="shop.zweierlei.studio" data-auto-track="false"></script>
 </head>
 <body>
-  <a class="skip-link" href="#MainContent">Direkt zum Inhalt</a>
+  <a class="skip-link" href="#MainContent" data-i18n="skip_to_content">Direkt zum Inhalt</a>
 
-  <div class="sig-announcement">EINZELSTÜCKE · HANDMADE IN BAD NAUHEIM · ZWEIERLEI STUDIO</div>
+  <div class="sig-announcement" data-i18n="announcement">EINZELSTÜCKE · HANDMADE IN BAD NAUHEIM · ZWEIERLEI STUDIO</div>
   <header class="sig-header">
     <div class="container sig-header__inner">
       <div class="sig-header__left" data-header-left></div>
@@ -63,6 +63,7 @@
       </a>
 
       <div class="sig-header__right">
+        <button class="sig-lang-btn" type="button" data-lang-toggle aria-label="Switch to English" title="Switch to English">EN</button>
         <button class="sig-icon-btn" type="button" data-theme-toggle aria-label="Darstellung umschalten" title="Hell / Dunkel">
           <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
@@ -74,15 +75,15 @@
         </button>
 
         <div class="sig-shop-actions">
-          <button class="sig-wish-header-btn" type="button" data-open-wishlist aria-label="Merkliste öffnen" title="Merkliste">
+          <button class="sig-wish-header-btn" type="button" data-open-wishlist data-i18n-aria="wishlist_open_aria" aria-label="Merkliste öffnen" title="Merkliste">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
             </svg>
             <span class="sig-cart-btn__count" data-wish-count hidden>(0)</span>
           </button>
 
-          <button class="sig-cart-btn" type="button" data-open-cart aria-label="Warenkorb öffnen">
-            <span class="sig-cart-btn__label">Warenkorb</span>
+          <button class="sig-cart-btn" type="button" data-open-cart data-i18n-aria="cart_open_aria" aria-label="Warenkorb öffnen">
+            <span class="sig-cart-btn__label" data-i18n="cart_label">Warenkorb</span>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M3 4h2l2.4 10h10.8l2-7H6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
               <circle cx="9" cy="18.5" r="1.25" fill="currentColor"/>
@@ -95,14 +96,14 @@
     </div>
   </header>
   <nav class="zwe-mobile-nav" aria-label="Hauptnavigation">
-    <a href="https://zweierlei.studio/">Studio <span aria-hidden="true">↗︎</span></a>
-    <a href="#/" aria-current="page"><span>Shop</span> <span aria-hidden="true">↗︎</span></a>
+    <a href="https://zweierlei.studio/"><span data-i18n="nav_studio">Studio</span> <span aria-hidden="true">↗︎</span></a>
+    <a href="#/" aria-current="page"><span data-i18n="nav_shop">Shop</span> <span aria-hidden="true">↗︎</span></a>
     <a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗︎</span></a>
   </nav>
   <div class="container sig-mobile-actions"></div>
 
   <main id="MainContent" role="main">
-    <div class="sig-loading">Lade verfügbare Stücke …</div>
+    <div class="sig-loading" data-i18n="loading_items">Lade verfügbare Stücke …</div>
   </main>
 
   <section class="sig-values" aria-label="Studio-Werte">
@@ -111,23 +112,23 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 3l2.4 5.4L20 10.5l-4.2 3.8 1.1 5.7L12 17l-4.9 3 1.1-5.7L4 10.5l5.6-2.1L12 3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
         </svg>
-        <h3>Einzelstücke</h3>
-        <p>Wir fertigen fast ausschließlich Unikate.</p>
+        <h3 data-i18n="val_1_title">Einzelstücke</h3>
+        <p data-i18n="val_1_text">Wir fertigen fast ausschließlich Unikate.</p>
       </div>
       <div class="sig-value">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 20c5-3.2 8-7.2 8-12 0-2.8-2.2-5-5-5-1.5 0-2.9.8-3 2-.1-1.2-1.5-2-3-2-2.8 0-5 2.2-5 5 0 4.8 3 8.8 8 12Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
         </svg>
-        <h3>Handgefertigt</h3>
-        <p>Mit Ruhe und Sorgfalt im eigenen Studio in Bad Nauheim gefertigt.</p>
+        <h3 data-i18n="val_2_title">Handgefertigt</h3>
+        <p data-i18n="val_2_text">Mit Ruhe und Sorgfalt im eigenen Studio in Bad Nauheim gefertigt.</p>
       </div>
       <div class="sig-value">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M4 13c3.5-6 12.5-6 16 0-3.5 6-12.5 6-16 0Z" stroke="currentColor" stroke-width="1.2"/>
           <circle cx="12" cy="13" r="2.2" stroke="currentColor" stroke-width="1.2"/>
         </svg>
-        <h3>Federleicht</h3>
-        <p>Aus Polymer Ton, Edelstahl und vergoldeten Details entstehen Stücke mit ganz eigenem Charakter. Dank des Materials bleiben selbst große Designs federleicht und angenehm zu tragen.</p>
+        <h3 data-i18n="val_3_title">Federleicht</h3>
+        <p data-i18n="val_3_text">Aus Polymer Ton, Edelstahl und vergoldeten Details entstehen Stücke mit ganz eigenem Charakter. Dank des Materials bleiben selbst große Designs federleicht und angenehm zu tragen.</p>
       </div>
     </div>
   </section>
@@ -142,12 +143,12 @@
         <div class="sig-footer__brand">
           <img class="sig-footer__logo" src="assets/brand/zweierlei-logo.svg" alt="ZWEIERLEI" width="136" height="24">
           <p class="sig-footer__eyebrow">Kathi &amp; Soni · Studio Bad Nauheim</p>
-          <p>Seit über 20 Jahren eng verbunden, fertigen wir seit 2025 in unserem Studio in Bad Nauheim federleichte Ohrringe aus Polymer Clay, Edelstahl und Messing – fast ausschließlich als Unikate.</p>
-          <a class="sig-footer__more" href="https://zweierlei.studio/" target="_blank" rel="noopener">Mehr über uns ↗</a>
+          <p data-i18n="footer_bio">Seit über 20 Jahren eng verbunden, fertigen wir seit 2025 in unserem Studio in Bad Nauheim federleichte Ohrringe aus Polymer Clay, Edelstahl und Messing – fast ausschließlich als Unikate.</p>
+          <a class="sig-footer__more" href="https://zweierlei.studio/" target="_blank" rel="noopener" data-i18n="nav_more_about">Mehr über uns ↗</a>
         </div>
 
         <div class="sig-footer__col">
-          <h3>Kontakt</h3>
+          <h3 data-i18n="nav_contact">Kontakt</h3>
           <ul class="sig-footer__links">
             <li><a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram ↗</a></li>
             <li><a href="mailto:hi@zweierlei.studio">hi@zweierlei.studio</a></li>
@@ -156,76 +157,76 @@
         </div>
 
         <div class="sig-footer__col">
-          <h3>Rechtliches</h3>
+          <h3 data-i18n="nav_legal">Rechtliches</h3>
           <ul class="sig-footer__links" data-legal-links>
-            <li><a href="https://zweierlei.studio/impressum.html" target="_blank" rel="noopener">Impressum ↗</a></li>
-            <li><a href="https://zweierlei.studio/datenschutz.html" target="_blank" rel="noopener">Datenschutz ↗</a></li>
+            <li><a href="https://zweierlei.studio/impressum.html" target="_blank" rel="noopener" data-i18n="policy_imprint">Impressum ↗</a></li>
+            <li><a href="https://zweierlei.studio/datenschutz.html" target="_blank" rel="noopener" data-i18n="policy_privacy">Datenschutz ↗</a></li>
           </ul>
         </div>
       </div>
 
       <div class="sig-footer__bottom">
         <span>ZWEIERLEI STUDIO · BAD NAUHEIM</span>
-        <span>§ 19 UStG ohne Umsatzsteuer · Versand DE 5,99 € (frei ab 99 €)</span>
+        <span data-i18n="footer_bottom_right">§ 19 UStG ohne Umsatzsteuer · Versand DE 5,99 € (frei ab 99 €)</span>
       </div>
     </div>
   </footer>
 
   <!-- Slide-Over Wishlist Drawer (Lokal ohne Account) -->
-  <aside id="WishlistDrawer" class="sig-drawer" data-wishlist-drawer aria-hidden="true" aria-label="Merkliste">
+  <aside id="WishlistDrawer" class="sig-drawer" data-wishlist-drawer aria-hidden="true" data-i18n-aria="wishlist_title" aria-label="Merkliste">
     <div class="sig-drawer__head">
-      <h2 class="sig-drawer__title">Merkliste</h2>
-      <button class="sig-icon-btn" type="button" data-drawer-close aria-label="Merkliste schließen">✕</button>
+      <h2 class="sig-drawer__title" data-i18n="wishlist_title">Merkliste</h2>
+      <button class="sig-icon-btn" type="button" data-drawer-close data-i18n-aria="wishlist_close_aria" aria-label="Merkliste schließen">✕</button>
     </div>
     <div class="sig-drawer__body" data-wishlist-drawer-body></div>
     <div class="sig-drawer__foot" data-wishlist-drawer-foot hidden>
-      <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-share-wishlist>
+      <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-share-wishlist data-i18n="wishlist_share_btn">
         Meine Auswahl teilen
       </button>
-      <p class="sig-summary-note">Lokal auf diesem Gerät gespeichert – ganz ohne Konto.</p>
+      <p class="sig-summary-note" data-i18n="wishlist_local_note">Lokal auf diesem Gerät gespeichert – ganz ohne Konto.</p>
     </div>
   </aside>
 
   <!-- Slide-Over Cart Drawer (Live Shopify Cart) -->
-  <aside id="CartDrawer" class="sig-drawer" data-cart-drawer aria-hidden="true" aria-label="Warenkorb">
+  <aside id="CartDrawer" class="sig-drawer" data-cart-drawer aria-hidden="true" data-i18n-aria="cart_label" aria-label="Warenkorb">
     <div class="sig-drawer__head">
-      <h2 class="sig-drawer__title">Warenkorb</h2>
-      <button class="sig-icon-btn" type="button" data-drawer-close aria-label="Warenkorb schließen">✕</button>
+      <h2 class="sig-drawer__title" data-i18n="cart_label">Warenkorb</h2>
+      <button class="sig-icon-btn" type="button" data-drawer-close data-i18n-aria="cart_close_aria" aria-label="Warenkorb schließen">✕</button>
     </div>
     <div class="sig-drawer__body" data-cart-drawer-body></div>
     <div class="sig-drawer__foot" data-cart-drawer-foot hidden>
       <div class="sig-summary-row">
-        <span>Zwischensumme</span>
+        <span data-i18n="cart_subtotal">Zwischensumme</span>
         <strong data-cart-subtotal>0,00 €</strong>
       </div>
-      <p class="sig-summary-note">Kein USt.-Ausweis (§ 19 UStG) · Versand DE 5,99 € (frei ab 99 €).</p>
+      <p class="sig-summary-note" data-i18n="cart_note">Kein USt.-Ausweis (§ 19 UStG) · Versand DE 5,99 € (frei ab 99 €).</p>
       <p class="sig-feedback" data-cart-feedback role="status" aria-live="polite"></p>
-      <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-checkout-btn>
+      <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-checkout-btn data-i18n="cart_checkout">
         Zur Kasse
       </button>
     </div>
   </aside>
 
   <!-- Share Bottom Sheet (Dieses Stück teilen + Als Wunsch verschicken) -->
-  <aside id="ShareSheet" class="sig-sheet" data-share-sheet aria-hidden="true" aria-label="Dieses Stück teilen">
+  <aside id="ShareSheet" class="sig-sheet" data-share-sheet aria-hidden="true" data-i18n-aria="share_piece_title" aria-label="Dieses Stück teilen">
     <div class="sig-sheet__head">
       <div>
-        <h2 class="sig-drawer__title" data-share-heading>Dieses Stück teilen</h2>
-        <p class="sig-sheet__sub" data-share-sub>Manche Dinge sind zu schön, um sie für sich zu behalten.</p>
+        <h2 class="sig-drawer__title" data-share-heading data-i18n="share_piece_title">Dieses Stück teilen</h2>
+        <p class="sig-sheet__sub" data-share-sub data-i18n="share_piece_sub">Manche Dinge sind zu schön, um sie für sich zu behalten.</p>
       </div>
-      <button class="sig-icon-btn" type="button" data-drawer-close aria-label="Schließen">✕</button>
+      <button class="sig-icon-btn" type="button" data-drawer-close data-i18n-aria="lightbox_close" aria-label="Schließen">✕</button>
     </div>
     <div class="sig-sheet__body" data-share-body></div>
   </aside>
 
   <!-- Detail Lightbox -->
-  <dialog class="sig-modal" data-lightbox aria-label="Detailansicht">
+  <dialog class="sig-modal" data-lightbox data-i18n-aria="lightbox_title" aria-label="Detailansicht">
     <div class="sig-modal__head">
-      <span class="sig-drawer__title">Detailansicht</span>
-      <button class="sig-icon-btn" type="button" data-zoom-out aria-label="Verkleinern">−</button>
+      <span class="sig-drawer__title" data-i18n="lightbox_title">Detailansicht</span>
+      <button class="sig-icon-btn" type="button" data-zoom-out data-i18n-aria="lightbox_zoom_out" aria-label="Verkleinern">−</button>
       <output data-zoom-level aria-label="Vergrößerung">100 %</output>
-      <button class="sig-icon-btn" type="button" data-zoom-in aria-label="Vergrößern">+</button>
-      <button class="sig-icon-btn" type="button" data-close-modal aria-label="Schließen" autofocus>✕</button>
+      <button class="sig-icon-btn" type="button" data-zoom-in data-i18n-aria="lightbox_zoom_in" aria-label="Vergrößern">+</button>
+      <button class="sig-icon-btn" type="button" data-close-modal data-i18n-aria="lightbox_close" aria-label="Schließen" autofocus>✕</button>
     </div>
     <div class="sig-modal__view" tabindex="0" role="region" aria-label="Foto, mit den Pfeiltasten verschieben">
       <img class="sig-modal__img" data-lightbox-img alt="">
@@ -234,9 +235,9 @@
 
   <div class="sig-backdrop" data-drawer-backdrop aria-hidden="true"></div>
 
-  <!-- Early Access / Drop-Zugang (Editorial Split im Stil von zweierlei.studio, Hell/Dunkel umschaltbar) -->
+  <!-- Early Access / Drop-Zugang (Editorial Split im Stil von zweierlei.studio, Hell/Dunkel + DE/EN umschaltbar) -->
   <div class="sig-gate" data-preview-gate hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="ZWEIERLEI Shop-Zugang">
-    <div class="sig-announcement sig-gate__announcement">EINZELSTÜCKE · HANDMADE IN BAD NAUHEIM · ZWEIERLEI STUDIO</div>
+    <div class="sig-announcement sig-gate__announcement" data-i18n="announcement">EINZELSTÜCKE · HANDMADE IN BAD NAUHEIM · ZWEIERLEI STUDIO</div>
 
     <header class="sig-gate__header">
       <div class="sig-gate__header-inner">
@@ -245,7 +246,8 @@
           <img class="sig-gate__logo" src="assets/brand/zweierlei-logo.svg" alt="ZWEIERLEI" width="210" height="36">
         </a>
         <div class="sig-gate__header-right">
-          <a class="sig-gate__nav-link sig-gate__nav-studio" href="https://zweierlei.studio/">← Studio</a>
+          <a class="sig-gate__nav-link sig-gate__nav-studio" href="https://zweierlei.studio/" data-i18n="nav_studio_back">← Studio</a>
+          <button class="sig-lang-btn" type="button" data-lang-toggle aria-label="Switch to English" title="Switch to English">EN</button>
           <button class="sig-icon-btn" type="button" data-theme-toggle aria-label="Darstellung umschalten" title="Hell / Dunkel">
             <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
@@ -259,8 +261,8 @@
       </div>
     </header>
     <nav class="zwe-mobile-nav" aria-label="Hauptnavigation">
-      <a href="https://zweierlei.studio/">Studio <span aria-hidden="true">↗︎</span></a>
-      <span aria-current="page"><span>Shop</span> <span aria-hidden="true">↗︎</span></span>
+      <a href="https://zweierlei.studio/"><span data-i18n="nav_studio">Studio</span> <span aria-hidden="true">↗︎</span></a>
+      <span aria-current="page"><span data-i18n="nav_shop">Shop</span> <span aria-hidden="true">↗︎</span></span>
       <a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗︎</span></a>
     </nav>
 
@@ -271,9 +273,9 @@
         </figure>
 
         <div class="sig-gate__content">
-          <h1 class="sig-gate__quote">WIR ÖFFNEN<br>BALD WIEDER</h1>
+          <h1 class="sig-gate__quote" data-i18n-html="gate_quote_html">WIR ÖFFNEN<br>BALD WIEDER</h1>
 
-          <p class="sig-gate__desc">Unser Shop ist gerade geschlossen. Wir fertigen in Bad Nauheim fleißig neue Einzelstücke für den nächsten Drop. Dann öffnen wir wieder für kurze Zeit.</p>
+          <p class="sig-gate__desc" data-i18n="gate_desc">Unser Shop ist gerade geschlossen. Wir fertigen in Bad Nauheim fleißig neue Einzelstücke für den nächsten Drop. Dann öffnen wir wieder für kurze Zeit.</p>
 
           <div class="sig-gate__notify-block" data-notify-block>
             <div class="sig-gate__confirmed" data-notify-confirmed hidden role="status" aria-live="polite">
@@ -281,16 +283,16 @@
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M2.5 8.5L6.2 12.2L13.5 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-                <span>Anmeldung bestätigt</span>
+                <span data-i18n="gate_confirmed_kicker">Anmeldung bestätigt</span>
               </p>
-              <p class="sig-gate__confirmed-title">Du stehst auf der Liste.</p>
-              <p class="sig-gate__confirmed-text">Wir melden uns bei dir, sobald wir unseren Shop für den nächsten Drop öffnen.</p>
+              <p class="sig-gate__confirmed-title" data-i18n="gate_confirmed_title">Du stehst auf der Liste.</p>
+              <p class="sig-gate__confirmed-text" data-i18n="gate_confirmed_text">Wir melden uns bei dir, sobald wir unseren Shop für den nächsten Drop öffnen.</p>
             </div>
-            <p class="sig-gate__lead" data-notify-lead>Gebt mir Bescheid, wenn ihr öffnet.</p>
+            <p class="sig-gate__lead" data-notify-lead data-i18n="gate_lead">Gebt mir Bescheid, wenn ihr öffnet.</p>
             <form class="sig-gate__line-form" data-notify-form novalidate>
-              <label class="sr-only" for="GateNotifyEmail">Deine E-Mail-Adresse</label>
-              <input id="GateNotifyEmail" class="sig-gate__line-input" type="email" autocomplete="email" placeholder="Deine E-Mail-Adresse" data-notify-input required>
-              <button class="sig-gate__arrow-btn" type="submit" aria-label="Für den nächsten Drop eintragen">
+              <label class="sr-only" for="GateNotifyEmail" data-i18n="gate_email_placeholder">Deine E-Mail-Adresse</label>
+              <input id="GateNotifyEmail" class="sig-gate__line-input" type="email" autocomplete="email" data-i18n-placeholder="gate_email_placeholder" placeholder="Deine E-Mail-Adresse" data-notify-input required>
+              <button class="sig-gate__arrow-btn" type="submit" data-i18n-aria="gate_email_aria" aria-label="Für den nächsten Drop eintragen">
                 <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
                   <path d="M1 8h21M16 2l6 6-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -301,13 +303,13 @@
 
           <div class="sig-gate__code-block">
             <button class="sig-gate__code-toggle" type="button" data-code-toggle aria-expanded="false">
-              <span>Zugangscode eingeben</span>
+              <span data-i18n="gate_code_toggle">Zugangscode eingeben</span>
               <span class="sig-gate__code-plus" data-code-plus>+</span>
             </button>
             <form class="sig-gate__line-form sig-gate__code-form" data-gate-form hidden novalidate>
-              <label class="sr-only" for="GatePassword">Zugangscode</label>
-              <input id="GatePassword" class="sig-gate__line-input" type="password" autocomplete="current-password" placeholder="Zugangscode" data-gate-input required>
-              <button class="sig-gate__arrow-btn" type="submit" aria-label="Shop öffnen">
+              <label class="sr-only" for="GatePassword" data-i18n="gate_code_placeholder">Zugangscode</label>
+              <input id="GatePassword" class="sig-gate__line-input" type="password" autocomplete="current-password" data-i18n-placeholder="gate_code_placeholder" placeholder="Zugangscode" data-gate-input required>
+              <button class="sig-gate__arrow-btn" type="submit" data-i18n-aria="gate_code_aria" aria-label="Shop öffnen">
                 <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
                   <path d="M1 8h21M16 2l6 6-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -322,20 +324,21 @@
     <footer class="sig-gate__footer">
       <div class="sig-gate__footer-mobile">
         <a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram ↗</a>
-        <a href="https://zweierlei.studio/">← Studio</a>
+        <a href="https://zweierlei.studio/" data-i18n="nav_studio_back">← Studio</a>
       </div>
       <div class="sig-gate__footer-inner">
         <span class="sig-gate__footer-brand">ZWEIERLEI STUDIO</span>
         <div class="sig-gate__footer-links">
-          <a href="mailto:hi@zweierlei.studio">Kontakt</a>
-          <a href="https://zweierlei.studio/impressum.html" target="_blank" rel="noopener">Impressum</a>
-          <a href="https://zweierlei.studio/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>
+          <a href="mailto:hi@zweierlei.studio" data-i18n="nav_contact">Kontakt</a>
+          <a href="https://zweierlei.studio/impressum.html" target="_blank" rel="noopener" data-i18n="nav_imprint">Impressum</a>
+          <a href="https://zweierlei.studio/datenschutz.html" target="_blank" rel="noopener" data-i18n="nav_privacy">Datenschutz</a>
         </div>
       </div>
     </footer>
   </div>
 
-  <script src="assets/preview-gate.js?v=7"></script>
-  <script src="assets/shopify-storefront.js?v=23"></script>
+  <script src="assets/i18n.js?v=1"></script>
+  <script src="assets/preview-gate.js?v=8"></script>
+  <script src="assets/shopify-storefront.js?v=24"></script>
 </body>
 </html>

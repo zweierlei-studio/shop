@@ -129,9 +129,14 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
+  const t = (key, vars) => (window.ZWE_I18N ? window.ZWE_I18N.t(key, vars) : key);
+  const getLang = () => (window.ZWE_I18N ? window.ZWE_I18N.getLang() : "de");
+  const colorLabel = (cg) => t("color_" + cg.id);
+  const formLabel = (fg) => t("form_" + fg.id);
+
   const formatMoney = (money) => {
     if (!money || money.amount == null) return "";
-    return new Intl.NumberFormat("de-DE", {
+    return new Intl.NumberFormat(getLang() === "en" ? "en-IE" : "de-DE", {
       style: "currency",
       currency: money.currencyCode || "EUR",
     }).format(Number(money.amount));
@@ -368,13 +373,14 @@
     const list = document.querySelector("[data-legal-links]");
     if (!list) return;
     const links = [];
-    if (shopPolicies.shippingPolicy?.url) links.push(`<li><a href="${esc(shopPolicies.shippingPolicy.url)}" target="_blank" rel="noopener">Versand ↗</a></li>`);
-    if (shopPolicies.refundPolicy?.url) links.push(`<li><a href="${esc(shopPolicies.refundPolicy.url)}" target="_blank" rel="noopener">Widerruf ↗</a></li>`);
-    if (shopPolicies.termsOfService?.url) links.push(`<li><a href="${esc(shopPolicies.termsOfService.url)}" target="_blank" rel="noopener">AGB ↗</a></li>`);
-    links.push(`<li><a href="https://zweierlei.studio/impressum.html" target="_blank" rel="noopener">Impressum ↗</a></li>`);
+    if (shopPolicies.shippingPolicy?.url) links.push(`<li><a href="${esc(shopPolicies.shippingPolicy.url)}" target="_blank" rel="noopener">${esc(t("policy_shipping"))}</a></li>`);
+    if (shopPolicies.refundPolicy?.url) links.push(`<li><a href="${esc(shopPolicies.refundPolicy.url)}" target="_blank" rel="noopener">${esc(t("policy_refund"))}</a></li>`);
+    if (shopPolicies.termsOfService?.url) links.push(`<li><a href="${esc(shopPolicies.termsOfService.url)}" target="_blank" rel="noopener">${esc(t("policy_terms"))}</a></li>`);
+    links.push(`<li><a href="https://zweierlei.studio/impressum.html" target="_blank" rel="noopener">${esc(t("policy_imprint"))}</a></li>`);
     const privacyUrl = shopPolicies.privacyPolicy?.url || "https://zweierlei.studio/datenschutz.html";
-    links.push(`<li><a href="${esc(privacyUrl)}" target="_blank" rel="noopener">Datenschutz ↗</a></li>`);
+    links.push(`<li><a href="${esc(privacyUrl)}" target="_blank" rel="noopener">${esc(t("policy_privacy"))}</a></li>`);
     list.innerHTML = links.join("");
+    window.ZWE_I18N?.syncStudioLinks?.();
   }
 
   async function restoreCart() {
@@ -403,10 +409,10 @@
   }
 
   async function addVariantToCart(variantId, openDrawerAfter = true) {
-    if (cartBusy || !variantId) return { ok: false, message: "Bitte kurz warten …" };
+    if (cartBusy || !variantId) return { ok: false, message: t("cart_wait") };
     if (cartVariantIds().has(variantId)) {
       if (openDrawerAfter) openCart();
-      return { ok: false, message: "Dieses Einzelstück liegt bereits in deinem Warenkorb." };
+      return { ok: false, message: t("cart_already_in") };
     }
     cartBusy = true;
     try {
@@ -436,7 +442,7 @@
       }
       if (result?.userErrors?.length) {
         const { code, message } = result.userErrors[0];
-        return { ok: false, code, message: message || "Artikel konnte nicht hinzugefügt werden." };
+        return { ok: false, code, message: message || t("cart_add_err") };
       }
       if (result?.cart) {
         cart = result.cart;
@@ -444,16 +450,16 @@
         renderCartUI();
         syncQuickButtons();
         if (!cartVariantIds().has(variantId)) {
-          return { ok: false, message: "Bitte prüfe deinen Warenkorb." };
+          return { ok: false, message: t("cart_check_err") };
         }
         const addedProd = catalog.find((p) => p.variants?.nodes?.some((v) => v.id === variantId));
         if (addedProd) trackEvent("in-warenkorb", { sku: skuFromHandle(addedProd.handle) });
         if (openDrawerAfter) openCart();
-        return { ok: true, message: "In den Warenkorb gelegt." };
+        return { ok: true, message: t("cart_added") };
       }
-      return { ok: false, message: "Warenkorb konnte nicht aktualisiert werden." };
+      return { ok: false, message: t("cart_update_err") };
     } catch (err) {
-      return { ok: false, message: err.message || "Verbindung zu Shopify fehlgeschlagen." };
+      return { ok: false, message: err.message || t("cart_conn_err") };
     } finally {
       cartBusy = false;
     }
@@ -488,15 +494,21 @@
       const url = new URL(cart.checkoutUrl);
       const validHost = url.hostname === CONFIG.shopDomain || url.hostname.endsWith(".shopify.com");
       if (url.protocol !== "https:" || !validHost) {
-        throw new Error("Unerwartete Checkout-Adresse.");
+        throw new Error(t("cart_unexpected_url"));
+      }
+      if (getLang() === "en") {
+        url.searchParams.set("locale", "en");
+      } else {
+        url.searchParams.set("locale", "de");
       }
       if (cartFeedback) {
         cartFeedback.dataset.error = "false";
-        cartFeedback.textContent = "Weiter zum sicheren Shopify-Checkout …";
+        cartFeedback.textContent = t("cart_redirecting");
       }
       trackEvent("checkout-gestartet", {
         anzahl: cart.totalQuantity || 1,
         summe: Number(cart.cost?.subtotalAmount?.amount || 0),
+        sprache: getLang(),
       });
       window.location.assign(url.href);
     } catch (err) {
@@ -513,19 +525,19 @@
     if (!button || button.disabled || button.hasAttribute("aria-busy")) return;
     const status = button.closest(".sig-card").querySelector("[data-quick-feedback]");
     if (cartBusy) {
-      status.textContent = "Warenkorb beschäftigt. Bitte gleich erneut versuchen.";
+      status.textContent = t("cart_busy");
       return;
     }
     button.setAttribute("aria-busy", "true");
-    status.textContent = "Wird hinzugefügt …";
+    status.textContent = t("cart_adding");
     const result = await addVariantToCart(button.dataset.quickVariant, false);
     button.removeAttribute("aria-busy");
     if (result.ok) {
       status.textContent = result.message;
     } else if (["MERCHANDISE_OUT_OF_STOCK", "OUT_OF_STOCK"].includes(result.code)) {
-      status.textContent = "Dieses Paar ist gerade nicht mehr verfügbar.";
+      status.textContent = t("cart_oos");
     } else {
-      status.textContent = "Hinzufügen nicht bestätigt. Bitte prüfe deinen Warenkorb.";
+      status.textContent = t("cart_unconfirmed");
     }
   });
 
@@ -537,7 +549,7 @@
         btn.closest(".sig-card").querySelector("[data-quick-feedback]").textContent = "";
       }
       btn.dataset.added = String(added);
-      btn.setAttribute("aria-label", added ? "Im Warenkorb" : "In den Warenkorb");
+      btn.setAttribute("aria-label", added ? t("btn_in_cart") : t("btn_add_to_cart"));
       btn.disabled = added;
       const box = btn.querySelector(".sig-quick-add__box");
       if (box) box.textContent = added ? "✓" : "+";
@@ -545,7 +557,7 @@
     const pdpBtn = document.querySelector("[data-pdp-variant]");
     if (pdpBtn) {
       const added = inCart.has(pdpBtn.dataset.pdpVariant);
-      pdpBtn.textContent = added ? "Im Warenkorb" : "In den Warenkorb";
+      pdpBtn.textContent = added ? t("btn_in_cart") : t("btn_add_to_cart");
     }
     if (wishlistDrawer?.classList.contains("is-open")) {
       renderWishlistUI();
@@ -569,7 +581,7 @@
       btn.dataset.wished = String(wished);
       btn.setAttribute("aria-pressed", String(wished));
       const label = btn.querySelector("[data-wish-label]");
-      if (label) label.textContent = wished ? "Gemerkt" : "Merken";
+      if (label) label.textContent = wished ? t("btn_wished") : t("btn_wish");
     });
   }
 
@@ -597,7 +609,7 @@
       .filter(Boolean);
 
     if (!items.length) {
-      body.innerHTML = `<div class="sig-empty"><p>Deine Merkliste ist noch leer.</p><p style="font-size:12.5px;color:var(--muted);max-width:28ch;margin:0 auto;">Tippe auf das kleine Herz an einem Paar, um es dir hier zu merken.</p></div>`;
+      body.innerHTML = `<div class="sig-empty"><p>${esc(t("wishlist_empty_title"))}</p><p style="font-size:12.5px;color:var(--muted);max-width:28ch;margin:0 auto;">${esc(t("wishlist_empty_sub"))}</p></div>`;
       if (foot) foot.hidden = true;
       return;
     }
@@ -613,17 +625,17 @@
         const alreadyInCart = Boolean(variant?.id && inCart.has(variant.id));
         return `
           <li class="sig-cart-item">
-            <a class="sig-cart-item__img" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="Ohrringe">` : ""}</a>
+            <a class="sig-cart-item__img" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(t("cart_item_title"))}">` : ""}</a>
             <div class="sig-cart-item__body">
               <a class="sig-cart-item__title" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${esc(formatMoney(price))}</a>
-              <span class="sig-cart-item__price">${avail ? "Einzelstück · verfügbar" : "Dieses Einzelstück ist vergeben"}</span>
+              <span class="sig-cart-item__price">${esc(avail ? t("wishlist_item_avail") : t("wishlist_item_sold"))}</span>
               <div class="sig-wish-actions">
                 ${
                   avail
-                    ? `<button class="sig-wish-add" type="button" data-wish-to-cart="${esc(variant.id)}" ${alreadyInCart ? "disabled" : ""}>${alreadyInCart ? "Im Warenkorb ✓" : "In den Warenkorb"}</button>`
+                    ? `<button class="sig-wish-add" type="button" data-wish-to-cart="${esc(variant.id)}" ${alreadyInCart ? "disabled" : ""}>${esc(alreadyInCart ? t("btn_in_cart_check") : t("btn_add_to_cart"))}</button>`
                     : ""
                 }
-                <button class="sig-remove" type="button" data-remove-wish="${esc(p.handle)}">Entfernen</button>
+                <button class="sig-remove" type="button" data-remove-wish="${esc(p.handle)}">${esc(t("cart_remove"))}</button>
               </div>
             </div>
           </li>`;
@@ -654,10 +666,10 @@
     const sub = document.querySelector("[data-cart-subtotal]");
 
     if (!lines.length) {
-      body.innerHTML = `<div class="sig-empty"><p>Dein Warenkorb ist noch leer.</p><a class="sig-btn sig-btn--secondary" href="#/" data-close-empty>Stücke ansehen</a></div>`;
+      body.innerHTML = `<div class="sig-empty"><p>${esc(t("cart_empty"))}</p><a class="sig-btn sig-btn--secondary" href="#/" data-close-empty>${esc(t("cart_browse"))}</a></div>`;
       body.querySelector("[data-close-empty]")?.addEventListener("click", closeCart);
       foot.hidden = true;
-      if (sub) sub.textContent = "0,00 €";
+      if (sub) sub.textContent = formatMoney({ amount: 0, currencyCode: "EUR" });
       if (checkoutBtn) checkoutBtn.disabled = true;
       if (cartFeedback) cartFeedback.textContent = "";
       return;
@@ -674,13 +686,13 @@
         const handle = m.product?.handle || "";
         return `
           <li class="sig-cart-item">
-            <div class="sig-cart-item__img">${imgUrl ? `<img src="${esc(imgUrl)}" alt="Ohrringe">` : ""}</div>
+            <div class="sig-cart-item__img">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(t("cart_item_title"))}">` : ""}</div>
             <div class="sig-cart-item__body">
-              <a class="sig-cart-item__title" href="#/stueck/${esc(handle)}" data-drawer-nav>Ohrringe</a>
+              <a class="sig-cart-item__title" href="#/stueck/${esc(handle)}" data-drawer-nav>${esc(t("cart_item_title"))}</a>
               <span class="sig-cart-item__price">${esc(formatMoney(line.cost?.totalAmount || m.price))}</span>
               <div class="sig-cart-item__foot">
-                <span>${line.quantity}× Einzelstück</span>
-                <button class="sig-remove" type="button" data-remove-line="${esc(line.id)}">Entfernen</button>
+                <span>${esc(t("cart_item_qty", { n: line.quantity }))}</span>
+                <button class="sig-remove" type="button" data-remove-line="${esc(line.id)}">${esc(t("cart_remove"))}</button>
               </div>
             </div>
           </li>`;
@@ -699,7 +711,7 @@
     if (m) {
       const sku = m[1].toUpperCase();
       if (CONFIG.aiWearSkus?.has(sku)) {
-        const wearImg = { url: `assets/tragebilder/${sku}.jpg`, altText: "KI-generiertes Tragebild" };
+        const wearImg = { url: `assets/tragebilder/${sku}.jpg`, altText: t("wear_img_alt") };
         if (base.length) base.splice(1, 0, wearImg);
         else base.push(wearImg);
       }
@@ -721,7 +733,7 @@
             ${primary ? `<img class="sig-card__img" src="${esc(primary.url)}" alt="${esc(primary.altText || p.title)}" loading="lazy">` : ""}
             ${secondary ? `<img class="sig-card__img sig-card__img--alt" src="${esc(secondary.url)}" alt="${esc(secondary.altText || p.title)}" loading="lazy">` : ""}
           </a>
-          <button class="sig-wish-btn" type="button" data-wish-handle="${esc(p.handle)}" data-wished="${isWished(p.handle)}" aria-pressed="${isWished(p.handle)}" aria-label="Auf die Merkliste">
+          <button class="sig-wish-btn" type="button" data-wish-handle="${esc(p.handle)}" data-wished="${isWished(p.handle)}" aria-pressed="${isWished(p.handle)}" aria-label="${esc(t("btn_wish_aria"))}">
             <span class="sig-wish-btn__box">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
@@ -730,10 +742,10 @@
           </button>
           ${
             variant?.availableForSale
-              ? `<button class="sig-quick-add" type="button" data-quick-variant="${esc(variant.id)}" aria-label="In den Warenkorb">
+              ? `<button class="sig-quick-add" type="button" data-quick-variant="${esc(variant.id)}" aria-label="${esc(t("btn_add_to_cart"))}">
                   <span class="sig-quick-add__box">+</span>
                 </button>`
-              : `<span class="sig-card__sold-pill">Vergeben</span>`
+              : `<span class="sig-card__sold-pill">${esc(t("pill_sold"))}</span>`
           }
         </div>
         <div class="sig-card__meta">
@@ -744,7 +756,8 @@
   }
 
   function renderGallery() {
-    headerLeft.innerHTML = `<a class="sig-header__nav" href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram ↗</a><a class="sig-header__nav" href="https://zweierlei.studio/">← Studio</a>`;
+    headerLeft.innerHTML = `<a class="sig-header__nav" href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram ↗</a><a class="sig-header__nav" href="https://zweierlei.studio/">${esc(t("nav_studio_back"))}</a>`;
+    window.ZWE_I18N?.syncStudioLinks?.();
     const available = catalog.filter((p) => p.availableForSale);
 
     const allTags = new Set(available.flatMap((p) => (p.tags || []).map((t) => t.toLowerCase())));
@@ -766,8 +779,8 @@
     });
 
     const activeLabels = [
-      hasColorTags && filterColor !== "alle" && CONFIG.colorGroups.find((g) => g.id === filterColor)?.label,
-      hasFormTags && filterForm !== "alle" && CONFIG.formGroups.find((g) => g.id === filterForm)?.label,
+      hasColorTags && filterColor !== "alle" && colorLabel(CONFIG.colorGroups.find((g) => g.id === filterColor)),
+      hasFormTags && filterForm !== "alle" && formLabel(CONFIG.formGroups.find((g) => g.id === filterForm)),
     ].filter(Boolean);
 
     const isPreviewHost = location.hostname.endsWith("rausch.co") || location.hostname === "127.0.0.1";
@@ -784,17 +797,17 @@
           <div class="sig-toolbar__right">
             ${
               hasFormTags
-                ? `<label class="sig-form-label" for="LiveFormFilter">Form</label>
+                ? `<label class="sig-form-label" for="LiveFormFilter">${esc(t("filter_form_label"))}</label>
                    <select id="LiveFormFilter" class="sig-select" data-form>
                      ${CONFIG.formGroups
-                       .map((f) => `<option value="${esc(f.id)}" ${f.id === filterForm ? "selected" : ""}>${esc(f.label)}</option>`)
+                       .map((f) => `<option value="${esc(f.id)}" ${f.id === filterForm ? "selected" : ""}>${esc(formLabel(f))}</option>`)
                        .join("")}
                    </select>`
                 : ""
             }
           </div>
 
-          <div class="sig-swatches" role="group" aria-label="Farbwelt">
+          <div class="sig-swatches" role="group" aria-label="${esc(t("filter_color_aria"))}">
             ${
               hasColorTags
                 ? CONFIG.colorGroups
@@ -804,22 +817,22 @@
                     class="sig-swatch${cg.id === "alle" ? " sig-swatch--all" : ""}${filterColor === cg.id ? " is-active" : ""}"
                     type="button"
                     data-color="${esc(cg.id)}"
-                    title="${esc(cg.label)}"
-                    aria-label="${esc(cg.label)}"
+                    title="${esc(colorLabel(cg))}"
+                    aria-label="${esc(colorLabel(cg))}"
                     aria-pressed="${filterColor === cg.id}"
                   ><span ${cg.id === "alle" ? "" : `style="background:${esc(cg.hex)};"`}></span></button>`
                     )
                     .join("")
-                : `<span style="font-size:10.5px;letter-spacing:0.16em;text-transform:uppercase;color:var(--subtle);padding-left:8px;">${filtered.length} Stücke</span>`
+                : `<span style="font-size:10.5px;letter-spacing:0.16em;text-transform:uppercase;color:var(--subtle);padding-left:8px;">${filtered.length} ${esc(t("count_many"))}</span>`
             }
           </div>
 
-          <span class="sig-toolbar__count">${filtered.length} ${filtered.length === 1 ? "Stück" : "Stücke"}</span>
+          <span class="sig-toolbar__count">${filtered.length} ${esc(filtered.length === 1 ? t("count_one") : t("count_many"))}</span>
         </div>
         ${activeLabels.length ? `
           <div class="container sig-filters-active">
             <span>${esc(activeLabels.join(" · "))}</span>
-            <button type="button" data-reset>Auswahl löschen <span aria-hidden="true">×</span></button>
+            <button type="button" data-reset>${esc(t("filter_reset"))} <span aria-hidden="true">×</span></button>
           </div>` : ""}
       </div>
 
@@ -828,7 +841,7 @@
           ${
             filtered.length
               ? `<div class="sig-grid">${filtered.map(cardHTML).join("")}</div>`
-              : `<div class="sig-empty"><p>Aktuell sind in dieser Auswahl keine Stücke verfügbar.</p></div>`
+              : `<div class="sig-empty"><p>${esc(t("gallery_empty"))}</p></div>`
           }
         </div>
       </section>
@@ -862,15 +875,14 @@
   }
 
   function productSizeText(p) {
-    const sizeTag = (p.tags || []).find((t) => /^masse-/i.test(t));
-    if (sizeTag) {
-      return sizeTag
-        .replace(/^masse-/i, "")
-        .replace(/x/gi, " × ")
-        .replace(/\s+/g, " ")
-        .trim();
+    const sizeTag = (p.tags || []).find((tag) => /^masse-/i.test(tag));
+    let raw = sizeTag
+      ? sizeTag.replace(/^masse-/i, "").replace(/x/gi, " × ").replace(/\s+/g, " ").trim()
+      : (CONFIG.estimatedSizes?.[p.handle] || "");
+    if (raw && getLang() === "en") {
+      raw = raw.replace(/^ca\.\s*/i, "approx. ").replace(/(\d),(\d)/g, "$1.$2");
     }
-    return CONFIG.estimatedSizes?.[p.handle] || "";
+    return raw;
   }
 
   function shareUrlFor(p) {
@@ -910,8 +922,8 @@
     const thumbUrl = imgs[0]?.url || "";
 
     const renderMainMenu = () => {
-      if (shareHeading) shareHeading.textContent = "Dieses Stück teilen";
-      if (shareSub) shareSub.textContent = "Manche Dinge sind zu schön, um sie für sich zu behalten.";
+      if (shareHeading) shareHeading.textContent = t("share_piece_title");
+      if (shareSub) shareSub.textContent = t("share_piece_sub");
       const hasNativeShare = typeof navigator.share === "function";
       shareBody.innerHTML = `
         <ul class="sig-share-list">
@@ -924,7 +936,7 @@
               </span>
               <span class="sig-share-row__text">
                 <span class="sig-share-row__title">WhatsApp</span>
-                <span class="sig-share-row__desc">Direkt mit Produktvorschau verschicken</span>
+                <span class="sig-share-row__desc">${esc(t("share_wa_piece_desc"))}</span>
               </span>
             </button>
           </li>
@@ -936,8 +948,8 @@
                 </svg>
               </span>
               <span class="sig-share-row__text">
-                <span class="sig-share-row__title">Link kopieren</span>
-                <span class="sig-share-row__desc">Direkten Link zu diesem Einzelstück kopieren</span>
+                <span class="sig-share-row__title">${esc(t("share_copy_title"))}</span>
+                <span class="sig-share-row__desc">${esc(t("share_copy_piece_desc"))}</span>
               </span>
             </button>
           </li>
@@ -950,8 +962,8 @@
                 </svg>
               </span>
               <span class="sig-share-row__text">
-                <span class="sig-share-row__title">Als Wunsch verschicken</span>
-                <span class="sig-share-row__desc">Mit persönlichem Nachrichtenvorschlag</span>
+                <span class="sig-share-row__title">${esc(t("share_wish_title"))}</span>
+                <span class="sig-share-row__desc">${esc(t("share_wish_desc"))}</span>
               </span>
             </button>
           </li>
@@ -965,8 +977,8 @@
                       </svg>
                     </span>
                     <span class="sig-share-row__text">
-                      <span class="sig-share-row__title">Weitere Optionen</span>
-                      <span class="sig-share-row__desc">Teilen-Menü deines Smartphones öffnen</span>
+                      <span class="sig-share-row__title">${esc(t("share_more_title"))}</span>
+                      <span class="sig-share-row__desc">${esc(t("share_more_desc"))}</span>
                     </span>
                   </button>
                 </li>`
@@ -979,21 +991,21 @@
       const fb = shareBody.querySelector("[data-share-feedback]");
       shareBody.querySelector("[data-share-wa]")?.addEventListener("click", () => {
         trackEvent("geteilt", { kanal: "whatsapp", sku: skuFromHandle(p.handle) });
-        const msg = `Schau mal, dieses handgefertigte Einzelstück von ZWEIERLEI (${priceStr}):\n${url}`;
+        const msg = t("share_wa_piece_msg", { price: priceStr, url });
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
       shareBody.querySelector("[data-share-copy]")?.addEventListener("click", async () => {
         trackEvent("geteilt", { kanal: "link", sku: skuFromHandle(p.handle) });
         const ok = await copyTextSafe(url);
-        if (fb) fb.textContent = ok ? "Link kopiert ✓" : "Link konnte nicht kopiert werden.";
+        if (fb) fb.textContent = ok ? t("share_copied") : t("share_copy_fail");
       });
       shareBody.querySelector("[data-share-wish]")?.addEventListener("click", renderWishComposer);
       shareBody.querySelector("[data-share-native]")?.addEventListener("click", async () => {
         trackEvent("geteilt", { kanal: "system", sku: skuFromHandle(p.handle) });
         try {
           await navigator.share({
-            title: `ZWEIERLEI — Handgefertigtes Einzelstück · ${priceStr}`,
-            text: `Handgefertigtes Einzelstück von ZWEIERLEI (${priceStr})`,
+            title: t("share_native_piece_title", { price: priceStr }),
+            text: t("share_native_piece_text", { price: priceStr }),
             url,
           });
         } catch {}
@@ -1001,24 +1013,24 @@
     };
 
     const renderWishComposer = () => {
-      if (shareHeading) shareHeading.textContent = "Als Wunsch verschicken";
-      if (shareSub) shareSub.textContent = "Du kannst den Text vor dem Abschicken ganz nach Lust und Laune anpassen.";
-      const defaultWish = `Falls du noch eine kleine Geschenkidee für mich suchst … 🤍\n\nZWEIERLEI · Handgefertigtes Einzelstück · ${priceStr}\n${url}`;
+      if (shareHeading) shareHeading.textContent = t("share_wish_title");
+      if (shareSub) shareSub.textContent = t("wish_composer_sub");
+      const defaultWish = t("wish_piece_default", { price: priceStr, url });
       shareBody.innerHTML = `
         <div class="sig-wish-compose">
           <div class="sig-wish-preview">
             ${thumbUrl ? `<img src="${esc(thumbUrl)}" alt="Ohrringe">` : ""}
             <div class="sig-wish-preview__meta">
-              <strong>ZWEIERLEI · Einzelstück</strong>
+              <strong>${esc(t("wish_piece_meta_title"))}</strong>
               <span>${esc(priceStr)} · shop.zweierlei.studio</span>
             </div>
           </div>
-          <label class="sr-only" for="WishMessageText">Persönliche Nachricht</label>
+          <label class="sr-only" for="WishMessageText">${esc(t("wish_msg_label"))}</label>
           <textarea id="WishMessageText" class="sig-share__textarea" data-wish-textarea>${esc(defaultWish)}</textarea>
-          <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-wish-send-wa>Per WhatsApp senden</button>
+          <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-wish-send-wa>${esc(t("wish_send_wa"))}</button>
           <div class="sig-wish-compose__foot">
-            <button class="sig-share-link-btn" type="button" data-wish-back>← Zurück</button>
-            <button class="sig-share-link-btn" type="button" data-wish-copy-msg>Nachricht kopieren</button>
+            <button class="sig-share-link-btn" type="button" data-wish-back>← ${esc(t("back_label"))}</button>
+            <button class="sig-share-link-btn" type="button" data-wish-copy-msg>${esc(t("wish_copy_msg"))}</button>
           </div>
           <p class="sig-share-feedback" data-share-feedback role="status" aria-live="polite"></p>
         </div>
@@ -1033,7 +1045,7 @@
       shareBody.querySelector("[data-wish-copy-msg]")?.addEventListener("click", async () => {
         trackEvent("wunsch-gesendet", { kanal: "kopiert", sku: skuFromHandle(p.handle) });
         const ok = await copyTextSafe(ta?.value || defaultWish);
-        if (fb) fb.textContent = ok ? "Nachricht kopiert ✓" : "Konnte nicht kopiert werden.";
+        if (fb) fb.textContent = ok ? t("wish_msg_copied") : t("wish_msg_copy_fail");
       });
       shareBody.querySelector("[data-wish-back]")?.addEventListener("click", renderMainMenu);
     };
@@ -1060,13 +1072,13 @@
     }
 
     const handles = items.map((p) => p.handle);
-    const countLabel = `${items.length} Stücke`;
+    const countLabel = `${items.length} ${items.length === 1 ? t("count_one") : t("count_many")}`;
     const url = `https://shop.zweierlei.studio/#/auswahl/${handles.map(encodeURIComponent).join(",")}`;
     const thumbUrl = productImages(items[0])[0]?.url || "";
 
     const renderMainMenu = () => {
-      if (shareHeading) shareHeading.textContent = "Meine Auswahl teilen";
-      if (shareSub) shareSub.textContent = `${countLabel} aus deiner Merkliste — als Empfehlung oder Wunschliste.`;
+      if (shareHeading) shareHeading.textContent = t("share_list_title");
+      if (shareSub) shareSub.textContent = t("share_list_sub", { count: countLabel });
       const hasNativeShare = typeof navigator.share === "function";
       shareBody.innerHTML = `
         <ul class="sig-share-list">
@@ -1079,7 +1091,7 @@
               </span>
               <span class="sig-share-row__text">
                 <span class="sig-share-row__title">WhatsApp</span>
-                <span class="sig-share-row__desc">Auswahl direkt über WhatsApp schicken</span>
+                <span class="sig-share-row__desc">${esc(t("share_wa_list_desc"))}</span>
               </span>
             </button>
           </li>
@@ -1091,8 +1103,8 @@
                 </svg>
               </span>
               <span class="sig-share-row__text">
-                <span class="sig-share-row__title">Link kopieren</span>
-                <span class="sig-share-row__desc">Persönlichen Auswahl-Link kopieren</span>
+                <span class="sig-share-row__title">${esc(t("share_copy_title"))}</span>
+                <span class="sig-share-row__desc">${esc(t("share_copy_list_desc"))}</span>
               </span>
             </button>
           </li>
@@ -1105,8 +1117,8 @@
                 </svg>
               </span>
               <span class="sig-share-row__text">
-                <span class="sig-share-row__title">Als Wunschliste verschicken</span>
-                <span class="sig-share-row__desc">Mit persönlichem Nachrichtenvorschlag</span>
+                <span class="sig-share-row__title">${esc(t("share_wish_list_title"))}</span>
+                <span class="sig-share-row__desc">${esc(t("share_wish_desc"))}</span>
               </span>
             </button>
           </li>
@@ -1120,8 +1132,8 @@
                       </svg>
                     </span>
                     <span class="sig-share-row__text">
-                      <span class="sig-share-row__title">Weitere Optionen</span>
-                      <span class="sig-share-row__desc">Teilen-Menü deines Smartphones öffnen</span>
+                      <span class="sig-share-row__title">${esc(t("share_more_title"))}</span>
+                      <span class="sig-share-row__desc">${esc(t("share_more_desc"))}</span>
                     </span>
                   </button>
                 </li>`
@@ -1134,21 +1146,21 @@
       const fb = shareBody.querySelector("[data-share-feedback]");
       shareBody.querySelector("[data-share-wa]")?.addEventListener("click", () => {
         trackEvent("auswahl-geteilt", { kanal: "whatsapp", anzahl: items.length });
-        const msg = `Meine ZWEIERLEI-Auswahl (${countLabel}):\n${url}`;
+        const msg = t("share_wa_list_msg", { count: countLabel, url });
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
       shareBody.querySelector("[data-share-copy]")?.addEventListener("click", async () => {
         trackEvent("auswahl-geteilt", { kanal: "link", anzahl: items.length });
         const ok = await copyTextSafe(url);
-        if (fb) fb.textContent = ok ? "Link kopiert ✓" : "Link konnte nicht kopiert werden.";
+        if (fb) fb.textContent = ok ? t("share_copied") : t("share_copy_fail");
       });
       shareBody.querySelector("[data-share-wish]")?.addEventListener("click", renderWishComposer);
       shareBody.querySelector("[data-share-native]")?.addEventListener("click", async () => {
         trackEvent("auswahl-geteilt", { kanal: "system", anzahl: items.length });
         try {
           await navigator.share({
-            title: `ZWEIERLEI — Meine Auswahl (${countLabel})`,
-            text: `Meine persönliche ZWEIERLEI-Auswahl (${countLabel})`,
+            title: t("share_native_list_title", { count: countLabel }),
+            text: t("share_native_list_text", { count: countLabel }),
             url,
           });
         } catch {}
@@ -1156,24 +1168,24 @@
     };
 
     const renderWishComposer = () => {
-      if (shareHeading) shareHeading.textContent = "Als Wunschliste verschicken";
-      if (shareSub) shareSub.textContent = "Du kannst den Text vor dem Abschicken ganz nach Lust und Laune anpassen.";
-      const defaultWish = `Falls du noch eine kleine Geschenkidee für mich suchst – hier ist meine kleine ZWEIERLEI-Auswahl … 🤍\n\n${countLabel} ansehen:\n${url}`;
+      if (shareHeading) shareHeading.textContent = t("share_wish_list_title");
+      if (shareSub) shareSub.textContent = t("wish_composer_sub");
+      const defaultWish = t("wish_list_default", { count: countLabel, url });
       shareBody.innerHTML = `
         <div class="sig-wish-compose">
           <div class="sig-wish-preview">
             ${thumbUrl ? `<img src="${esc(thumbUrl)}" alt="Ohrringe">` : ""}
             <div class="sig-wish-preview__meta">
-              <strong>ZWEIERLEI · Meine Auswahl</strong>
+              <strong>${esc(t("wish_list_meta_title"))}</strong>
               <span>${esc(countLabel)} · shop.zweierlei.studio</span>
             </div>
           </div>
-          <label class="sr-only" for="WishListMessageText">Persönliche Nachricht</label>
+          <label class="sr-only" for="WishListMessageText">${esc(t("wish_msg_label"))}</label>
           <textarea id="WishListMessageText" class="sig-share__textarea" data-wish-textarea>${esc(defaultWish)}</textarea>
-          <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-wish-send-wa>Per WhatsApp senden</button>
+          <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-wish-send-wa>${esc(t("wish_send_wa"))}</button>
           <div class="sig-wish-compose__foot">
-            <button class="sig-share-link-btn" type="button" data-wish-back>← Zurück</button>
-            <button class="sig-share-link-btn" type="button" data-wish-copy-msg>Nachricht kopieren</button>
+            <button class="sig-share-link-btn" type="button" data-wish-back>← ${esc(t("back_label"))}</button>
+            <button class="sig-share-link-btn" type="button" data-wish-copy-msg>${esc(t("wish_copy_msg"))}</button>
           </div>
           <p class="sig-share-feedback" data-share-feedback role="status" aria-live="polite"></p>
         </div>
@@ -1188,7 +1200,7 @@
       shareBody.querySelector("[data-wish-copy-msg]")?.addEventListener("click", async () => {
         trackEvent("auswahl-geteilt", { kanal: "wunschliste-kopiert", anzahl: items.length });
         const ok = await copyTextSafe(ta?.value || defaultWish);
-        if (fb) fb.textContent = ok ? "Nachricht kopiert ✓" : "Konnte nicht kopiert werden.";
+        if (fb) fb.textContent = ok ? t("wish_msg_copied") : t("wish_msg_copy_fail");
       });
       shareBody.querySelector("[data-wish-back]")?.addEventListener("click", renderMainMenu);
     };
@@ -1202,7 +1214,7 @@
   }
 
   function renderSharedSelection(rawHandles) {
-    headerLeft.innerHTML = `<a class="sig-back-link" href="#/" aria-label="Alle Stücke">← <span>Alle Stücke</span></a>`;
+    headerLeft.innerHTML = `<a class="sig-back-link" href="#/" aria-label="${esc(t("all_pieces_label"))}">← <span>${esc(t("all_pieces_label"))}</span></a>`;
     const handles = rawHandles
       .split(",")
       .map((s) => decodeURIComponent(s).trim())
@@ -1215,14 +1227,14 @@
       <section class="sig-gallery">
         <div class="container">
           <div class="sig-selection-head">
-            <p class="sig-selection-head__eyebrow">ZWEIERLEI · Persönliche Merkliste</p>
-            <h1 class="sig-selection-head__title">Geteilte Auswahl</h1>
-            <p class="sig-selection-head__sub">${items.length} ${items.length === 1 ? "handgefertigtes Einzelstück" : "handgefertigte Einzelstücke"}</p>
+            <p class="sig-selection-head__eyebrow">${esc(t("sel_eyebrow"))}</p>
+            <h1 class="sig-selection-head__title">${esc(t("sel_title"))}</h1>
+            <p class="sig-selection-head__sub">${items.length} ${esc(items.length === 1 ? t("sel_one") : t("sel_many"))}</p>
           </div>
           ${
             items.length
               ? `<div class="sig-grid">${items.map(cardHTML).join("")}</div>`
-              : `<div class="sig-empty"><p>Diese Auswahl enthält aktuell keine verfügbaren Stücke mehr.</p><a class="sig-btn sig-btn--secondary" href="#/">Alle Stücke ansehen</a></div>`
+              : `<div class="sig-empty"><p>${esc(t("sel_empty"))}</p><a class="sig-btn sig-btn--secondary" href="#/">${esc(t("sel_browse_all"))}</a></div>`
           }
         </div>
       </section>
@@ -1241,7 +1253,7 @@
       location.hash = "#/";
       return;
     }
-    headerLeft.innerHTML = `<a class="sig-back-link" href="#/" aria-label="Zurück zur Übersicht">← <span>Zurück</span></a>`;
+    headerLeft.innerHTML = `<a class="sig-back-link" href="#/" aria-label="${esc(t("back_aria"))}">← <span>${esc(t("back_label"))}</span></a>`;
     const imgs = productImages(p);
     const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
     const price = variant?.price || p.priceRange?.minVariantPrice;
@@ -1256,7 +1268,7 @@
             <div class="sig-pdp__gallery">
               <figure class="sig-pdp__frame">
                 ${imgs[0] ? `<img data-main-img src="${esc(imgs[0].url)}" alt="${esc(imgs[0].altText || p.title)}">` : ""}
-                <button class="sig-zoom-btn" type="button" data-zoom aria-label="Foto vergrößern">
+                <button class="sig-zoom-btn" type="button" data-zoom aria-label="${esc(t("pdp_zoom_aria"))}">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="1.45"/>
                     <path d="m15 15 4.2 4.2" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
@@ -1282,19 +1294,19 @@
             <div class="sig-pdp__info">
               <div class="sig-pdp__head">
                 <h1 class="sig-pdp__price">${esc(formatMoney(price))}</h1>
-                <p class="sig-pdp__tax">${esc(CONFIG.taxNote)}</p>
+                <p class="sig-pdp__tax">${esc(t("pdp_tax_note"))}</p>
               </div>
 
               <div class="sig-pdp__status">
                 <span class="sig-dot${p.availableForSale ? "" : " sig-dot--sold"}"></span>
-                <span>${p.availableForSale ? "Einzelstück · 1 Paar verfügbar" : "Dieses Einzelstück ist vergeben"}</span>
+                <span>${esc(p.availableForSale ? t("pdp_status_avail") : t("pdp_status_sold"))}</span>
               </div>
 
               ${
                 sizeText
                   ? `<div class="sig-pdp__size">
-                      <span class="sig-pdp__size-label">Maße</span>
-                      <span>${esc(sizeText)} <span class="sig-pdp__size-note">(H × B)</span></span>
+                      <span class="sig-pdp__size-label">${esc(t("pdp_size_label"))}</span>
+                      <span>${esc(sizeText)} <span class="sig-pdp__size-note">${esc(t("pdp_size_note"))}</span></span>
                     </div>`
                   : ""
               }
@@ -1302,40 +1314,40 @@
               ${
                 p.availableForSale && variant
                   ? `<div>
-                      <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-pdp-variant="${esc(variant.id)}">In den Warenkorb</button>
+                      <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-pdp-variant="${esc(variant.id)}">${esc(t("btn_add_to_cart"))}</button>
                       <p class="sig-feedback" data-pdp-feedback role="status" aria-live="polite" style="margin-top:8px;"></p>
                     </div>`
-                  : `<button class="sig-btn sig-btn--full" type="button" disabled>Dieses Einzelstück ist vergeben</button>`
+                  : `<button class="sig-btn sig-btn--full" type="button" disabled>${esc(t("pdp_status_sold"))}</button>`
               }
 
               <div class="sig-pdp__actions">
-                <button class="sig-pdp__action" type="button" data-wish-handle="${esc(p.handle)}" data-wished="${isWished(p.handle)}" aria-pressed="${isWished(p.handle)}" aria-label="Auf die Merkliste">
+                <button class="sig-pdp__action" type="button" data-wish-handle="${esc(p.handle)}" data-wished="${isWished(p.handle)}" aria-pressed="${isWished(p.handle)}" aria-label="${esc(t("btn_wish_aria"))}">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
                   </svg>
-                  <span data-wish-label>${isWished(p.handle) ? "Gemerkt" : "Merken"}</span>
+                  <span data-wish-label>${esc(isWished(p.handle) ? t("btn_wished") : t("btn_wish"))}</span>
                 </button>
-                <button class="sig-pdp__action" type="button" data-open-share="${esc(p.handle)}" aria-label="Dieses Stück teilen">
+                <button class="sig-pdp__action" type="button" data-open-share="${esc(p.handle)}" aria-label="${esc(t("btn_share_aria"))}">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
-                  <span>Teilen</span>
+                  <span>${esc(t("btn_share"))}</span>
                 </button>
               </div>
 
               <div class="sig-accordions">
                 <details class="sig-acc" open>
-                  <summary>Versand</summary>
-                  <div class="sig-acc__body"><p>${esc(CONFIG.shippingSummary)}</p></div>
+                  <summary>${esc(t("pdp_shipping_title"))}</summary>
+                  <div class="sig-acc__body"><p>${esc(t("pdp_shipping_body"))}</p></div>
                 </details>
 
                 <details class="sig-acc">
-                  <summary>Pflegehinweise</summary>
+                  <summary>${esc(t("pdp_care_title"))}</summary>
                   <div class="sig-acc__body">
                     <ul>
-                      <li>Vor Wasser, Parfüm, Kosmetika und starker Hitze schützen.</li>
-                      <li>Beim Duschen, Schwimmen und Sport ablegen.</li>
-                      <li>Zur Reinigung genügt ein weiches, leicht feuchtes Tuch.</li>
+                      <li>${esc(t("pdp_care_1"))}</li>
+                      <li>${esc(t("pdp_care_2"))}</li>
+                      <li>${esc(t("pdp_care_3"))}</li>
                     </ul>
                   </div>
                 </details>
@@ -1346,7 +1358,7 @@
           ${
             related.length
               ? `<div class="sig-related">
-                  <h2 class="sig-related__title">Weitere Stücke</h2>
+                  <h2 class="sig-related__title">${esc(t("pdp_related_title"))}</h2>
                   <div class="sig-grid">${related.map(cardHTML).join("")}</div>
                 </div>`
               : ""
@@ -1441,6 +1453,17 @@
   }
 
   window.addEventListener("hashchange", renderRoute);
+  window.addEventListener("zweierlei:langchange", () => {
+    updateFooterPolicies();
+    renderCartUI();
+    syncWishButtons();
+    if (wishlistDrawer?.classList.contains("is-open")) renderWishlistUI();
+    if (catalogLoaded) {
+      const y = window.scrollY;
+      renderRoute();
+      window.scrollTo({ top: y, left: 0, behavior: "instant" });
+    }
+  });
 
   (async () => {
     try {
@@ -1451,7 +1474,7 @@
       syncWishButtons();
       renderRoute();
     } catch (err) {
-      renderMain(`<div class="sig-empty"><p>${esc(err.message || "Shop konnte nicht geladen werden.")}</p><button class="sig-btn sig-btn--secondary" type="button" onclick="location.reload()">Erneut versuchen</button></div>`);
+      renderMain(`<div class="sig-empty"><p>${esc(err.message || t("load_error"))}</p><button class="sig-btn sig-btn--secondary" type="button" onclick="location.reload()">${esc(t("retry_btn"))}</button></div>`);
     }
   })();
 })();

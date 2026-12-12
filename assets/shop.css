@@ -1488,12 +1488,44 @@ html[data-theme="dark"] .sig-gate__logo {
   color: var(--gate-ink);
 }
 
+.sig-lang-btn {
+  min-width: 32px;
+  height: 44px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.16s ease;
+}
+
+.sig-lang-btn:hover {
+  color: var(--ink);
+}
+
+.sig-gate .sig-lang-btn {
+  color: var(--gate-muted);
+}
+
+.sig-gate .sig-lang-btn:hover {
+  color: var(--gate-ink);
+}
+
 @media (max-width: 819px) {
   .sig-header__inner,
   .sig-gate__header-inner {
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    grid-template-columns: 76px minmax(0, 1fr) 76px;
     min-height: 64px;
-    gap: 8px;
+    gap: 6px;
+  }
+
+  .sig-header__right,
+  .sig-gate__header-right {
+    gap: 2px;
   }
 
   .sig-brand {
