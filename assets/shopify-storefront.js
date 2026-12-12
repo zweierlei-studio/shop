@@ -224,12 +224,20 @@
   const mobileHeader = window.matchMedia("(max-width: 819px)");
 
   function placeShopActions(focused = document.activeElement) {
-    const toolbar = mobileHeader.matches && mainEl.querySelector(".sig-toolbar");
-    const slot = toolbar || (mobileHeader.matches ? mobileActionsSlot : desktopActionsSlot);
-    if (shopActions.parentElement === slot) return;
-    if (toolbar) toolbar.prepend(shopActions);
-    else slot.append(shopActions);
-    if (shopActions.contains(focused)) focused.focus({ preventScroll: true });
+    const toolbar = mainEl.querySelector(".sig-toolbar");
+    const formGroup = toolbar?.querySelector(".sig-toolbar__right");
+    const mobile = mobileHeader.matches;
+    const slot = mobile ? toolbar || mobileActionsSlot : desktopActionsSlot;
+    if (shopActions.parentElement !== slot || (slot === toolbar && toolbar.lastElementChild !== shopActions)) {
+      slot.append(shopActions);
+    }
+    if (formGroup) {
+      if (mobile && toolbar.firstElementChild !== formGroup) toolbar.prepend(formGroup);
+      if (!mobile && toolbar.lastElementChild !== formGroup) toolbar.append(formGroup);
+    }
+    if (focused !== document.activeElement && (shopActions.contains(focused) || formGroup?.contains(focused))) {
+      focused.focus({ preventScroll: true });
+    }
   }
 
   function renderMain(html) {
