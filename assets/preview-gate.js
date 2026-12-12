@@ -16,6 +16,8 @@
   const codeToggle = document.querySelector("[data-code-toggle]");
   const codePlus = document.querySelector("[data-code-plus]");
   const notifyForm = document.querySelector("[data-notify-form]");
+  const notifyLead = document.querySelector("[data-notify-lead]");
+  const notifyConfirmed = document.querySelector("[data-notify-confirmed]");
   const notifyInput = document.querySelector("[data-notify-input]");
   const notifyStatus = document.querySelector("[data-notify-status]");
 
@@ -67,8 +69,14 @@
   // E-Mail-Benachrichtigung direkt an Brevo ("Drop-Warteliste" mit Double-Opt-In)
   const BREVO_FORM_ACTION = "https://43315511.sibforms.com/serve/MUIFAEfsH7gfpM4O_2g7sBLOR97pn_L4M9KfXtFqSbUZTmEXiXvsaYCcRex9V4-HXxCx6DAPfC73BnN9EJDgWsRaXRUv_EMpjRKmi7bIJBfBnuiPZmoOIaoX5jZTW_IfrXdAlPPcfiqkyS5mJIRjqDZk7eREEgVQhjXSNjhAWbTFAscnz3vcngJtJdv4PTX4NXjvHYqwBcfXsPmJzw==";
 
-  if (notifyStatus && new URLSearchParams(location.search).get("bestaetigt") === "1") {
-    notifyStatus.textContent = "Bestätigt – du stehst auf der Liste für den nächsten Drop.";
+  if (new URLSearchParams(location.search).get("bestaetigt") === "1") {
+    if (notifyConfirmed) notifyConfirmed.hidden = false;
+    if (notifyLead) notifyLead.hidden = true;
+    if (notifyForm) notifyForm.hidden = true;
+    if (notifyStatus) {
+      notifyStatus.textContent = "";
+      notifyStatus.classList.remove("is-notice");
+    }
     try {
       const cleanUrl = new URL(location.href);
       cleanUrl.searchParams.delete("bestaetigt");
@@ -107,6 +115,7 @@
         }
         if (notifyInput) notifyInput.value = "";
         if (notifyStatus) {
+          notifyStatus.classList.add("is-notice");
           notifyStatus.textContent = "Fast geschafft – schau kurz in dein Postfach und bestätige deine E-Mail-Adresse.";
         }
       } catch {

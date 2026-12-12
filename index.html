@@ -47,7 +47,7 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="assets/shop.css?v=23">
+  <link rel="stylesheet" href="assets/shop.css?v=25">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="8516e0a0-079f-48cb-a4d6-e794cbd708f6" data-domains="shop.zweierlei.studio" data-auto-track="false"></script>
 </head>
 <body>
@@ -275,8 +275,18 @@
 
           <p class="sig-gate__desc">Unser Shop ist gerade geschlossen. Wir fertigen in Bad Nauheim fleißig neue Einzelstücke für den nächsten Drop. Dann öffnen wir wieder für kurze Zeit.</p>
 
-          <div class="sig-gate__notify-block">
-            <p class="sig-gate__lead">Gebt mir Bescheid, wenn ihr öffnet.</p>
+          <div class="sig-gate__notify-block" data-notify-block>
+            <div class="sig-gate__confirmed" data-notify-confirmed hidden role="status" aria-live="polite">
+              <p class="sig-gate__confirmed-kicker">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2.5 8.5L6.2 12.2L13.5 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Anmeldung bestätigt</span>
+              </p>
+              <p class="sig-gate__confirmed-title">Du stehst auf der Liste.</p>
+              <p class="sig-gate__confirmed-text">Wir melden uns bei dir, sobald wir unseren Shop für den nächsten Drop öffnen.</p>
+            </div>
+            <p class="sig-gate__lead" data-notify-lead>Gebt mir Bescheid, wenn ihr öffnet.</p>
             <form class="sig-gate__line-form" data-notify-form novalidate>
               <label class="sr-only" for="GateNotifyEmail">Deine E-Mail-Adresse</label>
               <input id="GateNotifyEmail" class="sig-gate__line-input" type="email" autocomplete="email" placeholder="Deine E-Mail-Adresse" data-notify-input required>
@@ -325,7 +335,7 @@
     </footer>
   </div>
 
-  <script src="assets/preview-gate.js?v=6"></script>
+  <script src="assets/preview-gate.js?v=7"></script>
   <script src="assets/shopify-storefront.js?v=23"></script>
 </body>
 </html>

@@ -1656,22 +1656,43 @@ html[data-theme="dark"] .sig-gate__logo {
   margin-top: 6px;
 }
 
-.sig-gate__notify-block form {
+.sig-gate__confirmed {
+  border: 1px solid var(--gate-line-strong);
+  background: rgba(18, 18, 18, 0.03);
+  padding: 18px 20px;
   display: grid;
-  border: 0;
+  gap: 6px;
 }
 
-.sig-gate__notify-block input {
-  border-bottom: 1px solid var(--gate-line-strong);
+html[data-theme="dark"] .sig-gate__confirmed {
+  background: rgba(255, 255, 255, 0.045);
 }
 
-.sig-gate__notify-btn {
+.sig-gate__confirmed-kicker {
+  margin: 0;
   display: inline-flex;
-  justify-self: start;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  gap: 7px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gate-ink);
+}
+
+.sig-gate__confirmed-title {
+  margin: 2px 0 0;
+  font-size: 16px;
   font-weight: 500;
+  line-height: 1.35;
+  color: var(--gate-ink);
+}
+
+.sig-gate__confirmed-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--gate-muted);
 }
 
 .sig-gate__lead {
@@ -1730,8 +1751,20 @@ html[data-theme="dark"] .sig-gate__logo {
 .sig-gate__status {
   margin: 0;
   min-height: 8px;
-  font-size: 12px;
-  color: var(--gate-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--gate-ink);
+}
+
+.sig-gate__status.is-notice {
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--gate-ink);
+  background: rgba(18, 18, 18, 0.03);
+}
+
+html[data-theme="dark"] .sig-gate__status.is-notice {
+  background: rgba(255, 255, 255, 0.045);
 }
 
 .sig-gate__code-block {
