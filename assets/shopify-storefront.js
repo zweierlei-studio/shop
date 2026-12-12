@@ -67,7 +67,9 @@
   const cartFeedback = document.querySelector("[data-cart-feedback]");
   const lightbox = document.querySelector("[data-lightbox]");
   const lightboxImg = document.querySelector("[data-lightbox-img]");
-  const lightboxTitle = document.querySelector("[data-lightbox-title]");
+  const photoView = lightbox.querySelector(".sig-modal__view");
+  const zoomIn = lightbox.querySelector("[data-zoom-in]");
+  const zoomOut = lightbox.querySelector("[data-zoom-out]");
   const themeMeta = document.querySelector('meta[name="theme-color"]');
 
   let catalog = [];
@@ -215,6 +217,31 @@
     document.body.classList.add("drawer-open");
   }
   const closeCart = closeDrawers;
+
+  const shopActions = document.querySelector(".sig-shop-actions");
+  const desktopActionsSlot = shopActions.parentElement;
+  const mobileActionsSlot = document.querySelector(".sig-mobile-actions");
+  const mobileHeader = window.matchMedia("(max-width: 819px)");
+
+  function placeShopActions(focused = document.activeElement) {
+    const toolbar = mainEl.querySelector(".sig-toolbar");
+    const slot = toolbar || (mobileHeader.matches ? mobileActionsSlot : desktopActionsSlot);
+    if (shopActions.parentElement !== slot) slot.append(shopActions);
+    if (focused !== document.activeElement && shopActions.contains(focused)) {
+      focused.focus({ preventScroll: true });
+    }
+  }
+
+  function renderMain(html) {
+    // Beim Filterwechsel wird die Toolbar mitsamt den fokussierbaren Aktionen ersetzt.
+    const focused = document.activeElement;
+    mainEl.innerHTML = html;
+    placeShopActions(focused);
+  }
+
+  placeShopActions();
+  mobileHeader.addEventListener("change", () => placeShopActions());
+
   document.querySelectorAll("[data-open-cart]").forEach((b) => b.addEventListener("click", openCart));
   document.querySelectorAll("[data-open-wishlist]").forEach((b) => b.addEventListener("click", openWishlist));
   document.querySelectorAll("[data-share-wishlist]").forEach((b) => b.addEventListener("click", () => openWishlistShareSheet()));
@@ -223,9 +250,33 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeDrawers();
   });
-  lightbox.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", () => lightbox.close()));
-  lightbox.addEventListener("click", (e) => {
-    if (e.target === lightbox) lightbox.close();
+  let photoZoom = 1;
+  let photoTrigger;
+  function sizePhoto() {
+    if (!lightbox.open || !lightboxImg.naturalWidth) return;
+    const ratio = lightboxImg.naturalWidth / lightboxImg.naturalHeight;
+    const width = Math.min(photoView.clientWidth, photoView.clientHeight * ratio);
+    lightboxImg.style.width = `${width * photoZoom}px`;
+    photoView.scrollLeft = (photoView.scrollWidth - photoView.clientWidth) / 2;
+    photoView.scrollTop = (photoView.scrollHeight - photoView.clientHeight) / 2;
+  }
+
+  function setPhotoZoom(level) {
+    photoZoom = level;
+    zoomOut.disabled = level === 1;
+    zoomIn.disabled = level === 3;
+    lightbox.querySelector("[data-zoom-level]").textContent = `${level * 100} %`;
+    sizePhoto();
+  }
+
+  zoomIn.addEventListener("click", () => setPhotoZoom(photoZoom + 1));
+  zoomOut.addEventListener("click", () => setPhotoZoom(photoZoom - 1));
+  lightboxImg.addEventListener("load", sizePhoto);
+  window.addEventListener("resize", sizePhoto);
+  lightbox.querySelector("[data-close-modal]").addEventListener("click", () => lightbox.close());
+  lightbox.addEventListener("close", () => {
+    photoTrigger?.focus({ preventScroll: true });
+    photoTrigger = null;
   });
 
   async function gql(query, variables = {}) {
@@ -384,15 +435,19 @@
         result = data.cartLinesAdd;
       }
       if (result?.userErrors?.length) {
-        return { ok: false, message: result.userErrors[0].message || "Artikel konnte nicht hinzugefügt werden." };
+        const { code, message } = result.userErrors[0];
+        return { ok: false, code, message: message || "Artikel konnte nicht hinzugefügt werden." };
       }
       if (result?.cart) {
         cart = result.cart;
         try { localStorage.setItem(CONFIG.cartStorageKey, cart.id); } catch {}
-        const addedProd = catalog.find((p) => p.variants?.nodes?.some((v) => v.id === variantId));
-        if (addedProd) trackEvent("in-warenkorb", { sku: skuFromHandle(addedProd.handle) });
         renderCartUI();
         syncQuickButtons();
+        if (!cartVariantIds().has(variantId)) {
+          return { ok: false, message: "Bitte prüfe deinen Warenkorb." };
+        }
+        const addedProd = catalog.find((p) => p.variants?.nodes?.some((v) => v.id === variantId));
+        if (addedProd) trackEvent("in-warenkorb", { sku: skuFromHandle(addedProd.handle) });
         if (openDrawerAfter) openCart();
         return { ok: true, message: "In den Warenkorb gelegt." };
       }
@@ -452,11 +507,37 @@
     }
   });
 
+  // All three grids share the same card markup. Keep replies with the initiating card.
+  mainEl.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-quick-variant]");
+    if (!button || button.disabled || button.hasAttribute("aria-busy")) return;
+    const status = button.closest(".sig-card").querySelector("[data-quick-feedback]");
+    if (cartBusy) {
+      status.textContent = "Warenkorb beschäftigt. Bitte gleich erneut versuchen.";
+      return;
+    }
+    button.setAttribute("aria-busy", "true");
+    status.textContent = "Wird hinzugefügt …";
+    const result = await addVariantToCart(button.dataset.quickVariant, false);
+    button.removeAttribute("aria-busy");
+    if (result.ok) {
+      status.textContent = result.message;
+    } else if (["MERCHANDISE_OUT_OF_STOCK", "OUT_OF_STOCK"].includes(result.code)) {
+      status.textContent = "Dieses Paar ist gerade nicht mehr verfügbar.";
+    } else {
+      status.textContent = "Hinzufügen nicht bestätigt. Bitte prüfe deinen Warenkorb.";
+    }
+  });
+
   function syncQuickButtons() {
     const inCart = cartVariantIds();
     document.querySelectorAll("[data-quick-variant]").forEach((btn) => {
       const added = inCart.has(btn.dataset.quickVariant);
+      if (btn.dataset.added === "true" && !added) {
+        btn.closest(".sig-card").querySelector("[data-quick-feedback]").textContent = "";
+      }
       btn.dataset.added = String(added);
+      btn.setAttribute("aria-label", added ? "Im Warenkorb" : "In den Warenkorb");
       btn.disabled = added;
       const box = btn.querySelector(".sig-quick-add__box");
       if (box) box.textContent = added ? "✓" : "+";
@@ -657,6 +738,7 @@
         </div>
         <div class="sig-card__meta">
           <a class="sig-card__price" href="#/stueck/${esc(p.handle)}">${esc(formatMoney(price))}</a>
+          <span class="sig-card__feedback" data-quick-feedback role="status" aria-live="polite" aria-atomic="true"></span>
         </div>
       </article>`;
   }
@@ -683,9 +765,14 @@
       return true;
     });
 
+    const activeLabels = [
+      hasColorTags && filterColor !== "alle" && CONFIG.colorGroups.find((g) => g.id === filterColor)?.label,
+      hasFormTags && filterForm !== "alle" && CONFIG.formGroups.find((g) => g.id === filterForm)?.label,
+    ].filter(Boolean);
+
     const isPreviewHost = location.hostname.endsWith("rausch.co") || location.hostname === "127.0.0.1";
 
-    mainEl.innerHTML = `
+    renderMain(`
       ${
         isPreviewHost && isDemoCatalog
           ? `<div class="sig-banner-info"><strong>Live mit Shopify verbunden (${esc(CONFIG.shopDomain)})</strong> · Aktuell liegen im Shopify-Admin noch die alten Demo-Artikel. Sobald wir diese auf „Entwurf“ setzen und eure echten Paare einpflegen, erscheinen sie hier automatisch.</div>`
@@ -694,6 +781,19 @@
 
       <div class="sig-toolbar-wrap">
         <div class="container sig-toolbar">
+          <div class="sig-toolbar__right">
+            ${
+              hasFormTags
+                ? `<label class="sig-form-label" for="LiveFormFilter">Form</label>
+                   <select id="LiveFormFilter" class="sig-select" data-form>
+                     ${CONFIG.formGroups
+                       .map((f) => `<option value="${esc(f.id)}" ${f.id === filterForm ? "selected" : ""}>${esc(f.label)}</option>`)
+                       .join("")}
+                   </select>`
+                : ""
+            }
+          </div>
+
           <div class="sig-swatches" role="group" aria-label="Farbwelt">
             ${
               hasColorTags
@@ -715,20 +815,12 @@
           </div>
 
           <span class="sig-toolbar__count">${filtered.length} ${filtered.length === 1 ? "Stück" : "Stücke"}</span>
-
-          <div class="sig-toolbar__right">
-            ${
-              hasFormTags
-                ? `<label class="sr-only" for="LiveFormFilter">Form</label>
-                   <select id="LiveFormFilter" class="sig-select" data-form>
-                     ${CONFIG.formGroups
-                       .map((f) => `<option value="${esc(f.id)}" ${f.id === filterForm ? "selected" : ""}>${esc(f.label)}</option>`)
-                       .join("")}
-                   </select>`
-                : ""
-            }
-          </div>
         </div>
+        ${activeLabels.length ? `
+          <div class="container sig-filters-active">
+            <span>${esc(activeLabels.join(" · "))}</span>
+            <button type="button" data-reset>Auswahl löschen <span aria-hidden="true">×</span></button>
+          </div>` : ""}
       </div>
 
       <section class="sig-gallery">
@@ -736,36 +828,32 @@
           ${
             filtered.length
               ? `<div class="sig-grid">${filtered.map(cardHTML).join("")}</div>`
-              : `<div class="sig-empty"><p>Aktuell sind in dieser Auswahl keine Stücke verfügbar.</p>${
-                  filterColor !== "alle" || filterForm !== "alle"
-                    ? `<button class="sig-btn sig-btn--secondary" type="button" data-reset>Filter zurücksetzen</button>`
-                    : ""
-                }</div>`
+              : `<div class="sig-empty"><p>Aktuell sind in dieser Auswahl keine Stücke verfügbar.</p></div>`
           }
         </div>
       </section>
-    `;
+    `);
 
     mainEl.querySelectorAll("[data-color]").forEach((b) =>
       b.addEventListener("click", () => {
         filterColor = b.dataset.color;
         if (filterColor !== "alle") trackEvent("filter-genutzt", { typ: "farbe", wert: filterColor });
         renderGallery();
+        mainEl.querySelector("[data-color].is-active")?.focus({ preventScroll: true });
       })
     );
     mainEl.querySelector("[data-form]")?.addEventListener("change", (e) => {
       filterForm = e.target.value;
       if (filterForm !== "alle") trackEvent("filter-genutzt", { typ: "form", wert: filterForm });
       renderGallery();
+      mainEl.querySelector("[data-form]")?.focus({ preventScroll: true });
     });
     mainEl.querySelector("[data-reset]")?.addEventListener("click", () => {
       filterColor = "alle";
       filterForm = "alle";
       renderGallery();
+      mainEl.querySelector("[data-color], [data-form]")?.focus({ preventScroll: true });
     });
-    mainEl.querySelectorAll("[data-quick-variant]").forEach((b) =>
-      b.addEventListener("click", () => addVariantToCart(b.dataset.quickVariant, false))
-    );
     mainEl.querySelectorAll("[data-wish-handle]").forEach((b) =>
       b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
     );
@@ -1114,7 +1202,7 @@
   }
 
   function renderSharedSelection(rawHandles) {
-    headerLeft.innerHTML = `<a class="sig-back-link" href="#/">← Alle Stücke</a>`;
+    headerLeft.innerHTML = `<a class="sig-back-link" href="#/" aria-label="Alle Stücke">← <span>Alle Stücke</span></a>`;
     const handles = rawHandles
       .split(",")
       .map((s) => decodeURIComponent(s).trim())
@@ -1123,7 +1211,7 @@
       .map((h) => catalog.find((p) => p.handle === h))
       .filter(Boolean);
 
-    mainEl.innerHTML = `
+    renderMain(`
       <section class="sig-gallery">
         <div class="container">
           <div class="sig-selection-head">
@@ -1138,11 +1226,8 @@
           }
         </div>
       </section>
-    `;
+    `);
 
-    mainEl.querySelectorAll("[data-quick-variant]").forEach((b) =>
-      b.addEventListener("click", () => addVariantToCart(b.dataset.quickVariant, false))
-    );
     mainEl.querySelectorAll("[data-wish-handle]").forEach((b) =>
       b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
     );
@@ -1156,7 +1241,7 @@
       location.hash = "#/";
       return;
     }
-    headerLeft.innerHTML = `<a class="sig-back-link" href="#/">← Zurück</a>`;
+    headerLeft.innerHTML = `<a class="sig-back-link" href="#/" aria-label="Zurück zur Übersicht">← <span>Zurück</span></a>`;
     const imgs = productImages(p);
     const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
     const price = variant?.price || p.priceRange?.minVariantPrice;
@@ -1164,7 +1249,7 @@
     const sizeText = productSizeText(p);
     const related = catalog.filter((x) => x.availableForSale && x.handle !== p.handle).slice(0, 4);
 
-    mainEl.innerHTML = `
+    renderMain(`
       <section class="sig-pdp">
         <div class="container">
           <div class="sig-pdp__grid">
@@ -1268,7 +1353,7 @@
           }
         </div>
       </section>
-    `;
+    `);
 
     const mainImg = mainEl.querySelector("[data-main-img]");
     mainEl.querySelectorAll("[data-thumb]").forEach((t) =>
@@ -1282,12 +1367,13 @@
       })
     );
 
-    mainEl.querySelector("[data-zoom]")?.addEventListener("click", () => {
+    mainEl.querySelector("[data-zoom]")?.addEventListener("click", (event) => {
       if (!mainImg) return;
+      photoTrigger = event.currentTarget;
       lightboxImg.src = mainImg.src;
-      lightboxImg.alt = "Detailansicht";
-      lightboxTitle.textContent = "Detailansicht";
+      lightboxImg.alt = mainImg.alt;
       lightbox.showModal();
+      setPhotoZoom(1);
     });
 
     const pdpBtn = mainEl.querySelector("[data-pdp-variant]");
@@ -1304,9 +1390,6 @@
       });
     }
 
-    mainEl.querySelectorAll("[data-quick-variant]").forEach((b) =>
-      b.addEventListener("click", () => addVariantToCart(b.dataset.quickVariant, false))
-    );
     mainEl.querySelectorAll("[data-wish-handle]").forEach((b) =>
       b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
     );
@@ -1317,21 +1400,44 @@
     syncWishButtons();
   }
 
+  // Save on the overview entry before a product link changes the hash. A new
+  // overview link has no history state, so retain the origin through related items.
+  let returnGrid = null;
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!event.target.closest('a[href^="#/stueck/"]') || !mainEl.querySelector(".sig-toolbar")) return;
+    returnGrid = { color: filterColor, form: filterForm, top: window.scrollY };
+    history.replaceState({ ...history.state, shopGrid: returnGrid }, "");
+  });
+
   function renderRoute() {
     if (!catalogLoaded) return;
     const h = location.hash || "#/";
-    window.scrollTo(0, 0);
+    if (lightbox.open) lightbox.close();
+    let top = 0;
     if (h.startsWith("#/stueck/")) {
+      if (mainEl.querySelector(".sig-toolbar")) {
+        returnGrid = { color: filterColor, form: filterForm, top: window.scrollY };
+      }
       const handle = decodeURIComponent(h.replace("#/stueck/", ""));
       renderProduct(handle);
       trackPageView(`/shop/${skuFromHandle(handle)}`);
     } else if (h.startsWith("#/auswahl/")) {
+      returnGrid = null;
       renderSharedSelection(h.replace("#/auswahl/", ""));
       trackPageView("/shop/auswahl");
     } else {
+      const grid = history.state?.shopGrid || returnGrid;
+      if (grid) {
+        filterColor = grid.color;
+        filterForm = grid.form;
+        top = grid.top;
+      }
+      returnGrid = null;
       renderGallery();
       trackPageView("/shop");
     }
+    window.scrollTo({ top, left: 0, behavior: "instant" });
   }
 
   window.addEventListener("hashchange", renderRoute);
@@ -1339,12 +1445,13 @@
   (async () => {
     try {
       if (window.__zweierleiGateReady) await window.__zweierleiGateReady;
+      history.scrollRestoration = "manual";
       await Promise.all([loadCatalog(), restoreCart()]);
       renderCartUI();
       syncWishButtons();
       renderRoute();
     } catch (err) {
-      mainEl.innerHTML = `<div class="sig-empty"><p>${esc(err.message || "Shop konnte nicht geladen werden.")}</p><button class="sig-btn sig-btn--secondary" type="button" onclick="location.reload()">Erneut versuchen</button></div>`;
+      renderMain(`<div class="sig-empty"><p>${esc(err.message || "Shop konnte nicht geladen werden.")}</p><button class="sig-btn sig-btn--secondary" type="button" onclick="location.reload()">Erneut versuchen</button></div>`);
     }
   })();
 })();
