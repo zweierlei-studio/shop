@@ -7,6 +7,7 @@
 
   const CONFIG = {
     shopDomain: "zweierlei.myshopify.com",
+    giftCardEnabled: true, // Still hidden until Shopify lists the native gift card.
     apiVersion: "2026-07",
     cartStorageKey: "zweierlei_shopify_cart_id_v1",
     wishlistStorageKey: "zweierlei_wishlist_v1",
@@ -315,7 +316,7 @@
             availableForSale
             price { amount currencyCode }
             image { url altText }
-            product { id handle title featuredImage { url altText } }
+            product { id handle title isGiftCard featuredImage { url altText } }
           }
         }
       }
@@ -342,7 +343,7 @@
           }
           products(first: 50, after: $after, sortKey: CREATED_AT, reverse: true) {
             nodes {
-              id handle title description descriptionHtml productType tags availableForSale
+              id handle title description descriptionHtml productType tags isGiftCard availableForSale
               featuredImage { url altText }
               images(first: 6) { nodes { url altText } }
               priceRange { minVariantPrice { amount currencyCode } }
@@ -408,11 +409,11 @@
     return ids;
   }
 
-  async function addVariantToCart(variantId, openDrawerAfter = true) {
+  async function addVariantToCart(variantId, openDrawerAfter = true, giftCard = false) {
     if (cartBusy || !variantId) return { ok: false, message: t("cart_wait") };
     if (cartVariantIds().has(variantId)) {
       if (openDrawerAfter) openCart();
-      return { ok: false, message: t("cart_already_in") };
+      return { ok: false, message: giftCard ? giftText("Ein Gutschein mit diesem Betrag liegt schon im Warenkorb.", "A gift card for this amount is already in your cart.") : t("cart_already_in") };
     }
     cartBusy = true;
     try {
@@ -625,7 +626,7 @@
         const alreadyInCart = Boolean(variant?.id && inCart.has(variant.id));
         return `
           <li class="sig-cart-item">
-            <a class="sig-cart-item__img" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(t("cart_item_title"))}">` : ""}</a>
+            <a class="sig-cart-item__img" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(voucher ? giftText("Gutschein","Gift card") : t("cart_item_title"))}">` : ""}</a>
             <div class="sig-cart-item__body">
               <a class="sig-cart-item__title" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${esc(formatMoney(price))}</a>
               <span class="sig-cart-item__price">${esc(avail ? t("wishlist_item_avail") : t("wishlist_item_sold"))}</span>
@@ -684,14 +685,15 @@
         const m = line.merchandise;
         const imgUrl = m.image?.url || m.product?.featuredImage?.url || "";
         const handle = m.product?.handle || "";
+        const voucher = m.product?.isGiftCard === true;
         return `
           <li class="sig-cart-item">
             <div class="sig-cart-item__img">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(t("cart_item_title"))}">` : ""}</div>
             <div class="sig-cart-item__body">
-              <a class="sig-cart-item__title" href="#/stueck/${esc(handle)}" data-drawer-nav>${esc(t("cart_item_title"))}</a>
+              <a class="sig-cart-item__title" href="${voucher ? "#/gutschein" : `#/stueck/${esc(handle)}`}" data-drawer-nav>${voucher ? giftText("Zweierlei Gutschein","Zweierlei gift card") : esc(t("cart_item_title"))}</a>
               <span class="sig-cart-item__price">${esc(formatMoney(line.cost?.totalAmount || m.price))}</span>
               <div class="sig-cart-item__foot">
-                <span>${esc(t("cart_item_qty", { n: line.quantity }))}</span>
+                <span>${voucher ? `${line.quantity}× ${giftText("Gutschein","Gift card")}` : esc(t("cart_item_qty", { n: line.quantity }))}</span>
                 <button class="sig-remove" type="button" data-remove-line="${esc(line.id)}">${esc(t("cart_remove"))}</button>
               </div>
             </div>
@@ -758,7 +760,7 @@
   function renderGallery() {
     headerLeft.innerHTML = `<a class="sig-header__nav" href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram ↗</a><a class="sig-header__nav" href="https://zweierlei.studio/">${esc(t("nav_studio_back"))}</a>`;
     window.ZWE_I18N?.syncStudioLinks?.();
-    const available = catalog.filter((p) => p.availableForSale);
+    const available = catalog.filter((p) => p.availableForSale && p.isGiftCard !== true);
 
     const allTags = new Set(available.flatMap((p) => (p.tags || []).map((t) => t.toLowerCase())));
     const hasColorTags = CONFIG.colorGroups.some((g) => g.tag && allTags.has(g.tag));
@@ -836,6 +838,7 @@
           </div>` : ""}
       </div>
 
+      ${giftProduct() ? `<div class="container zgv-shop-entry"><a data-gift-gallery-link href="#/gutschein">${giftText("Gutschein verschenken","Give a gift card")} <span aria-hidden="true">↗︎</span></a></div>` : ""}
       <section class="sig-gallery">
         <div class="container">
           ${
@@ -1259,7 +1262,7 @@
     const price = variant?.price || p.priceRange?.minVariantPrice;
     trackEvent("stueck-angesehen", { sku: skuFromHandle(p.handle), preis: Number(price?.amount || 0) });
     const sizeText = productSizeText(p);
-    const related = catalog.filter((x) => x.availableForSale && x.handle !== p.handle).slice(0, 4);
+    const related = catalog.filter((x) => x.availableForSale && x.isGiftCard !== true && x.handle !== p.handle).slice(0, 4);
 
     renderMain(`
       <section class="sig-pdp">
@@ -1422,12 +1425,50 @@
     history.replaceState({ ...history.state, shopGrid: returnGrid }, "");
   });
 
+  const giftText = (de, en) => getLang() === "en" ? en : de;
+
+  function giftProduct() {
+    return CONFIG.giftCardEnabled && catalog.find(p => p.handle === "zweierlei-gutschein" && p.isGiftCard === true);
+  }
+
+  function renderGiftCard() {
+    headerLeft.innerHTML = "";
+    const p = giftProduct();
+    const variants = (p?.variants?.nodes || []).filter(v => v.availableForSale && v.price?.currencyCode === "EUR");
+    const preferred = variants.find(v => Number(v.price.amount) === 50) || variants[0];
+    const radio = variants.map(v => `<label class="zgv-choice"><input type="radio" name="gift-variant" value="${esc(v.id)}" ${v.id === preferred?.id ? "checked" : ""}><span>${esc(formatMoney(v.price))}</span></label>`).join("");
+    renderMain(`<div class="zgv"><a class="zgv-crumb" href="#/">${giftText("← Zurück zum Shop","← Back to shop")}</a>
+      <div class="zgv-grid"><figure class="zgv-media"><img src="assets/gutschein-digital.png" width="1200" height="720" alt="${giftText("Zweierlei Gutschein mit Schmuckcollage","Zweierlei gift card with jewellery collage")}"><figcaption>${giftText("Digitale Gutscheinkarte. Betrag und Einlösecode stehen separat in der E-Mail.","Digital gift card. The amount and redemption code are shown separately in the email.")}</figcaption></figure>
+      <section><p class="zgv-eyebrow">Zweierlei Studio · Bad Nauheim</p><h1>${giftText("Gutschein","Gift card")}</h1><p class="zgv-lead">${giftText("Ein Paar aussuchen lassen. Der Gutschein gilt für den Zweierlei-Shop und kann während eines offenen Drops eingelöst werden.","Let them choose a pair. This gift card can be redeemed in the Zweierlei shop during an open drop.")}</p>
+      ${preferred ? `<form data-gift-form><fieldset><legend>${giftText("Betrag wählen","Choose an amount")}</legend><div class="zgv-options">${radio}</div></fieldset><button type="submit" class="zgv-buy"><span>${giftText("In den Warenkorb","Add to cart")}</span><output data-gift-amount>${esc(formatMoney(preferred.price))}</output></button><p class="zgv-small">${giftText("Der digitale Gutschein kommt per E-Mail. Kein Versand.","Digital gift card delivered by email. No shipping.")}</p><p class="zgv-status" role="status" data-gift-feedback></p></form>` : `<p class="zgv-small">${giftText("Der Gutschein ist gerade nicht erhältlich.","The gift card is currently unavailable.")}</p>`}
+      <details class="zgv-notes"><summary>${giftText("Wie wird der Gutschein eingelöst?","How do I redeem the gift card?")}</summary><p>${giftText("Code an der Kasse eingeben. Nicht verbrauchtes Guthaben bleibt auf demselben Gutschein.","Enter the code at checkout. Any remaining balance stays on the same gift card.")}</p></details></section></div></div>`);
+    const form = mainEl.querySelector("[data-gift-form]");
+    if (!form) return;
+    const output = form.querySelector("[data-gift-amount]");
+    const feedback = form.querySelector("[data-gift-feedback]");
+    const buy = form.querySelector("button");
+    const selected = () => variants.find(v => v.id === new FormData(form).get("gift-variant"));
+    form.addEventListener("change", () => { const v = selected(); output.value = v ? formatMoney(v.price) : ""; feedback.textContent = ""; });
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const v = selected();
+      if (!v || buy.disabled) return;
+      buy.disabled = true;
+      try { const result = await addVariantToCart(v.id, true, true); feedback.textContent = result.message; }
+      finally { buy.disabled = false; }
+    });
+  }
+
   function renderRoute() {
     if (!catalogLoaded) return;
     const h = location.hash || "#/";
     if (lightbox.open) lightbox.close();
     let top = 0;
-    if (h.startsWith("#/stueck/")) {
+    const giftLink = document.querySelector("[data-gift-entry]");
+    if (giftLink) { giftLink.hidden = !giftProduct(); giftLink.textContent = giftText("Gutschein","Gift card"); }
+    if (h === "#/gutschein" && CONFIG.giftCardEnabled) {
+      renderGiftCard();
+    } else if (h.startsWith("#/stueck/")) {
       if (mainEl.querySelector(".sig-toolbar")) {
         returnGrid = { color: filterColor, form: filterForm, top: window.scrollY };
       }
