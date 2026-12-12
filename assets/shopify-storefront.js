@@ -626,7 +626,7 @@
         const alreadyInCart = Boolean(variant?.id && inCart.has(variant.id));
         return `
           <li class="sig-cart-item">
-            <a class="sig-cart-item__img" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(voucher ? giftText("Gutschein","Gift card") : t("cart_item_title"))}">` : ""}</a>
+            <a class="sig-cart-item__img" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(t("cart_item_title"))}">` : ""}</a>
             <div class="sig-cart-item__body">
               <a class="sig-cart-item__title" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${esc(formatMoney(price))}</a>
               <span class="sig-cart-item__price">${esc(avail ? t("wishlist_item_avail") : t("wishlist_item_sold"))}</span>
@@ -688,7 +688,7 @@
         const voucher = m.product?.isGiftCard === true;
         return `
           <li class="sig-cart-item">
-            <div class="sig-cart-item__img">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(t("cart_item_title"))}">` : ""}</div>
+            <div class="sig-cart-item__img">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(voucher ? giftText("Gutschein","Gift card") : t("cart_item_title"))}">` : ""}</div>
             <div class="sig-cart-item__body">
               <a class="sig-cart-item__title" href="${voucher ? "#/gutschein" : `#/stueck/${esc(handle)}`}" data-drawer-nav>${voucher ? giftText("Zweierlei Gutschein","Zweierlei gift card") : esc(t("cart_item_title"))}</a>
               <span class="sig-cart-item__price">${esc(formatMoney(line.cost?.totalAmount || m.price))}</span>
