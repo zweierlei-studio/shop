@@ -188,6 +188,35 @@ html[data-theme="dark"] .sig-header {
   }
 }
 
+.zwe-mobile-nav,
+html.gate-locked body > .zwe-mobile-nav {
+  display: none;
+}
+
+@media (max-width: 819px) {
+  .zwe-mobile-nav {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    font: 400 13px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    color: var(--muted);
+  }
+
+  .zwe-mobile-nav > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .zwe-mobile-nav [aria-current="page"] {
+    color: var(--ink);
+    text-decoration: underline 1px;
+    text-underline-offset: 4px;
+  }
+}
+
 .sig-header__right {
   display: flex;
   align-items: center;
@@ -1604,7 +1633,7 @@ html[data-theme="dark"] .sig-gate__logo {
   width: min(100% - (var(--gutter) * 2), 1180px);
   margin-inline: auto;
   padding: 18px 0 8px;
-  display: flex;
+  display: none;
   justify-content: space-between;
   align-items: center;
   font-size: 10.5px;
