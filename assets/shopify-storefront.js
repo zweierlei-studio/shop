@@ -10,7 +10,7 @@
     storefrontToken: "6e50fcd185853e070a15c360efe4b5ce",
     giftCardEnabled: true, // Still hidden until Shopify lists the native gift card.
     apiVersion: "2026-07",
-    cartStorageKey: "zweierlei_shopify_cart_id_v1",
+    cartStorageKey: "zweierlei_shopify_cart_id_v2",
     wishlistStorageKey: "zweierlei_wishlist_v1",
     taxNote: "zzgl. Versand · kein USt.-Ausweis (§ 19 UStG)",
     shippingSummary: "Standardversand innerhalb Deutschlands: 5,99 € (ab 99,00 € versandkostenfrei).",
@@ -441,6 +441,22 @@
           { cartId: cart.id, lines: [{ merchandiseId: variantId, quantity: 1 }] }
         );
         result = data.cartLinesAdd;
+      }
+      if (result?.userErrors?.length && cart?.id && result.userErrors[0]?.code === "INVALID") {
+        // Alte oder kanal-fremde Cart-ID automatisch durch einen frischen Headless-Warenkorb ersetzen
+        const existingLines = (cart.lines?.nodes || [])
+          .filter((l) => l.merchandise?.id)
+          .map((l) => ({ merchandiseId: l.merchandise.id, quantity: l.quantity || 1 }));
+        const retryData = await gql(
+          `mutation CartRecreate($lines: [CartLineInput!]) @inContext(country: DE, language: DE) {
+            cartCreate(input: { lines: $lines }) {
+              cart { ${CART_FIELDS} }
+              userErrors { code message }
+            }
+          }`,
+          { lines: [...existingLines, { merchandiseId: variantId, quantity: 1 }] }
+        );
+        result = retryData.cartCreate;
       }
       if (result?.userErrors?.length) {
         const { code, message } = result.userErrors[0];
