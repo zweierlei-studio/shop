@@ -758,6 +758,24 @@
       </article>`;
   }
 
+  function giftCardTileHTML(p) {
+    const variants = (p?.variants?.nodes || []).filter((v) => v.availableForSale && v.price?.currencyCode === "EUR");
+    const minPrice = variants.reduce((min, v) => (!min || Number(v.price.amount) < Number(min.amount) ? v.price : min), null) || p.priceRange?.minVariantPrice;
+    const label = giftText("Gutschein", "Gift card");
+    const fromPrice = minPrice ? `${giftText("ab", "from")} ${formatMoney(minPrice)}` : "";
+    return `
+      <article class="sig-card sig-card--gift">
+        <div class="sig-card__media">
+          <a class="sig-card__link" href="#/gutschein" aria-label="${esc(label)}">
+            <img class="sig-card__img sig-card__img--gift" src="assets/gutschein-digital.png" alt="${esc(giftText("ZWEIERLEI Gutschein", "ZWEIERLEI gift card"))}" width="1200" height="720" loading="eager">
+          </a>
+        </div>
+        <div class="sig-card__meta">
+          <a class="sig-card__price" href="#/gutschein">${esc(label)}${fromPrice ? ` · ${esc(fromPrice)}` : ""}</a>
+        </div>
+      </article>`;
+  }
+
   function renderGallery() {
     headerLeft.innerHTML = `<a class="sig-header__nav" href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram ↗</a><a class="sig-header__nav" href="https://zweierlei.studio/">${esc(t("nav_studio_back"))}</a>`;
     window.ZWE_I18N?.syncStudioLinks?.();
@@ -830,7 +848,7 @@
             }
           </div>
 
-          <span class="sig-toolbar__count">${filtered.length} ${esc(filtered.length === 1 ? t("count_one") : t("count_many"))}</span>
+          <span class="sig-toolbar__count">${filtered.length + (giftProduct() ? 1 : 0)} ${esc(filtered.length + (giftProduct() ? 1 : 0) === 1 ? t("count_one") : t("count_many"))}</span>
         </div>
         ${activeLabels.length ? `
           <div class="container sig-filters-active">
@@ -839,12 +857,11 @@
           </div>` : ""}
       </div>
 
-      ${giftProduct() ? `<div class="container zgv-shop-entry"><a data-gift-gallery-link href="#/gutschein">${giftText("Gutschein verschenken","Give a gift card")} <span aria-hidden="true">↗︎</span></a></div>` : ""}
       <section class="sig-gallery">
         <div class="container">
           ${
-            filtered.length
-              ? `<div class="sig-grid">${filtered.map(cardHTML).join("")}</div>`
+            filtered.length || giftProduct()
+              ? `<div class="sig-grid">${giftProduct() ? giftCardTileHTML(giftProduct()) : ""}${filtered.map(cardHTML).join("")}</div>`
               : `<div class="sig-empty"><p>${esc(t("gallery_empty"))}</p></div>`
           }
         </div>
@@ -1440,7 +1457,7 @@
     const radio = variants.map(v => `<label class="zgv-choice"><input type="radio" name="gift-variant" value="${esc(v.id)}" ${v.id === preferred?.id ? "checked" : ""}><span>${esc(formatMoney(v.price))}</span></label>`).join("");
     renderMain(`<div class="zgv"><a class="zgv-crumb" href="#/">${giftText("← Zurück zum Shop","← Back to shop")}</a>
       <div class="zgv-grid"><figure class="zgv-media"><img src="assets/gutschein-digital.png" width="1200" height="720" alt="${giftText("Zweierlei Gutschein mit Schmuckcollage","Zweierlei gift card with jewellery collage")}"><figcaption>${giftText("Digitale Gutscheinkarte. Betrag und Einlösecode stehen separat in der E-Mail.","Digital gift card. The amount and redemption code are shown separately in the email.")}</figcaption></figure>
-      <section><p class="zgv-eyebrow">Zweierlei Studio · Bad Nauheim</p><h1>${giftText("Gutschein","Gift card")}</h1><p class="zgv-lead">${giftText("Ein Paar aussuchen lassen. Der Gutschein gilt für den Zweierlei-Shop und kann während eines offenen Drops eingelöst werden.","Let them choose a pair. This gift card can be redeemed in the Zweierlei shop during an open drop.")}</p>
+      <section><p class="zgv-eyebrow">Zweierlei Studio · Bad Nauheim</p><h1>${giftText("Gutschein","Gift card")}</h1><p class="zgv-lead">${giftText("Du möchtest ZWEIERLEI verschenken, weißt aber nicht genau welches Paar? Mit unserem digitalen Gutschein bleibt die Wahl ganz offen – einlösbar bei jedem offenen Drop.","Want to gift ZWEIERLEI, but not sure which pair? With our digital gift card, they can choose their favorite during any open drop.")}</p>
       ${preferred ? `<form data-gift-form><fieldset><legend>${giftText("Betrag wählen","Choose an amount")}</legend><div class="zgv-options">${radio}</div></fieldset><button type="submit" class="zgv-buy"><span>${giftText("In den Warenkorb","Add to cart")}</span><output data-gift-amount>${esc(formatMoney(preferred.price))}</output></button><p class="zgv-small">${giftText("Der digitale Gutschein kommt per E-Mail. Kein Versand.","Digital gift card delivered by email. No shipping.")}</p><p class="zgv-status" role="status" data-gift-feedback></p></form>` : `<p class="zgv-small">${giftText("Der Gutschein ist gerade nicht erhältlich.","The gift card is currently unavailable.")}</p>`}
       <details class="zgv-notes"><summary>${giftText("Wie wird der Gutschein eingelöst?","How do I redeem the gift card?")}</summary><p>${giftText("Code an der Kasse eingeben. Nicht verbrauchtes Guthaben bleibt auf demselben Gutschein.","Enter the code at checkout. Any remaining balance stays on the same gift card.")}</p></details></section></div></div>`);
     const form = mainEl.querySelector("[data-gift-form]");

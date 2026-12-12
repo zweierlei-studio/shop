@@ -2467,4 +2467,18 @@ html[data-theme="dark"] .sig-wish-btn__box {
   }
 }
 
+.sig-card--gift .sig-card__media {
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
 
+.sig-card--gift .sig-card__link {
+  display: grid;
+  place-items: center;
+  padding: 8%;
+}
+
+.sig-card__img--gift {
+  object-fit: contain;
+  background: #ffffff;
+}
