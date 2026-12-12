@@ -47,13 +47,12 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="assets/shop.css?v=22">
+  <link rel="stylesheet" href="assets/shop.css?v=17">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="8516e0a0-079f-48cb-a4d6-e794cbd708f6" data-domains="shop.zweierlei.studio" data-auto-track="false"></script>
 </head>
 <body>
   <a class="skip-link" href="#MainContent">Direkt zum Inhalt</a>
 
-  <div class="sig-announcement">EINZELSTÜCKE · HANDMADE IN BAD NAUHEIM · ZWEIERLEI STUDIO</div>
   <header class="sig-header">
     <div class="container sig-header__inner">
       <div class="sig-header__left" data-header-left></div>
@@ -73,33 +72,25 @@
           </svg>
         </button>
 
-        <div class="sig-shop-actions">
-          <button class="sig-wish-header-btn" type="button" data-open-wishlist aria-label="Merkliste öffnen" title="Merkliste">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
-            </svg>
-            <span class="sig-cart-btn__count" data-wish-count hidden>(0)</span>
-          </button>
+        <button class="sig-wish-header-btn" type="button" data-open-wishlist aria-label="Merkliste öffnen" title="Merkliste">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 20.2c4.9-3.1 8-7.1 8-11.8 0-2.7-2.1-4.8-4.7-4.8-1.5 0-2.8.8-3.3 2-.5-1.2-1.8-2-3.3-2C6.1 3.6 4 5.7 4 8.4c0 4.7 3.1 8.7 8 11.8Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+          </svg>
+          <span class="sig-cart-btn__count" data-wish-count hidden>(0)</span>
+        </button>
 
-          <button class="sig-cart-btn" type="button" data-open-cart aria-label="Warenkorb öffnen">
-            <span class="sig-cart-btn__label">Warenkorb</span>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M3 4h2l2.4 10h10.8l2-7H6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="9" cy="18.5" r="1.25" fill="currentColor"/>
-              <circle cx="17.5" cy="18.5" r="1.25" fill="currentColor"/>
-            </svg>
-            <span class="sig-cart-btn__count" data-cart-count>(0)</span>
-          </button>
-        </div>
+        <button class="sig-cart-btn" type="button" data-open-cart aria-label="Warenkorb öffnen">
+          <span class="sig-cart-btn__label">Warenkorb</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 4h2l2.4 10h10.8l2-7H6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9" cy="18.5" r="1.25" fill="currentColor"/>
+            <circle cx="17.5" cy="18.5" r="1.25" fill="currentColor"/>
+          </svg>
+          <span class="sig-cart-btn__count" data-cart-count>(0)</span>
+        </button>
       </div>
     </div>
   </header>
-  <nav class="zwe-mobile-nav" aria-label="Hauptnavigation">
-    <a href="https://zweierlei.studio/">Studio <span aria-hidden="true">↗︎</span></a>
-    <a href="#/" aria-current="page"><span>Shop</span> <span aria-hidden="true">↗︎</span></a>
-    <a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗︎</span></a>
-  </nav>
-  <div class="container sig-mobile-actions"></div>
 
   <main id="MainContent" role="main">
     <div class="sig-loading">Lade verfügbare Stücke …</div>
@@ -221,22 +212,17 @@
   <!-- Detail Lightbox -->
   <dialog class="sig-modal" data-lightbox aria-label="Detailansicht">
     <div class="sig-modal__head">
-      <span class="sig-drawer__title">Detailansicht</span>
-      <button class="sig-icon-btn" type="button" data-zoom-out aria-label="Verkleinern">−</button>
-      <output data-zoom-level aria-label="Vergrößerung">100 %</output>
-      <button class="sig-icon-btn" type="button" data-zoom-in aria-label="Vergrößern">+</button>
-      <button class="sig-icon-btn" type="button" data-close-modal aria-label="Schließen" autofocus>✕</button>
+      <span class="sig-drawer__title" data-lightbox-title>Detailansicht</span>
+      <button class="sig-icon-btn" type="button" data-close-modal aria-label="Schließen">✕</button>
     </div>
-    <div class="sig-modal__view" tabindex="0" role="region" aria-label="Foto, mit den Pfeiltasten verschieben">
-      <img class="sig-modal__img" data-lightbox-img alt="">
-    </div>
+    <img class="sig-modal__img" data-lightbox-img src="" alt="">
   </dialog>
 
   <div class="sig-backdrop" data-drawer-backdrop aria-hidden="true"></div>
 
   <!-- Early Access / Drop-Zugang (Editorial Split im Stil von zweierlei.studio, Hell/Dunkel umschaltbar) -->
   <div class="sig-gate" data-preview-gate hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="ZWEIERLEI Shop-Zugang">
-    <div class="sig-announcement sig-gate__announcement">EINZELSTÜCKE · HANDMADE IN BAD NAUHEIM · ZWEIERLEI STUDIO</div>
+    <div class="sig-gate__announcement">EINZELSTÜCKE · HANDMADE IN BAD NAUHEIM</div>
 
     <header class="sig-gate__header">
       <div class="sig-gate__header-inner">
@@ -258,11 +244,6 @@
         </div>
       </div>
     </header>
-    <nav class="zwe-mobile-nav" aria-label="Hauptnavigation">
-      <a href="https://zweierlei.studio/">Studio <span aria-hidden="true">↗︎</span></a>
-      <span aria-current="page"><span>Shop</span> <span aria-hidden="true">↗︎</span></span>
-      <a href="https://www.instagram.com/zweierlei_studio" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗︎</span></a>
-    </nav>
 
     <div class="sig-gate__main">
       <div class="sig-gate__split">
@@ -279,15 +260,13 @@
             <p class="sig-gate__lead">Gebt mir Bescheid, wenn ihr öffnet.</p>
             <form class="sig-gate__line-form" data-notify-form novalidate>
               <label class="sr-only" for="GateNotifyEmail">Deine E-Mail-Adresse</label>
-              <input id="GateNotifyEmail" class="sig-gate__line-input" type="email" autocomplete="email" placeholder="Deine E-Mail-Adresse" aria-describedby="GateNotifyHelp" data-notify-input required>
-              <button class="sig-gate__notify-btn" type="submit">
-                E-Mail vorbereiten
+              <input id="GateNotifyEmail" class="sig-gate__line-input" type="email" autocomplete="email" placeholder="Deine E-Mail-Adresse" data-notify-input required>
+              <button class="sig-gate__arrow-btn" type="submit" aria-label="Benachrichtigung anfragen">
                 <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
                   <path d="M1 8h21M16 2l6 6-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
             </form>
-            <p class="sig-gate__status" id="GateNotifyHelp">Du sendest die E-Mail selbst in deinem Mailprogramm ab. Es wird nichts automatisch versendet oder abonniert.</p>
             <p class="sig-gate__status" data-notify-status role="status" aria-live="polite"></p>
           </div>
 
@@ -328,6 +307,6 @@
   </div>
 
   <script src="assets/preview-gate.js?v=4"></script>
-  <script src="assets/shopify-storefront.js?v=23"></script>
+  <script src="assets/shopify-storefront.js?v=18"></script>
 </body>
 </html>

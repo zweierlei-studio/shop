@@ -64,24 +64,49 @@
     });
   }
 
-  // E-Mail-Benachrichtigung (bis Brevo angebunden ist, sauber über Mailto + Feedback)
+  // E-Mail-Benachrichtigung direkt an Brevo ("Drop-Warteliste")
+  const BREVO_FORM_ACTION = "https://43315511.sibforms.com/serve/MUIFAEfsH7gfpM4O_2g7sBLOR97pn_L4M9KfXtFqSbUZTmEXiXvsaYCcRex9V4-HXxCx6DAPfC73BnN9EJDgWsRaXRUv_EMpjRKmi7bIJBfBnuiPZmoOIaoX5jZTW_IfrXdAlPPcfiqkyS5mJIRjqDZk7eREEgVQhjXSNjhAWbTFAscnz3vcngJtJdv4PTX4NXjvHYqwBcfXsPmJzw==";
+
   if (notifyForm) {
-    notifyForm.addEventListener("submit", (e) => {
+    notifyForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = (notifyInput?.value || "").trim();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         if (notifyStatus) notifyStatus.textContent = "Bitte gib eine gültige E-Mail-Adresse ein.";
         return;
       }
-      if (window.umami && typeof window.umami.track === "function") {
-        try { window.umami.track("drop-benachrichtigung"); } catch {}
+      const submitBtn = notifyForm.querySelector("button[type='submit']");
+      if (submitBtn) submitBtn.disabled = true;
+      if (notifyStatus) notifyStatus.textContent = "Wird eingetragen …";
+
+      try {
+        const body = new URLSearchParams();
+        body.append("EMAIL", email);
+        body.append("email_address_check", "");
+        body.append("locale", "de");
+        body.append("html_type", "simple");
+
+        await fetch(BREVO_FORM_ACTION, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString(),
+        });
+
+        if (window.umami && typeof window.umami.track === "function") {
+          try { window.umami.track("drop-benachrichtigung"); } catch {}
+        }
+        if (notifyInput) notifyInput.value = "";
+        if (notifyStatus) {
+          notifyStatus.textContent = "Danke! Du stehst auf der Liste – wir melden uns, sobald der nächste Drop öffnet.";
+        }
+      } catch {
+        if (notifyStatus) {
+          notifyStatus.textContent = "Hat gerade nicht geklappt – schreib uns gern kurz an hi@zweierlei.studio.";
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
-      if (notifyStatus) {
-        notifyStatus.textContent = "Falls sich kein Entwurf öffnet, schreib uns direkt an hi@zweierlei.studio.";
-      }
-      const subject = encodeURIComponent("Bescheid geben beim nächsten ZWEIERLEI Drop");
-      const body = encodeURIComponent(`Hallo Kathi & Soni,\n\nbitte gebt mir unter ${email} gern Bescheid, sobald euer Shop für den nächsten Drop öffnet!\n`);
-      window.location.href = `mailto:hi@zweierlei.studio?subject=${subject}&body=${body}`;
     });
   }
 
