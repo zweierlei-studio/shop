@@ -77,7 +77,7 @@
         try { window.umami.track("drop-benachrichtigung"); } catch {}
       }
       if (notifyStatus) {
-        notifyStatus.textContent = "Danke! Dein Mailprogramm öffnet sich kurz zur Bestätigung an hi@zweierlei.studio.";
+        notifyStatus.textContent = "Falls sich kein Entwurf öffnet, schreib uns direkt an hi@zweierlei.studio.";
       }
       const subject = encodeURIComponent("Bescheid geben beim nächsten ZWEIERLEI Drop");
       const body = encodeURIComponent(`Hallo Kathi & Soni,\n\nbitte gebt mir unter ${email} gern Bescheid, sobald euer Shop für den nächsten Drop öffnet!\n`);

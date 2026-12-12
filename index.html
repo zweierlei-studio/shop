@@ -47,7 +47,7 @@
       font-display: swap;
     }
   </style>
-  <link rel="stylesheet" href="assets/shop.css?v=17">
+  <link rel="stylesheet" href="assets/shop.css?v=18">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="8516e0a0-079f-48cb-a4d6-e794cbd708f6" data-domains="shop.zweierlei.studio" data-auto-track="false"></script>
 </head>
 <body>
@@ -212,10 +212,15 @@
   <!-- Detail Lightbox -->
   <dialog class="sig-modal" data-lightbox aria-label="Detailansicht">
     <div class="sig-modal__head">
-      <span class="sig-drawer__title" data-lightbox-title>Detailansicht</span>
-      <button class="sig-icon-btn" type="button" data-close-modal aria-label="Schließen">✕</button>
+      <span class="sig-drawer__title">Detailansicht</span>
+      <button class="sig-icon-btn" type="button" data-zoom-out aria-label="Verkleinern">−</button>
+      <output data-zoom-level aria-label="Vergrößerung">100 %</output>
+      <button class="sig-icon-btn" type="button" data-zoom-in aria-label="Vergrößern">+</button>
+      <button class="sig-icon-btn" type="button" data-close-modal aria-label="Schließen" autofocus>✕</button>
     </div>
-    <img class="sig-modal__img" data-lightbox-img src="" alt="">
+    <div class="sig-modal__view" tabindex="0" role="region" aria-label="Foto, mit den Pfeiltasten verschieben">
+      <img class="sig-modal__img" data-lightbox-img alt="">
+    </div>
   </dialog>
 
   <div class="sig-backdrop" data-drawer-backdrop aria-hidden="true"></div>
@@ -260,13 +265,15 @@
             <p class="sig-gate__lead">Gebt mir Bescheid, wenn ihr öffnet.</p>
             <form class="sig-gate__line-form" data-notify-form novalidate>
               <label class="sr-only" for="GateNotifyEmail">Deine E-Mail-Adresse</label>
-              <input id="GateNotifyEmail" class="sig-gate__line-input" type="email" autocomplete="email" placeholder="Deine E-Mail-Adresse" data-notify-input required>
-              <button class="sig-gate__arrow-btn" type="submit" aria-label="Benachrichtigung anfragen">
+              <input id="GateNotifyEmail" class="sig-gate__line-input" type="email" autocomplete="email" placeholder="Deine E-Mail-Adresse" aria-describedby="GateNotifyHelp" data-notify-input required>
+              <button class="sig-gate__notify-btn" type="submit">
+                E-Mail vorbereiten
                 <svg width="24" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
                   <path d="M1 8h21M16 2l6 6-6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
             </form>
+            <p class="sig-gate__status" id="GateNotifyHelp">Du sendest die E-Mail selbst in deinem Mailprogramm ab. Es wird nichts automatisch versendet oder abonniert.</p>
             <p class="sig-gate__status" data-notify-status role="status" aria-live="polite"></p>
           </div>
 
@@ -306,7 +313,7 @@
     </footer>
   </div>
 
-  <script src="assets/preview-gate.js?v=3"></script>
-  <script src="assets/shopify-storefront.js?v=18"></script>
+  <script src="assets/preview-gate.js?v=4"></script>
+  <script src="assets/shopify-storefront.js?v=19"></script>
 </body>
 </html>
