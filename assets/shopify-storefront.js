@@ -225,17 +225,9 @@
 
   function placeShopActions(focused = document.activeElement) {
     const toolbar = mainEl.querySelector(".sig-toolbar");
-    const formGroup = toolbar?.querySelector(".sig-toolbar__right");
-    const mobile = mobileHeader.matches;
-    const slot = mobile ? toolbar || mobileActionsSlot : desktopActionsSlot;
-    if (shopActions.parentElement !== slot || (slot === toolbar && toolbar.lastElementChild !== shopActions)) {
-      slot.append(shopActions);
-    }
-    if (formGroup) {
-      if (mobile && toolbar.firstElementChild !== formGroup) toolbar.prepend(formGroup);
-      if (!mobile && toolbar.lastElementChild !== formGroup) toolbar.append(formGroup);
-    }
-    if (focused !== document.activeElement && (shopActions.contains(focused) || formGroup?.contains(focused))) {
+    const slot = toolbar || (mobileHeader.matches ? mobileActionsSlot : desktopActionsSlot);
+    if (shopActions.parentElement !== slot) slot.append(shopActions);
+    if (focused !== document.activeElement && shopActions.contains(focused)) {
       focused.focus({ preventScroll: true });
     }
   }
@@ -789,6 +781,19 @@
 
       <div class="sig-toolbar-wrap">
         <div class="container sig-toolbar">
+          <div class="sig-toolbar__right">
+            ${
+              hasFormTags
+                ? `<label class="sig-form-label" for="LiveFormFilter">Form</label>
+                   <select id="LiveFormFilter" class="sig-select" data-form>
+                     ${CONFIG.formGroups
+                       .map((f) => `<option value="${esc(f.id)}" ${f.id === filterForm ? "selected" : ""}>${esc(f.label)}</option>`)
+                       .join("")}
+                   </select>`
+                : ""
+            }
+          </div>
+
           <div class="sig-swatches" role="group" aria-label="Farbwelt">
             ${
               hasColorTags
@@ -810,19 +815,6 @@
           </div>
 
           <span class="sig-toolbar__count">${filtered.length} ${filtered.length === 1 ? "Stück" : "Stücke"}</span>
-
-          <div class="sig-toolbar__right">
-            ${
-              hasFormTags
-                ? `<label class="sig-form-label" for="LiveFormFilter">Form</label>
-                   <select id="LiveFormFilter" class="sig-select" data-form>
-                     ${CONFIG.formGroups
-                       .map((f) => `<option value="${esc(f.id)}" ${f.id === filterForm ? "selected" : ""}>${esc(f.label)}</option>`)
-                       .join("")}
-                   </select>`
-                : ""
-            }
-          </div>
         </div>
         ${activeLabels.length ? `
           <div class="container sig-filters-active">
