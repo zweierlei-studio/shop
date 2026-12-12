@@ -223,12 +223,24 @@
   const mobileActionsSlot = document.querySelector(".sig-mobile-actions");
   const mobileHeader = window.matchMedia("(max-width: 819px)");
 
-  function placeShopActions() {
-    const slot = mobileHeader.matches ? mobileActionsSlot : desktopActionsSlot;
-    if (shopActions.parentElement !== slot) slot.append(shopActions);
+  function placeShopActions(focused = document.activeElement) {
+    const toolbar = mobileHeader.matches && mainEl.querySelector(".sig-toolbar");
+    const slot = toolbar || (mobileHeader.matches ? mobileActionsSlot : desktopActionsSlot);
+    if (shopActions.parentElement === slot) return;
+    if (toolbar) toolbar.prepend(shopActions);
+    else slot.append(shopActions);
+    if (shopActions.contains(focused)) focused.focus({ preventScroll: true });
   }
+
+  function renderMain(html) {
+    // Beim Filterwechsel wird die Toolbar mitsamt den fokussierbaren Aktionen ersetzt.
+    const focused = document.activeElement;
+    mainEl.innerHTML = html;
+    placeShopActions(focused);
+  }
+
   placeShopActions();
-  mobileHeader.addEventListener("change", placeShopActions);
+  mobileHeader.addEventListener("change", () => placeShopActions());
 
   document.querySelectorAll("[data-open-cart]").forEach((b) => b.addEventListener("click", openCart));
   document.querySelectorAll("[data-open-wishlist]").forEach((b) => b.addEventListener("click", openWishlist));
@@ -760,7 +772,7 @@
 
     const isPreviewHost = location.hostname.endsWith("rausch.co") || location.hostname === "127.0.0.1";
 
-    mainEl.innerHTML = `
+    renderMain(`
       ${
         isPreviewHost && isDemoCatalog
           ? `<div class="sig-banner-info"><strong>Live mit Shopify verbunden (${esc(CONFIG.shopDomain)})</strong> · Aktuell liegen im Shopify-Admin noch die alten Demo-Artikel. Sobald wir diese auf „Entwurf“ setzen und eure echten Paare einpflegen, erscheinen sie hier automatisch.</div>`
@@ -794,7 +806,7 @@
           <div class="sig-toolbar__right">
             ${
               hasFormTags
-                ? `<label class="sr-only" for="LiveFormFilter">Form</label>
+                ? `<label class="sig-form-label" for="LiveFormFilter">Form</label>
                    <select id="LiveFormFilter" class="sig-select" data-form>
                      ${CONFIG.formGroups
                        .map((f) => `<option value="${esc(f.id)}" ${f.id === filterForm ? "selected" : ""}>${esc(f.label)}</option>`)
@@ -820,7 +832,7 @@
           }
         </div>
       </section>
-    `;
+    `);
 
     mainEl.querySelectorAll("[data-color]").forEach((b) =>
       b.addEventListener("click", () => {
@@ -1199,7 +1211,7 @@
       .map((h) => catalog.find((p) => p.handle === h))
       .filter(Boolean);
 
-    mainEl.innerHTML = `
+    renderMain(`
       <section class="sig-gallery">
         <div class="container">
           <div class="sig-selection-head">
@@ -1214,7 +1226,7 @@
           }
         </div>
       </section>
-    `;
+    `);
 
     mainEl.querySelectorAll("[data-wish-handle]").forEach((b) =>
       b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
@@ -1237,7 +1249,7 @@
     const sizeText = productSizeText(p);
     const related = catalog.filter((x) => x.availableForSale && x.handle !== p.handle).slice(0, 4);
 
-    mainEl.innerHTML = `
+    renderMain(`
       <section class="sig-pdp">
         <div class="container">
           <div class="sig-pdp__grid">
@@ -1341,7 +1353,7 @@
           }
         </div>
       </section>
-    `;
+    `);
 
     const mainImg = mainEl.querySelector("[data-main-img]");
     mainEl.querySelectorAll("[data-thumb]").forEach((t) =>
@@ -1439,7 +1451,7 @@
       syncWishButtons();
       renderRoute();
     } catch (err) {
-      mainEl.innerHTML = `<div class="sig-empty"><p>${esc(err.message || "Shop konnte nicht geladen werden.")}</p><button class="sig-btn sig-btn--secondary" type="button" onclick="location.reload()">Erneut versuchen</button></div>`;
+      renderMain(`<div class="sig-empty"><p>${esc(err.message || "Shop konnte nicht geladen werden.")}</p><button class="sig-btn sig-btn--secondary" type="button" onclick="location.reload()">Erneut versuchen</button></div>`);
     }
   })();
 })();
