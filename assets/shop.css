@@ -1826,6 +1826,19 @@ html[data-theme="dark"] .sig-gate__logo {
   color: var(--gate-ink);
 }
 
+@media (max-width: 819px) {
+  .sig-footer__col,
+  .sig-footer__bottom {
+    text-align: center;
+  }
+
+  .sig-footer__bottom,
+  .sig-gate__footer-inner,
+  .sig-gate__footer-links {
+    justify-content: center;
+  }
+}
+
 @media (min-width: 820px) {
   .sig-header__inner,
   .sig-gate__header-inner {
