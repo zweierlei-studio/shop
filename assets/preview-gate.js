@@ -102,7 +102,9 @@
         return;
       }
       const submitBtn = notifyForm.querySelector("button[type='submit']");
+      if (submitBtn?.disabled) return;
       if (submitBtn) submitBtn.disabled = true;
+      notifyInput.readOnly = true;
       if (notifyStatus) {
         notifyStatus.classList.remove("is-notice");
         notifyStatus.textContent = t("gate_email_sending");
@@ -110,18 +112,20 @@
 
       try {
         const lang = getLang();
-        const body = new URLSearchParams();
+        const body = new FormData();
         body.append("EMAIL", email);
         body.append("email_address_check", "");
         body.append("locale", lang);
-        body.append("html_type", "simple");
-
-        await fetch(BREVO_FORMS[lang] || BREVO_FORMS.de, {
+        const endpoint = new URL(BREVO_FORMS[lang] || BREVO_FORMS.de);
+        endpoint.searchParams.set("isAjax", "1");
+        const response = await fetch(endpoint, {
           method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: body.toString(),
+          body,
+          signal: AbortSignal.timeout(15000),
         });
+        if (!response.ok || (await response.json()).success !== true) {
+          throw new Error("Brevo did not confirm the submission");
+        }
 
         if (window.umami && typeof window.umami.track === "function") {
           try { window.umami.track("drop-benachrichtigung", { sprache: lang }); } catch {}
@@ -137,6 +141,7 @@
           notifyStatus.textContent = t("gate_email_error");
         }
       } finally {
+        notifyInput.readOnly = false;
         if (submitBtn) submitBtn.disabled = false;
       }
     });

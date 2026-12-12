@@ -121,7 +121,7 @@
   </nav>
   <div class="container sig-mobile-actions"></div>
 
-  <main id="MainContent" role="main">
+  <main id="MainContent" tabindex="-1" role="main">
     <div class="sig-loading" data-i18n="loading_items">Lade verfügbare Stücke …</div>
   </main>
 
@@ -193,7 +193,7 @@
   </footer>
 
   <!-- Slide-Over Wishlist Drawer (Lokal ohne Account) -->
-  <aside id="WishlistDrawer" class="sig-drawer" data-wishlist-drawer aria-hidden="true" data-i18n-aria="wishlist_title" aria-label="Merkliste">
+  <aside role="dialog" aria-modal="true" inert id="WishlistDrawer" class="sig-drawer" data-wishlist-drawer aria-hidden="true" data-i18n-aria="wishlist_title" aria-label="Merkliste">
     <div class="sig-drawer__head">
       <h2 class="sig-drawer__title" data-i18n="wishlist_title">Merkliste</h2>
       <button class="sig-icon-btn" type="button" data-drawer-close data-i18n-aria="wishlist_close_aria" aria-label="Merkliste schließen">✕</button>
@@ -208,7 +208,7 @@
   </aside>
 
   <!-- Slide-Over Cart Drawer (Live Shopify Cart) -->
-  <aside id="CartDrawer" class="sig-drawer" data-cart-drawer aria-hidden="true" data-i18n-aria="cart_label" aria-label="Warenkorb">
+  <aside role="dialog" aria-modal="true" inert id="CartDrawer" class="sig-drawer" data-cart-drawer aria-hidden="true" data-i18n-aria="cart_label" aria-label="Warenkorb">
     <div class="sig-drawer__head">
       <h2 class="sig-drawer__title" data-i18n="cart_label">Warenkorb</h2>
       <button class="sig-icon-btn" type="button" data-drawer-close data-i18n-aria="cart_close_aria" aria-label="Warenkorb schließen">✕</button>
@@ -219,7 +219,7 @@
         <span data-i18n="cart_subtotal">Zwischensumme</span>
         <strong data-cart-subtotal>0,00 €</strong>
       </div>
-      <p class="sig-summary-note" data-i18n="cart_note">Kein USt.-Ausweis (§ 19 UStG) · Versand DE 5,99 € (frei ab 99 €).</p>
+      <p class="sig-summary-note" data-cart-note>Kein USt.-Ausweis (§ 19 UStG) · Versand DE 5,99 € (frei ab 99 €).</p>
       <p class="sig-feedback" data-cart-feedback role="status" aria-live="polite"></p>
       <button class="sig-btn sig-btn--primary sig-btn--full" type="button" data-checkout-btn data-i18n="cart_checkout">
         Zur Kasse
@@ -228,10 +228,10 @@
   </aside>
 
   <!-- Share Bottom Sheet (Dieses Stück teilen + Als Wunsch verschicken) -->
-  <aside id="ShareSheet" class="sig-sheet" data-share-sheet aria-hidden="true" data-i18n-aria="share_piece_title" aria-label="Dieses Stück teilen">
+  <aside role="dialog" aria-modal="true" inert id="ShareSheet" class="sig-sheet" data-share-sheet aria-hidden="true" aria-labelledby="share-heading">
     <div class="sig-sheet__head">
       <div>
-        <h2 class="sig-drawer__title" data-share-heading data-i18n="share_piece_title">Dieses Stück teilen</h2>
+        <h2 id="share-heading" class="sig-drawer__title" data-share-heading data-i18n="share_piece_title">Dieses Stück teilen</h2>
         <p class="sig-sheet__sub" data-share-sub data-i18n="share_piece_sub">Manche Dinge sind zu schön, um sie für sich zu behalten.</p>
       </div>
       <button class="sig-icon-btn" type="button" data-drawer-close data-i18n-aria="lightbox_close" aria-label="Schließen">✕</button>
@@ -357,8 +357,8 @@
     </footer>
   </div>
 
-  <script src="assets/i18n.js?v=1"></script>
-  <script src="assets/preview-gate.js?v=8"></script>
-  <script src="assets/shopify-storefront.js?v=31"></script>
+  <script src="assets/i18n.js?v=2"></script>
+  <script src="assets/preview-gate.js?v=9"></script>
+  <script src="assets/shopify-storefront.js?v=32"></script>
 </body>
 </html>

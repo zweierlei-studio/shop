@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light dark;
+  --paper: #fff;
+  --ink: #121212;
+  --muted: #595959;
+  --line: #dedede;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0b0b0b; --ink: #fff; --muted: #bbb; --line: #333; }
+  header img { filter: brightness(0) invert(1); }
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+header, footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.25rem;
+}
+header { border-bottom: 1px solid var(--line); }
+header img { display: block; height: auto; }
+main {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 7vw, 6rem);
+  margin: clamp(2rem, 6vw, 5rem) auto;
+  width: min(91%, 62rem);
+}
+/* The left 504 × 630 pixels of each social card contain the product photo. */
+.piece { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: left; }
+.label { text-transform: uppercase; letter-spacing: .15em; font-size: .75rem; color: var(--muted); }
+h1 { margin: .5em 0; font: 400 clamp(2rem, 4vw, 3.25rem)/1.1 Georgia, serif; }
+.price { font-size: 1.15rem; }
+a { color: inherit; text-underline-offset: .25em; }
+.shop {
+  display: flex;
+  justify-content: space-between;
+  background: var(--ink);
+  color: var(--paper);
+  padding: .9rem 1.2rem;
+  text-decoration: none;
+}
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.hint, footer { font-size: .84rem; color: var(--muted); }
+footer { border-top: 1px solid var(--line); gap: 1.25rem; flex-wrap: wrap; }
+@media (max-width: 700px) {
+  main { grid-template-columns: 1fr; gap: .75rem; margin-top: 1rem; }
+  .piece { max-width: 22rem; justify-self: center; }
+}

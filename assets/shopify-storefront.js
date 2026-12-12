@@ -240,35 +240,52 @@
     }
   });
 
+  let activeDrawer = null;
+  let drawerTrigger = null;
+  const background = new Set();
+
   function closeDrawers() {
-    cartDrawer.classList.remove("is-open");
-    cartDrawer.setAttribute("aria-hidden", "true");
-    if (wishlistDrawer) {
-      wishlistDrawer.classList.remove("is-open");
-      wishlistDrawer.setAttribute("aria-hidden", "true");
-    }
-    if (shareSheet) {
-      shareSheet.classList.remove("is-open");
-      shareSheet.setAttribute("aria-hidden", "true");
-    }
+    if (!activeDrawer) return;
+    const drawer = activeDrawer;
+    activeDrawer = null;
+    drawer.inert = true;
+    drawer.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
     backdrop.classList.remove("is-open");
     document.body.classList.remove("drawer-open");
+    for (const element of background) element.inert = false;
+    background.clear();
+    const target = drawerTrigger?.isConnected ? drawerTrigger : mainEl;
+    drawerTrigger = null;
+    target.focus({ preventScroll: true });
   }
-  function openCart() {
+
+  function showDrawer(drawer, trigger) {
+    // When switching from wishlist to cart/share, retain the original opener.
+    const opener = drawerTrigger || trigger || document.activeElement;
     closeDrawers();
-    cartDrawer.classList.add("is-open");
-    cartDrawer.setAttribute("aria-hidden", "false");
+    drawerTrigger = opener;
+    activeDrawer = drawer;
+    drawer.inert = false;
+    drawer.classList.add("is-open");
+    drawer.setAttribute("aria-hidden", "false");
     backdrop.classList.add("is-open");
     document.body.classList.add("drawer-open");
+    drawer.querySelector("[data-drawer-close]").focus({ preventScroll: true });
+    for (const element of document.body.children) {
+      if (element === drawer || element === backdrop || element.inert || element.matches("script, style")) continue;
+      element.inert = true;
+      background.add(element);
+    }
   }
-  function openWishlist() {
+
+  function openCart(trigger) {
+    showDrawer(cartDrawer, trigger);
+  }
+  function openWishlist(trigger) {
     if (!wishlistDrawer) return;
-    closeDrawers();
     renderWishlistUI();
-    wishlistDrawer.classList.add("is-open");
-    wishlistDrawer.setAttribute("aria-hidden", "false");
-    backdrop.classList.add("is-open");
-    document.body.classList.add("drawer-open");
+    showDrawer(wishlistDrawer, trigger);
   }
   const closeCart = closeDrawers;
 
@@ -296,13 +313,25 @@
   placeShopActions();
   mobileHeader.addEventListener("change", () => placeShopActions());
 
-  document.querySelectorAll("[data-open-cart]").forEach((b) => b.addEventListener("click", openCart));
-  document.querySelectorAll("[data-open-wishlist]").forEach((b) => b.addEventListener("click", openWishlist));
-  document.querySelectorAll("[data-share-wishlist]").forEach((b) => b.addEventListener("click", () => openWishlistShareSheet()));
+  document.querySelectorAll("[data-open-cart]").forEach((b) => b.addEventListener("click", () => openCart(b)));
+  document.querySelectorAll("[data-open-wishlist]").forEach((b) => b.addEventListener("click", () => openWishlist(b)));
+  document.querySelectorAll("[data-share-wishlist]").forEach((b) => b.addEventListener("click", () => openWishlistShareSheet(b)));
   document.querySelectorAll("[data-drawer-close]").forEach((b) => b.addEventListener("click", closeDrawers));
   backdrop.addEventListener("click", closeDrawers);
   document.addEventListener("keydown", (e) => {
+    if (!activeDrawer) return;
     if (e.key === "Escape") closeDrawers();
+    if (e.key !== "Tab") return;
+    const controls = [...activeDrawer.querySelectorAll(
+      'a[href], button:enabled, input:enabled, textarea:enabled, select:enabled, [tabindex="0"]'
+    )].filter(el => el.tabIndex >= 0 && el.getClientRects().length);
+    if (!controls.length) return;
+    // Keep button-only panels reachable even when the browser skips buttons on Tab.
+    e.preventDefault();
+    const current = controls.indexOf(document.activeElement);
+    const next = current < 0 ? (e.shiftKey ? controls.length - 1 : 0)
+      : (current + (e.shiftKey ? -1 : 1) + controls.length) % controls.length;
+    controls[next].focus();
   });
   let photoZoom = 1;
   let photoTrigger;
@@ -457,13 +486,25 @@
     return ids;
   }
 
-  async function addVariantToCart(variantId, openDrawerAfter = true, giftCard = false) {
+  function syncCartControls() {
+    checkoutBtn.disabled = cartBusy || !cart?.lines?.nodes?.length || !cart.checkoutUrl;
+    cartDrawer.querySelectorAll("[data-remove-line]").forEach(button => {
+      button.disabled = cartBusy;
+    });
+  }
+
+  function setCartBusy(busy) {
+    cartBusy = busy;
+    syncCartControls();
+  }
+
+  async function addVariantToCart(variantId, openDrawerAfter = true, giftCard = false, trigger) {
     if (cartBusy || !variantId) return { ok: false, message: t("cart_wait") };
     if (cartVariantIds().has(variantId)) {
-      if (openDrawerAfter) openCart();
+      if (openDrawerAfter) openCart(trigger);
       return { ok: false, message: giftCard ? giftText("Ein Gutschein mit diesem Betrag liegt schon im Warenkorb.", "A gift card for this amount is already in your cart.") : t("cart_already_in") };
     }
-    cartBusy = true;
+    setCartBusy(true);
     try {
       let result;
       if (!cart?.id) {
@@ -519,20 +560,22 @@
         }
         const addedProd = catalog.find((p) => p.variants?.nodes?.some((v) => v.id === variantId));
         if (addedProd) trackEvent("in-warenkorb", { sku: skuFromHandle(addedProd.handle) });
-        if (openDrawerAfter) openCart();
+        if (openDrawerAfter) openCart(trigger);
         return { ok: true, message: t("cart_added") };
       }
       return { ok: false, message: t("cart_update_err") };
     } catch (err) {
       return { ok: false, message: err.message || t("cart_conn_err") };
     } finally {
-      cartBusy = false;
+      setCartBusy(false);
     }
   }
 
   async function removeLineFromCart(lineId) {
     if (cartBusy || !cart?.id) return;
-    cartBusy = true;
+    cartFeedback.dataset.error = "false";
+    cartFeedback.textContent = t("cart_removing");
+    setCartBusy(true);
     try {
       const data = await gql(
         `mutation CartRemove($cartId: ID!, $lineIds: [ID!]!) @inContext(country: DE, language: DE) {
@@ -543,18 +586,29 @@
         }`,
         { cartId: cart.id, lineIds: [lineId] }
       );
-      if (data.cartLinesRemove?.cart) {
-        cart = data.cartLinesRemove.cart;
-        renderCartUI();
-        syncQuickButtons();
+      const result = data.cartLinesRemove;
+      if (result?.userErrors?.length || !result?.cart?.lines?.nodes ||
+          result.cart.lines.nodes.some(line => line.id === lineId)) {
+        throw new Error("Removal not confirmed");
       }
+      cart = result.cart;
+      renderCartUI();
+      syncQuickButtons();
+    } catch {
+      cartFeedback.dataset.error = "true";
+      cartFeedback.textContent = t("cart_remove_error");
     } finally {
-      cartBusy = false;
+      setCartBusy(false);
+      if (activeDrawer === cartDrawer && !cartDrawer.contains(document.activeElement)) {
+        const retry = [...cartDrawer.querySelectorAll("[data-remove-line]")]
+          .find(button => button.dataset.removeLine === lineId);
+        (retry || cartDrawer.querySelector("[data-drawer-close]")).focus();
+      }
     }
   }
 
   checkoutBtn?.addEventListener("click", () => {
-    if (!cart?.checkoutUrl || !(cart?.lines?.nodes?.length)) return;
+    if (cartBusy || !cart?.checkoutUrl || !(cart?.lines?.nodes?.length)) return;
     try {
       const url = new URL(cart.checkoutUrl);
       const validHost = url.hostname === CONFIG.shopDomain || url.hostname.endsWith(".shopify.com");
@@ -708,7 +762,10 @@
       .join("")}</ul>`;
 
     body.querySelectorAll("[data-remove-wish]").forEach((b) =>
-      b.addEventListener("click", () => toggleWish(b.dataset.removeWish))
+      b.addEventListener("click", () => {
+        toggleWish(b.dataset.removeWish);
+        (body.querySelector("[data-remove-wish]") || wishlistDrawer.querySelector("[data-drawer-close]")).focus();
+      })
     );
     body.querySelectorAll("[data-wish-to-cart]").forEach((b) =>
       b.addEventListener("click", async () => {
@@ -741,7 +798,9 @@
     }
 
     foot.hidden = false;
-    if (checkoutBtn) checkoutBtn.disabled = false;
+    const giftOnly = lines.every(line => line.merchandise?.product?.isGiftCard === true);
+    cartDrawer.querySelector("[data-cart-note]").textContent = t(giftOnly ? "cart_gift_note" : "cart_note");
+    cartFeedback.textContent = "";
     sub.textContent = formatMoney(cart.cost?.subtotalAmount);
 
     body.innerHTML = `<ul class="sig-cart-list">${lines
@@ -765,6 +824,7 @@
       })
       .join("")}</ul>`;
 
+    syncCartControls();
     body.querySelectorAll("[data-remove-line]").forEach((b) =>
       b.addEventListener("click", () => removeLineFromCart(b.dataset.removeLine))
     );
@@ -985,7 +1045,7 @@
     ta.value = text;
     ta.style.position = "fixed";
     ta.style.opacity = "0";
-    document.body.appendChild(ta);
+    (activeDrawer || document.body).appendChild(ta);
     ta.focus();
     ta.select();
     let ok = false;
@@ -994,7 +1054,7 @@
     return ok;
   }
 
-  function openShareSheet(handle) {
+  function openShareSheet(handle, trigger) {
     if (!shareSheet || !shareBody) return;
     const p = catalog.find((x) => x.handle === handle);
     if (!p) return;
@@ -1120,6 +1180,7 @@
         </div>
       `;
       const ta = shareBody.querySelector("[data-wish-textarea]");
+      ta.focus();
       const fb = shareBody.querySelector("[data-share-feedback]");
       shareBody.querySelector("[data-wish-send-wa]")?.addEventListener("click", () => {
         trackEvent("wunsch-gesendet", { kanal: "whatsapp", sku: skuFromHandle(p.handle) });
@@ -1131,18 +1192,17 @@
         const ok = await copyTextSafe(ta?.value || defaultWish);
         if (fb) fb.textContent = ok ? t("wish_msg_copied") : t("wish_msg_copy_fail");
       });
-      shareBody.querySelector("[data-wish-back]")?.addEventListener("click", renderMainMenu);
+      shareBody.querySelector("[data-wish-back]")?.addEventListener("click", () => {
+        renderMainMenu();
+        shareBody.querySelector("[data-share-wish]")?.focus();
+      });
     };
 
-    closeDrawers();
     renderMainMenu();
-    shareSheet.classList.add("is-open");
-    shareSheet.setAttribute("aria-hidden", "false");
-    backdrop.classList.add("is-open");
-    document.body.classList.add("drawer-open");
+    showDrawer(shareSheet, trigger);
   }
 
-  function openWishlistShareSheet() {
+  function openWishlistShareSheet(trigger) {
     if (!shareSheet || !shareBody) return;
     const items = wishlist
       .map((h) => catalog.find((p) => p.handle === h))
@@ -1151,7 +1211,7 @@
 
     // Bei genau 1 Stück direkt den einzelnen Produkt-Link mit eigener OG-Vorschau nutzen!
     if (items.length === 1) {
-      openShareSheet(items[0].handle);
+      openShareSheet(items[0].handle, trigger);
       return;
     }
 
@@ -1275,6 +1335,7 @@
         </div>
       `;
       const ta = shareBody.querySelector("[data-wish-textarea]");
+      ta.focus();
       const fb = shareBody.querySelector("[data-share-feedback]");
       shareBody.querySelector("[data-wish-send-wa]")?.addEventListener("click", () => {
         trackEvent("auswahl-geteilt", { kanal: "wunschliste-whatsapp", anzahl: items.length });
@@ -1286,15 +1347,14 @@
         const ok = await copyTextSafe(ta?.value || defaultWish);
         if (fb) fb.textContent = ok ? t("wish_msg_copied") : t("wish_msg_copy_fail");
       });
-      shareBody.querySelector("[data-wish-back]")?.addEventListener("click", renderMainMenu);
+      shareBody.querySelector("[data-wish-back]")?.addEventListener("click", () => {
+        renderMainMenu();
+        shareBody.querySelector("[data-share-wish]")?.focus();
+      });
     };
 
-    closeDrawers();
     renderMainMenu();
-    shareSheet.classList.add("is-open");
-    shareSheet.setAttribute("aria-hidden", "false");
-    backdrop.classList.add("is-open");
-    document.body.classList.add("drawer-open");
+    showDrawer(shareSheet, trigger);
   }
 
   function renderSharedSelection(rawHandles) {
@@ -1477,7 +1537,7 @@
     if (pdpBtn) {
       pdpBtn.addEventListener("click", async () => {
         pdpBtn.disabled = true;
-        const res = await addVariantToCart(pdpBtn.dataset.pdpVariant, true);
+        const res = await addVariantToCart(pdpBtn.dataset.pdpVariant, true, false, pdpBtn);
         pdpBtn.disabled = false;
         if (fb) {
           fb.textContent = res.message;
@@ -1490,7 +1550,7 @@
       b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
     );
     mainEl.querySelectorAll("[data-open-share]").forEach((b) =>
-      b.addEventListener("click", () => openShareSheet(b.dataset.openShare))
+      b.addEventListener("click", () => openShareSheet(b.dataset.openShare, b))
     );
     syncQuickButtons();
     syncWishButtons();
@@ -1516,7 +1576,9 @@
     headerLeft.innerHTML = "";
     const p = giftProduct();
     const variants = (p?.variants?.nodes || []).filter(v => v.availableForSale && v.price?.currencyCode === "EUR");
-    const preferred = variants.find(v => Number(v.price.amount) === 50) || variants[0];
+    const previous = mainEl.querySelector('input[name="gift-variant"]:checked')?.value;
+    const preferred = variants.find(v => v.id === previous)
+      || variants.find(v => Number(v.price.amount) === 50) || variants[0];
     const radio = variants.map(v => `<label class="zgv-choice"><input type="radio" name="gift-variant" value="${esc(v.id)}" ${v.id === preferred?.id ? "checked" : ""}><span>${esc(formatMoney(v.price))}</span></label>`).join("");
     renderMain(`<div class="zgv"><a class="zgv-crumb" href="#/">${giftText("← Zurück zum Shop","← Back to shop")}</a>
       <div class="zgv-grid"><figure class="zgv-media"><img src="assets/gutschein-marmor-schwarz.png" width="1122" height="1402" alt="${giftText("ZWEIERLEI Gutschein auf hellem Marmor vor mattschwarzem Hintergrund","ZWEIERLEI gift card on light marble against a matte black background")}"><figcaption>${giftText("Digitale Gutscheinkarte. Betrag und Einlösecode stehen separat in der E-Mail.","Digital gift card. The amount and redemption code are shown separately in the email.")}</figcaption></figure>
@@ -1535,7 +1597,7 @@
       const v = selected();
       if (!v || buy.disabled) return;
       buy.disabled = true;
-      try { const result = await addVariantToCart(v.id, true, true); feedback.textContent = result.message; }
+      try { const result = await addVariantToCart(v.id, true, true, buy); feedback.textContent = result.message; }
       finally { buy.disabled = false; }
     });
   }
