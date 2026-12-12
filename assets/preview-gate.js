@@ -64,8 +64,17 @@
     });
   }
 
-  // E-Mail-Benachrichtigung direkt an Brevo ("Drop-Warteliste")
+  // E-Mail-Benachrichtigung direkt an Brevo ("Drop-Warteliste" mit Double-Opt-In)
   const BREVO_FORM_ACTION = "https://43315511.sibforms.com/serve/MUIFAEfsH7gfpM4O_2g7sBLOR97pn_L4M9KfXtFqSbUZTmEXiXvsaYCcRex9V4-HXxCx6DAPfC73BnN9EJDgWsRaXRUv_EMpjRKmi7bIJBfBnuiPZmoOIaoX5jZTW_IfrXdAlPPcfiqkyS5mJIRjqDZk7eREEgVQhjXSNjhAWbTFAscnz3vcngJtJdv4PTX4NXjvHYqwBcfXsPmJzw==";
+
+  if (notifyStatus && new URLSearchParams(location.search).get("bestaetigt") === "1") {
+    notifyStatus.textContent = "Bestätigt – du stehst auf der Liste für den nächsten Drop.";
+    try {
+      const cleanUrl = new URL(location.href);
+      cleanUrl.searchParams.delete("bestaetigt");
+      history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    } catch {}
+  }
 
   if (notifyForm) {
     notifyForm.addEventListener("submit", async (e) => {
@@ -98,7 +107,7 @@
         }
         if (notifyInput) notifyInput.value = "";
         if (notifyStatus) {
-          notifyStatus.textContent = "Danke! Du stehst auf der Liste – wir melden uns, sobald der nächste Drop öffnet.";
+          notifyStatus.textContent = "Fast geschafft – schau kurz in dein Postfach und bestätige deine E-Mail-Adresse.";
         }
       } catch {
         if (notifyStatus) {
