@@ -1427,7 +1427,6 @@
                   </svg>
                 </button>
               </figure>
-              <p class="sig-pdp__ai-note" data-ai-note${isAiWearImage(imgs[0]) ? "" : " hidden"}>${esc(t("pdp_ai_wear_note"))}</p>
               ${
                 imgs.length > 1
                   ? `<div class="sig-thumbs">
@@ -1439,6 +1438,7 @@
                         </button>`
                         )
                         .join("")}
+                      <p class="sig-pdp__ai-note" data-ai-note data-visible="${isAiWearImage(imgs[0]) ? "true" : "false"}" aria-hidden="${isAiWearImage(imgs[0]) ? "false" : "true"}">${esc(t("pdp_ai_wear_note"))}</p>
                     </div>`
                   : ""
               }
@@ -1530,7 +1530,8 @@
         mainImg.dataset.aiWear = isAi ? "1" : "0";
         if (aiNote) {
           aiNote.textContent = t("pdp_ai_wear_note");
-          aiNote.hidden = !isAi;
+          aiNote.dataset.visible = isAi ? "true" : "false";
+          aiNote.setAttribute("aria-hidden", isAi ? "false" : "true");
         }
         mainEl.querySelectorAll("[data-thumb]").forEach((x) => x.classList.toggle("is-active", x === btn));
         if (isAi) {

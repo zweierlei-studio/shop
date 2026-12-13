@@ -647,10 +647,12 @@ html[data-theme="dark"] .sig-zoom-btn {
 
 .sig-thumbs {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
 .sig-thumb {
+  flex: 0 0 58px;
   width: 58px;
   aspect-ratio: 4 / 5;
   background: var(--media-bg);
@@ -2487,14 +2489,23 @@ html[data-theme="dark"] .sig-wish-btn__box {
 }
 
 .sig-pdp__ai-note {
-  margin: 0;
+  margin: 0 0 0 8px;
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--ink-3, var(--muted, #8a8680));
   letter-spacing: 0.01em;
+  opacity: 1;
+  transition: opacity 0.16s ease;
 }
 
-.sig-pdp__ai-note[hidden],
+.sig-pdp__ai-note[data-visible="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .sig-modal__note[hidden] {
   display: none;
 }
