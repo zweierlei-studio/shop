@@ -2485,3 +2485,26 @@ html[data-theme="dark"] .sig-wish-btn__box {
   object-fit: contain;
   background: #0b0b0b;
 }
+
+.sig-pdp__ai-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-3, var(--muted, #8a8680));
+  letter-spacing: 0.01em;
+}
+
+.sig-pdp__ai-note[hidden],
+.sig-modal__note[hidden] {
+  display: none;
+}
+
+.sig-modal__note {
+  margin: 0;
+  padding: 10px 18px 14px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-3, var(--muted, #8a8680));
+  letter-spacing: 0.01em;
+}

@@ -69,6 +69,7 @@
   const cartFeedback = document.querySelector("[data-cart-feedback]");
   const lightbox = document.querySelector("[data-lightbox]");
   const lightboxImg = document.querySelector("[data-lightbox-img]");
+  const lightboxAiNote = document.querySelector("[data-lightbox-ai-note]");
   const photoView = lightbox.querySelector(".sig-modal__view");
   const zoomIn = lightbox.querySelector("[data-zoom-in]");
   const zoomOut = lightbox.querySelector("[data-zoom-out]");
@@ -831,6 +832,13 @@
     body.querySelectorAll("[data-drawer-nav]").forEach((a) => a.addEventListener("click", closeCart));
   }
 
+  function isAiWearImage(img) {
+    if (!img) return false;
+    const u = String(img.url || "");
+    const a = String(img.altText || "");
+    return /\/tragebilder\//i.test(u) || /tragebild/i.test(u) || /\b(ki[-\s]?trage|ki[-\s]?generiert|tragebeispiel|ai[-\s]?generated|ai styling|styling example)/i.test(a);
+  }
+
   function productImages(p) {
     const base = p.images?.nodes?.length ? [...p.images.nodes] : p.featuredImage ? [p.featuredImage] : [];
     const m = (p.handle || "").match(/^(zwe-\d{3})\b/i);
@@ -1411,7 +1419,7 @@
           <div class="sig-pdp__grid">
             <div class="sig-pdp__gallery">
               <figure class="sig-pdp__frame">
-                ${imgs[0] ? `<img data-main-img src="${esc(imgs[0].url)}" alt="${esc(imgs[0].altText || p.title)}">` : ""}
+                ${imgs[0] ? `<img data-main-img data-ai-wear="${isAiWearImage(imgs[0]) ? "1" : "0"}" src="${esc(imgs[0].url)}" alt="${esc(imgs[0].altText || p.title)}">` : ""}
                 <button class="sig-zoom-btn" type="button" data-zoom aria-label="${esc(t("pdp_zoom_aria"))}">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="1.45"/>
@@ -1419,6 +1427,7 @@
                   </svg>
                 </button>
               </figure>
+              <p class="sig-pdp__ai-note" data-ai-note${isAiWearImage(imgs[0]) ? "" : " hidden"}>${esc(t("pdp_ai_wear_note"))}</p>
               ${
                 imgs.length > 1
                   ? `<div class="sig-thumbs">
@@ -1512,12 +1521,19 @@
     `);
 
     const mainImg = mainEl.querySelector("[data-main-img]");
-    mainEl.querySelectorAll("[data-thumb]").forEach((t) =>
-      t.addEventListener("click", () => {
-        mainImg.src = t.dataset.src;
-        mainImg.alt = t.dataset.alt;
-        mainEl.querySelectorAll("[data-thumb]").forEach((x) => x.classList.toggle("is-active", x === t));
-        if (String(t.dataset.src || "").includes("/tragebilder/")) {
+    const aiNote = mainEl.querySelector("[data-ai-note]");
+    mainEl.querySelectorAll("[data-thumb]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        mainImg.src = btn.dataset.src;
+        mainImg.alt = btn.dataset.alt;
+        const isAi = isAiWearImage({ url: btn.dataset.src, altText: btn.dataset.alt });
+        mainImg.dataset.aiWear = isAi ? "1" : "0";
+        if (aiNote) {
+          aiNote.textContent = t("pdp_ai_wear_note");
+          aiNote.hidden = !isAi;
+        }
+        mainEl.querySelectorAll("[data-thumb]").forEach((x) => x.classList.toggle("is-active", x === btn));
+        if (isAi) {
           trackEvent("tragebild-angesehen", { sku: skuFromHandle(p.handle) });
         }
       })
@@ -1528,6 +1544,11 @@
       photoTrigger = event.currentTarget;
       lightboxImg.src = mainImg.src;
       lightboxImg.alt = mainImg.alt;
+      if (lightboxAiNote) {
+        const isAi = mainImg.dataset.aiWear === "1";
+        lightboxAiNote.textContent = t("pdp_ai_wear_note");
+        lightboxAiNote.hidden = !isAi;
+      }
       lightbox.showModal();
       setPhotoZoom(1);
     });
