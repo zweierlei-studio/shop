@@ -1,6 +1,6 @@
 @font-face{font-family:Blosta;src:url('/assets/fonts/BLOSTA.otf') format('opentype');font-display:swap}
-:root{--paper:#fff;--ink:#141414;--muted:#62605c;--rule:#deddd9;--soft:#f5f4f1;--gutter:clamp(16px,4vw,70px);color-scheme:light}
-[data-theme=dark]{--paper:#0b0b0b;--ink:#faf9f7;--muted:#bcbab6;--rule:#393836;--soft:#171715;color-scheme:dark}
+:root{--paper:#fff;--ink:#121212;--muted:#555;--rule:rgba(18,18,18,.11);--soft:#f5f5f5;--gutter:clamp(16px,4vw,70px);color-scheme:light}
+[data-theme=dark]{--paper:#0b0b0b;--ink:#fff;--muted:#c2c2c2;--rule:rgba(255,255,255,.12);--soft:#141414;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--paper);font:400 15px/1.5 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a,button,input,select{color:inherit;font:inherit}
@@ -21,7 +21,10 @@ img{display:block;max-width:100%;height:auto}
 .top,.label,footer,.tab,.meta{font-size:11px;letter-spacing:.13em;text-transform:uppercase}
 .top img{width:154px}
 [data-theme=dark] .top img{filter:brightness(0) invert(1)}
-.top svg{display:block;margin:auto}
+.top [data-theme-toggle]{width:40px;display:grid;place-items:center;transition:opacity .16s ease}
+.top [data-theme-toggle]:hover{opacity:.65}
+.top .icon-sun,[data-theme=dark] .top .icon-moon{display:none}
+[data-theme=dark] .top .icon-sun{display:block}
 .intro{text-align:center;padding:clamp(42px,5vw,78px) 0 clamp(28px,3.8vw,64px)}
 h1,h2,p{margin:0}
 h1,.display{font:400 clamp(52px,6.6vw,102px)/1.08 Blosta,Georgia,serif;text-transform:uppercase}

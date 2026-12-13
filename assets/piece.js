@@ -5,6 +5,25 @@
   };
 (() => {
   const root = document.documentElement;
+  // The shared Studio script sets the cookie. Mirror it to the shop’s local fallback.
+  if (location.hostname === 'shop.zweierlei.studio') {
+    const key = 'zweierlei_shop_theme_v2';
+    const mirror = () => {
+      const mode = root.dataset.theme;
+      try { localStorage.setItem(key, mode); } catch {}
+      for (const link of document.querySelectorAll('a[href^="https://zweierlei.studio/"]')) {
+        const url = new URL(link.href);
+        url.searchParams.set('theme', mode);
+        link.href = url.href;
+      }
+    };
+    mirror();
+    new MutationObserver(mirror).observe(root,{attributes:true,attributeFilter:['data-theme']});
+    window.addEventListener('storage',e => {
+      if(e.key === key && ['light','dark'].includes(e.newValue) && root.dataset.theme !== e.newValue)
+        window.dispatchEvent(new StorageEvent('storage',{key:'zweierlei_site_theme_v1',newValue:e.newValue}));
+    });
+  }
   const english = () => root.lang === 'en';
   const t = (de,en) => english() ? en : de;
   const one = selector => document.querySelector(selector);
