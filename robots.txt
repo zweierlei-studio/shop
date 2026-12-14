@@ -1,9 +1,4 @@
 User-agent: *
-Allow: /stueck/
-Allow: /assets/og/
-Allow: /assets/brand/
-Allow: /assets/stueck.css
-Allow: /sitemap.xml
-Disallow: /
+Allow: /
 
 Sitemap: https://shop.zweierlei.studio/sitemap.xml
