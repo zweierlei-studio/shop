@@ -2519,3 +2519,47 @@ html[data-theme="dark"] .sig-wish-btn__box {
   color: var(--ink-3, var(--muted, #8a8680));
   letter-spacing: 0.01em;
 }
+
+/* === Galerie-style Category Tabs on Desktop (>=820px) === */
+.sig-form-tabs {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .sig-toolbar__right .sig-form-label,
+  .sig-toolbar__right .sig-select {
+    display: none;
+  }
+
+  .sig-form-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(18px, 2.2vw, 34px);
+  }
+
+  .sig-form-tab {
+    position: relative;
+    height: 44px;
+    padding: 0;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: color 0.16s ease;
+  }
+
+  .sig-form-tab:hover,
+  .sig-form-tab[aria-pressed="true"] {
+    color: var(--ink);
+  }
+
+  .sig-form-tab[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 6px;
+    height: 1px;
+    background: currentColor;
+  }
+}

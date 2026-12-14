@@ -93,9 +93,10 @@
       color_gruen: "Salbei & Oliv",
       color_beere: "Bordeaux & Rosé",
       color_sonne: "Senf & Gold",
-      form_alle: "Alle Formen",
-      form_haenger: "Hängeohrringe",
+      form_alle: "Alle",
+      form_creolen: "Creolen",
       form_stecker: "Stecker",
+      form_haenger: "Hänger",
 
       // Product Card & PDP
       btn_add_to_cart: "In den Warenkorb",
@@ -280,9 +281,10 @@
       color_gruen: "Sage & Olive",
       color_beere: "Burgundy & Rosé",
       color_sonne: "Mustard & Gold",
-      form_alle: "All shapes",
-      form_haenger: "Drop earrings",
+      form_alle: "All",
+      form_creolen: "Hoops",
       form_stecker: "Studs",
+      form_haenger: "Drops",
 
       // Product Card & PDP
       btn_add_to_cart: "Add to bag",

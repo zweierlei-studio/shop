@@ -23,9 +23,10 @@
       { id: "sonne", label: "Senf & Gold", hex: "#c8962e", tag: "farbe-sonne" },
     ],
     formGroups: [
-      { id: "alle", label: "Alle Formen", tags: [] },
-      { id: "haenger", label: "Hängeohrringe", tags: ["form-haenger", "form-creolen"] },
+      { id: "alle", label: "Alle", tags: [] },
+      { id: "creolen", label: "Creolen", tags: ["form-creolen"] },
       { id: "stecker", label: "Stecker", tags: ["form-stecker"] },
+      { id: "haenger", label: "Hänger", tags: ["form-haenger"] },
     ],
     // Abgeschätzt anhand der 85 × 55 mm Displaykarte (bzw. baugleichem 30-mm-Goldbügel);
     // kann je Produkt jederzeit per Shopify-Tag "masse-4,5x2,0cm" überschrieben werden.
@@ -949,7 +950,14 @@
           <div class="sig-toolbar__right">
             ${
               hasFormTags
-                ? `<label class="sig-form-label" for="LiveFormFilter">${esc(t("filter_form_label"))}</label>
+                ? `<div class="sig-form-tabs" role="group" aria-label="${esc(t("filter_form_label"))}">
+                     ${CONFIG.formGroups
+                       .map(
+                         (f) => `<button class="sig-form-tab" type="button" data-form-tab="${esc(f.id)}" aria-pressed="${f.id === filterForm}">${esc(formLabel(f))}</button>`
+                       )
+                       .join("")}
+                   </div>
+                   <label class="sig-form-label" for="LiveFormFilter">${esc(t("filter_form_label"))}</label>
                    <select id="LiveFormFilter" class="sig-select" data-form>
                      ${CONFIG.formGroups
                        .map((f) => `<option value="${esc(f.id)}" ${f.id === filterForm ? "selected" : ""}>${esc(formLabel(f))}</option>`)
@@ -1013,6 +1021,15 @@
       renderGallery();
       mainEl.querySelector("[data-form]")?.focus({ preventScroll: true });
     });
+    mainEl.querySelectorAll("[data-form-tab]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.formTab;
+        filterForm = next !== "alle" && filterForm === next ? "alle" : next;
+        if (filterForm !== "alle") trackEvent("filter-genutzt", { typ: "form", wert: filterForm });
+        renderGallery();
+        mainEl.querySelector(`[data-form-tab="${filterForm}"]`)?.focus({ preventScroll: true });
+      })
+    );
     mainEl.querySelector("[data-reset]")?.addEventListener("click", () => {
       filterColor = "alle";
       filterForm = "alle";
