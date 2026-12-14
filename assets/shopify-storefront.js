@@ -456,7 +456,7 @@
     if (!list) return;
     const links = [];
     if (shopPolicies.shippingPolicy?.url) links.push(`<li><a href="${esc(shopPolicies.shippingPolicy.url)}" target="_blank" rel="noopener">${esc(t("policy_shipping"))}</a></li>`);
-    if (shopPolicies.refundPolicy?.url) links.push(`<li><a href="${esc(shopPolicies.refundPolicy.url)}" target="_blank" rel="noopener">${esc(t("policy_refund"))}</a></li>`);
+    links.push(`<li><a href="https://zweierlei.studio/widerruf.html" target="_blank" rel="noopener">${esc(t("policy_refund"))}</a></li>`);
     if (shopPolicies.termsOfService?.url) links.push(`<li><a href="${esc(shopPolicies.termsOfService.url)}" target="_blank" rel="noopener">${esc(t("policy_terms"))}</a></li>`);
     links.push(`<li><a href="https://zweierlei.studio/impressum.html" target="_blank" rel="noopener">${esc(t("policy_imprint"))}</a></li>`);
     const privacyUrl = shopPolicies.privacyPolicy?.url || "https://zweierlei.studio/datenschutz.html";
@@ -1564,7 +1564,10 @@
               <div class="sig-accordions">
                 <details class="sig-acc" open>
                   <summary>${esc(t("pdp_shipping_title"))}</summary>
-                  <div class="sig-acc__body"><p>${esc(t("pdp_shipping_body"))}</p></div>
+                  <div class="sig-acc__body">
+                    <p>${esc(t("pdp_shipping_body"))}</p>
+                    <p style="margin-top:10px;">${esc(t("pdp_withdrawal_body"))} <a href="https://zweierlei.studio/widerruf.html" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px;">${esc(t("pdp_withdrawal_link"))}</a></p>
+                  </div>
                 </details>
 
                 <details class="sig-acc">
