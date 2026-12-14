@@ -16,11 +16,13 @@
     shippingSummary: "Versand ausschließlich innerhalb Deutschlands: 5,99 € (ab 99,00 € versandkostenfrei). Wir versenden immer montags (bei Feiertagen am nächsten Werktag).",
     colorGroups: [
       { id: "alle", label: "Alle Farbwelten", hex: "#d8d1c5", tag: "" },
-      { id: "schwarz", label: "Schwarz & Marmor", hex: "#1f1e1c", tag: "farbe-schwarz" },
-      { id: "kobalt", label: "Kobalt & Blau", hex: "#2646b2", tag: "farbe-kobalt" },
-      { id: "gruen", label: "Salbei & Oliv", hex: "#506a58", tag: "farbe-gruen" },
-      { id: "beere", label: "Bordeaux & Rosé", hex: "#8b223a", tag: "farbe-beere" },
-      { id: "sonne", label: "Senf & Gold", hex: "#c8962e", tag: "farbe-sonne" },
+      { id: "schwarz", label: "Schwarz & Anthrazit", hex: "#1f1e1c", tag: "farbe-schwarz" },
+      { id: "weiss", label: "Weiß & Creme", hex: "#f3eee4", tag: "farbe-weiss" },
+      { id: "kobalt", label: "Blau", hex: "#2646b2", tag: "farbe-kobalt" },
+      { id: "gruen", label: "Grün & Petrol", hex: "#4a6b5b", tag: "farbe-gruen" },
+      { id: "beere", label: "Rot & Beere", hex: "#8b223a", tag: "farbe-beere" },
+      { id: "rose", label: "Rosé & Flieder", hex: "#d48ca3", tag: "farbe-rose" },
+      { id: "sonne", label: "Gold, Senf & Braun", hex: "#c8962e", tag: "farbe-sonne" },
     ],
     formGroups: [
       { id: "alle", label: "Alle", tags: [] },
@@ -962,6 +964,7 @@
       hasColorTags && filterColor !== "alle" && colorLabel(CONFIG.colorGroups.find((g) => g.id === filterColor)),
       hasFormTags && filterForm !== "alle" && formLabel(CONFIG.formGroups.find((g) => g.id === filterForm)),
     ].filter(Boolean);
+    const showGift = Boolean(giftProduct()) && filterColor === "alle" && filterForm === "alle";
 
     const isPreviewHost = location.hostname.endsWith("rausch.co") || location.hostname === "127.0.0.1";
 
@@ -1014,7 +1017,7 @@
             }
           </div>
 
-          <span class="sig-toolbar__count">${filtered.length + (giftProduct() ? 1 : 0)} ${esc(filtered.length + (giftProduct() ? 1 : 0) === 1 ? t("count_one") : t("count_many"))}</span>
+          <span class="sig-toolbar__count">${filtered.length + (showGift ? 1 : 0)} ${esc(filtered.length + (showGift ? 1 : 0) === 1 ? t("count_one") : t("count_many"))}</span>
         </div>
         ${activeLabels.length ? `
           <div class="container sig-filters-active">
@@ -1026,8 +1029,8 @@
       <section class="sig-gallery">
         <div class="container">
           ${
-            filtered.length || giftProduct()
-              ? `<div class="sig-grid">${giftProduct() ? giftCardTileHTML(giftProduct()) : ""}${filtered.map(cardHTML).join("")}</div>`
+            filtered.length || showGift
+              ? `<div class="sig-grid">${showGift ? giftCardTileHTML(giftProduct()) : ""}${filtered.map(cardHTML).join("")}</div>`
               : `<div class="sig-empty"><p>${esc(t("gallery_empty"))}</p></div>`
           }
         </div>
@@ -1036,7 +1039,8 @@
 
     mainEl.querySelectorAll("[data-color]").forEach((b) =>
       b.addEventListener("click", () => {
-        filterColor = b.dataset.color;
+        const next = b.dataset.color;
+        filterColor = next !== "alle" && filterColor === next ? "alle" : next;
         if (filterColor !== "alle") trackEvent("filter-genutzt", { typ: "farbe", wert: filterColor });
         renderGallery();
         mainEl.querySelector("[data-color].is-active")?.focus({ preventScroll: true });

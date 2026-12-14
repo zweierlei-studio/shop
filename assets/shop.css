@@ -400,7 +400,7 @@ html[data-theme="dark"] .sig-swatch span {
 }
 
 .sig-swatch--all span {
-  background: conic-gradient(#1f1e1c 0 20%, #2646b2 20% 40%, #506a58 40% 60%, #8b223a 60% 80%, #c8962e 80% 100%);
+  background: conic-gradient(#1f1e1c 0 14.3%, #f3eee4 14.3% 28.6%, #2646b2 28.6% 42.9%, #4a6b5b 42.9% 57.1%, #8b223a 57.1% 71.4%, #d48ca3 71.4% 85.7%, #c8962e 85.7% 100%);
 }
 
 .sig-toolbar__right {
@@ -1596,7 +1596,7 @@ html[data-theme="dark"] .sig-gate__logo {
   }
 
   .sig-swatch {
-    width: clamp(24px, 7vw, 30px);
+    width: clamp(22px, 5.8vw, 28px);
   }
 
   .sig-toolbar__right {
