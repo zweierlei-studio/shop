@@ -1556,12 +1556,22 @@ html[data-theme="dark"] .sig-gate__logo {
   }
 
   .sig-toolbar {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .sig-toolbar__right {
+    justify-self: start;
   }
 
   .sig-swatches {
+    justify-self: center;
     margin-left: 0;
+  }
+
+  .sig-toolbar .sig-shop-actions {
+    justify-self: end;
   }
 }
 
@@ -1618,6 +1628,7 @@ html[data-theme="dark"] .sig-gate__logo {
     inset: 0;
     width: 100%;
     height: 100%;
+    font-size: 16px;
     opacity: 0;
   }
 
@@ -2561,5 +2572,23 @@ html[data-theme="dark"] .sig-wish-btn__box {
     inset: auto 0 6px;
     height: 1px;
     background: currentColor;
+  }
+}
+
+/* === iOS Safari Mobile Zoom & Horizontal-Clip Guard === */
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 819px) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
   }
 }
