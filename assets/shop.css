@@ -903,20 +903,25 @@ html[data-theme="dark"] .sig-zoom-btn {
   right: 0;
   bottom: 0;
   width: min(92vw, 400px);
+  max-width: 100%;
   background: var(--surface);
   border-left: 1px solid var(--line);
   z-index: 100;
   display: flex;
   flex-direction: column;
-  transform: translateX(102%);
+  clip-path: inset(0 0 0 100%);
+  opacity: 0;
+  pointer-events: none;
   visibility: hidden;
-  transition: transform 0.28s var(--ease), visibility 0s linear 0.28s;
+  transition: clip-path 0.28s var(--ease), opacity 0.22s ease, visibility 0s linear 0.28s;
 }
 
 .sig-drawer.is-open {
-  transform: translateX(0);
+  clip-path: inset(0);
+  opacity: 1;
+  pointer-events: auto;
   visibility: visible;
-  transition-delay: 0s, 0s;
+  transition-delay: 0s, 0s, 0s;
 }
 
 .sig-drawer__head {
@@ -1586,6 +1591,7 @@ html[data-theme="dark"] .sig-gate__logo {
   }
 
   .sig-toolbar .sig-shop-actions > button {
+    min-width: 34px;
     gap: 2px;
     padding: 0;
   }
@@ -1596,7 +1602,7 @@ html[data-theme="dark"] .sig-gate__logo {
   }
 
   .sig-swatch {
-    width: clamp(22px, 5.8vw, 28px);
+    width: clamp(20px, 5.4vw, 26px);
   }
 
   .sig-toolbar__right {
@@ -2588,10 +2594,12 @@ body {
 @media (max-width: 819px) {
   input,
   select,
-  textarea {
+  textarea,
+  .sig-select,
+  .sig-gate__line-input {
     font-size: max(16px, 1em);
   }
 }
 
 /* Fast rendering for large catalogs (100+ pieces) */
-.sig-card { content-visibility: auto; contain-intrinsic-size: 320px 440px; }
+.sig-card { content-visibility: auto; contain-intrinsic-block-size: auto 280px; }
