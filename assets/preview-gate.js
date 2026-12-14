@@ -33,6 +33,12 @@
     resolveReady();
   }
 
+  // Shop offiziell geöffnet (ohne Passwort-Gate)?
+  if (window.__ZWEIERLEI_SHOP_OPEN === true) {
+    unlock();
+    return;
+  }
+
   // Bereits in dieser Browser-Sitzung entsperrt?
   let saved = "";
   try { saved = sessionStorage.getItem(STORAGE_KEY) || ""; } catch {}

@@ -40,12 +40,15 @@
           history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
         } catch {}
       }
-      try {
-        if (sessionStorage.getItem("zweierlei_preview_gate_v1") !== "46150fbedc9b1ecbf5a56f5b4bebe2139215feed894ae4846eed3b68c4ab26e2") {
+      window.__ZWEIERLEI_SHOP_OPEN = false;
+      if (!window.__ZWEIERLEI_SHOP_OPEN) {
+        try {
+          if (sessionStorage.getItem("zweierlei_preview_gate_v1") !== "46150fbedc9b1ecbf5a56f5b4bebe2139215feed894ae4846eed3b68c4ab26e2") {
+            document.documentElement.classList.add("gate-locked");
+          }
+        } catch {
           document.documentElement.classList.add("gate-locked");
         }
-      } catch {
-        document.documentElement.classList.add("gate-locked");
       }
     })();
   </script>
