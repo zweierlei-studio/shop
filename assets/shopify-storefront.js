@@ -420,7 +420,7 @@
                 }`
               : ""
           }
-          products(first: 50, after: $after, sortKey: CREATED_AT, reverse: true) {
+          products(first: 250, after: $after, sortKey: CREATED_AT, reverse: true) {
             nodes {
               id handle title description descriptionHtml productType tags isGiftCard availableForSale
               featuredImage { url altText }
@@ -854,19 +854,46 @@
     return base;
   }
 
-  function cardHTML(p) {
+  const CAN_HOVER = Boolean(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+
+  function cdnImg(rawUrl, width) {
+    if (!rawUrl || !width) return rawUrl || "";
+    try {
+      const u = new URL(rawUrl, location.href);
+      if (u.hostname === "cdn.shopify.com") {
+        u.searchParams.set("width", String(width));
+        return u.href;
+      }
+    } catch {}
+    return rawUrl;
+  }
+
+  function cdnSrcset(rawUrl, widths) {
+    if (!rawUrl) return "";
+    try {
+      const u = new URL(rawUrl, location.href);
+      if (u.hostname !== "cdn.shopify.com") return "";
+      return widths.map((w) => `${cdnImg(rawUrl, w)} ${w}w`).join(", ");
+    } catch {
+      return "";
+    }
+  }
+
+  function cardHTML(p, idx = 99) {
     const imgs = productImages(p);
     const primary = imgs[0];
-    const secondary = imgs[1];
+    const secondary = CAN_HOVER ? imgs[1] : null;
     const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
     const price = variant?.price || p.priceRange?.minVariantPrice;
+    const eager = typeof idx === "number" && idx < 4;
+    const pSrcset = primary ? cdnSrcset(primary.url, [360, 560, 800]) : "";
 
     return `
       <article class="sig-card">
         <div class="sig-card__media">
           <a class="sig-card__link" href="#/stueck/${esc(p.handle)}" aria-label="${esc(p.title)}">
-            ${primary ? `<img class="sig-card__img" src="${esc(primary.url)}" alt="${esc(primary.altText || p.title)}" loading="lazy">` : ""}
-            ${secondary ? `<img class="sig-card__img sig-card__img--alt" src="${esc(secondary.url)}" alt="${esc(secondary.altText || p.title)}" loading="lazy">` : ""}
+            ${primary ? `<img class="sig-card__img" src="${esc(cdnImg(primary.url, 560))}"${pSrcset ? ` srcset="${esc(pSrcset)}" sizes="(max-width:740px) 48vw, (max-width:1100px) 32vw, 24vw"` : ""} alt="${esc(primary.altText || p.title)}" width="800" height="1000" loading="${eager ? "eager" : "lazy"}" decoding="async"${eager ? ' fetchpriority="high"' : ""}>` : ""}
+            ${secondary ? `<img class="sig-card__img sig-card__img--alt" src="${esc(cdnImg(secondary.url, 560))}" alt="${esc(secondary.altText || p.title)}" width="800" height="1000" loading="lazy" decoding="async">` : ""}
           </a>
           <button class="sig-wish-btn" type="button" data-wish-handle="${esc(p.handle)}" data-wished="${isWished(p.handle)}" aria-pressed="${isWished(p.handle)}" aria-label="${esc(t("btn_wish_aria"))}">
             <span class="sig-wish-btn__box">
@@ -1475,8 +1502,8 @@
                       ${imgs
                         .map(
                           (img, idx) => `
-                        <button class="sig-thumb${idx === 0 ? " is-active" : ""}" type="button" data-thumb data-src="${esc(img.url)}" data-alt="${esc(img.altText || p.title)}">
-                          <img src="${esc(img.url)}" alt="">
+                        <button class="sig-thumb${idx === 0 ? " is-active" : ""}" type="button" data-thumb data-src="${esc(cdnImg(img.url, 1080))}" data-alt="${esc(img.altText || p.title)}">
+                          <img src="${esc(cdnImg(img.url, 220))}" alt="" width="110" height="138" loading="lazy" decoding="async">
                         </button>`
                         )
                         .join("")}

@@ -2592,3 +2592,6 @@ body {
     font-size: max(16px, 1em);
   }
 }
+
+/* Fast rendering for large catalogs (100+ pieces) */
+.sig-card { content-visibility: auto; contain-intrinsic-size: 320px 440px; }
