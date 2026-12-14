@@ -43,7 +43,16 @@
           history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
         } catch {}
       }
-      window.__ZWEIERLEI_SHOP_OPEN = true;
+      window.__ZWEIERLEI_DROP = {
+        open: true,
+        startAt: "2026-12-14T00:00:00+01:00",
+        closesAt: "2026-12-27T23:59:59+01:00"
+      };
+      const __dropCloseMs = Date.parse(window.__ZWEIERLEI_DROP.closesAt);
+      window.__ZWEIERLEI_SHOP_OPEN = Boolean(
+        window.__ZWEIERLEI_DROP.open &&
+        (!Number.isFinite(__dropCloseMs) || Date.now() < __dropCloseMs)
+      );
       if (!window.__ZWEIERLEI_SHOP_OPEN) {
         try {
           if (sessionStorage.getItem("zweierlei_preview_gate_v1") !== "46150fbedc9b1ecbf5a56f5b4bebe2139215feed894ae4846eed3b68c4ab26e2") {
@@ -72,7 +81,7 @@
     }
   </style>
   <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
-  <link rel="stylesheet" href="assets/shop.css?v=35">
+  <link rel="stylesheet" href="assets/shop.css?v=36">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="8516e0a0-079f-48cb-a4d6-e794cbd708f6" data-domains="shop.zweierlei.studio" data-auto-track="false"></script>
   <link rel="stylesheet" href="assets/gutschein.css?v=1">
   <script type="application/ld+json">
@@ -111,7 +120,18 @@
 <body>
   <a class="skip-link" href="#MainContent" data-i18n="skip_to_content">Direkt zum Inhalt</a>
 
-  <div class="sig-announcement" data-i18n="announcement">EINZELSTÜCKE · HANDMADE IN BAD NAUHEIM · ZWEIERLEI STUDIO</div>
+  <div class="sig-announcement sig-announcement--drop" data-drop-bar role="status" aria-live="off">
+    <div class="sig-drop-bar__inner">
+      <span class="sig-drop-bar__main">
+        <span class="sig-drop-bar__dot" aria-hidden="true"></span>
+        <span data-drop-countdown data-i18n="drop_fallback">Pop-up-Shop geöffnet bis Sonntag, 27. Dezember, 23:59 Uhr</span>
+      </span>
+      <span class="sig-drop-bar__meta" data-drop-meta data-i18n="drop_meta">Bis So, 27.12. · 23:59 Uhr · Versand Montags</span>
+    </div>
+    <div class="sig-drop-bar__track" aria-hidden="true">
+      <div class="sig-drop-bar__fill" data-drop-progress style="width:100%"></div>
+    </div>
+  </div>
   <header class="sig-header">
     <div class="container sig-header__inner">
       <div class="sig-header__left" data-header-left></div>
@@ -298,7 +318,7 @@
 
   <!-- Early Access / Drop-Zugang (Editorial Split im Stil von zweierlei.studio, Hell/Dunkel + DE/EN umschaltbar) -->
   <div class="sig-gate" data-preview-gate hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="ZWEIERLEI Shop-Zugang">
-    <div class="sig-announcement sig-gate__announcement" data-i18n="announcement">EINZELSTÜCKE · HANDMADE IN BAD NAUHEIM · ZWEIERLEI STUDIO</div>
+    <div class="sig-announcement sig-gate__announcement" data-i18n="gate_announcement">POP-UP-SHOP GESCHLOSSEN · NÄCHSTER DROP IN VORBEREITUNG · ZWEIERLEI STUDIO</div>
 
     <header class="sig-gate__header">
       <div class="sig-gate__header-inner">
@@ -362,6 +382,10 @@
             <p class="sig-gate__status" data-notify-status role="status" aria-live="polite"></p>
           </div>
 
+          <div class="sig-gate__gallery-wrap">
+            <a class="sig-gate__gallery-link" href="https://zweierlei.studio/galerie/" data-i18n="gate_gallery_link">Alle Stücke in der Galerie ansehen →</a>
+          </div>
+
           <div class="sig-gate__code-block">
             <button class="sig-gate__code-toggle" type="button" data-code-toggle aria-expanded="false">
               <span data-i18n="gate_code_toggle">Zugangscode eingeben</span>
@@ -399,8 +423,8 @@
     </footer>
   </div>
 
-  <script src="assets/i18n.js?v=7"></script>
-  <script src="assets/preview-gate.js?v=10"></script>
+  <script src="assets/i18n.js?v=8"></script>
+  <script src="assets/preview-gate.js?v=11"></script>
   <script src="assets/shopify-storefront.js?v=41"></script>
 </body>
 </html>

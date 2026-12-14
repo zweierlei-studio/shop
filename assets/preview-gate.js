@@ -1,12 +1,13 @@
-/* ZWEIERLEI Studio — Temporäres Test-Passwort-Fenster (einfach entfernbar für Go-Live) */
+/* ZWEIERLEI Studio — Pop-up-Shop Laufzeit-Leiste, Auto-Close & Drop-Zugang */
 (() => {
   "use strict";
 
-  // SHA-256 von kleingeschriebenem Test-Passwort
+  // SHA-256 von kleingeschriebenem Zugangscode
   const EXPECTED_HASH = "46150fbedc9b1ecbf5a56f5b4bebe2139215feed894ae4846eed3b68c4ab26e2";
   const STORAGE_KEY = "zweierlei_preview_gate_v1";
 
   let resolveReady;
+  let readyResolved = false;
   window.__zweierleiGateReady = new Promise((res) => { resolveReady = res; });
 
   const gate = document.querySelector("[data-preview-gate]");
@@ -21,50 +22,126 @@
   const notifyInput = document.querySelector("[data-notify-input]");
   const notifyStatus = document.querySelector("[data-notify-status]");
 
-  function unlock() {
-    try { sessionStorage.setItem(STORAGE_KEY, EXPECTED_HASH); } catch {}
+  const dropBar = document.querySelector("[data-drop-bar]");
+  const dropCountdown = document.querySelector("[data-drop-countdown]");
+  const dropProgress = document.querySelector("[data-drop-progress]");
+
+  const t = (key, vars) => (window.ZWE_I18N ? window.ZWE_I18N.t(key, vars) : key);
+  const getLang = () => (window.ZWE_I18N ? window.ZWE_I18N.getLang() : "de");
+
+  const dropCfg = window.__ZWEIERLEI_DROP || { open: window.__ZWEIERLEI_SHOP_OPEN === true };
+  const startMs = dropCfg.startAt ? Date.parse(dropCfg.startAt) : NaN;
+  const closeMs = dropCfg.closesAt ? Date.parse(dropCfg.closesAt) : NaN;
+
+  let gateTracked = false;
+
+  function hasCodeUnlock() {
+    try { return sessionStorage.getItem(STORAGE_KEY) === EXPECTED_HASH; } catch { return false; }
+  }
+
+  function isDropOpenNow(now = Date.now()) {
+    if (!dropCfg.open) return false;
+    if (Number.isFinite(closeMs) && now >= closeMs) return false;
+    return true;
+  }
+
+  function unlock({ persistCode = false, scrollTop = false } = {}) {
+    if (persistCode) {
+      try { sessionStorage.setItem(STORAGE_KEY, EXPECTED_HASH); } catch {}
+    }
     if (input) input.blur();
     document.documentElement.classList.remove("gate-locked");
     if (gate) {
       gate.setAttribute("aria-hidden", "true");
       gate.hidden = true;
     }
-    window.scrollTo(0, 0);
-    resolveReady();
+    if (scrollTop) window.scrollTo(0, 0);
+    if (!readyResolved) {
+      readyResolved = true;
+      resolveReady();
+    }
   }
 
-  // Shop offiziell geöffnet (ohne Passwort-Gate)?
-  if (window.__ZWEIERLEI_SHOP_OPEN === true) {
-    unlock();
-    return;
+  function showGate() {
+    document.documentElement.classList.add("gate-locked");
+    if (gate) {
+      gate.hidden = false;
+      gate.setAttribute("aria-hidden", "false");
+      if (!gateTracked) {
+        gateTracked = true;
+        (function trackGateView(attempt) {
+          try {
+            if (window.umami && typeof window.umami.track === "function") {
+              window.umami.track((props) => ({ ...props, url: "/shop/gate" }));
+              return;
+            }
+          } catch {}
+          if (attempt < 20) setTimeout(() => trackGateView(attempt + 1), 250);
+        })(0);
+      }
+    }
   }
 
-  // Bereits in dieser Browser-Sitzung entsperrt?
-  let saved = "";
-  try { saved = sessionStorage.getItem(STORAGE_KEY) || ""; } catch {}
-  if (saved === EXPECTED_HASH) {
-    unlock();
-    return;
+  function formatCountdown(msLeft) {
+    const totalMins = Math.max(1, Math.floor(msLeft / 60000));
+    const totalHours = Math.floor(msLeft / 3600000);
+    const days = Math.floor(totalHours / 24);
+    const hours = totalHours % 24;
+    const mins = Math.max(1, totalMins % 60);
+
+    const dayUnit = t(days === 1 ? "unit_day_one" : "unit_day_many");
+    const hourUnit = t(hours === 1 ? "unit_hour_one" : "unit_hour_many");
+    const minUnit = t(mins === 1 ? "unit_min_one" : "unit_min_many");
+
+    if (days >= 1) {
+      if (hours > 0) {
+        return t("drop_days_hours", { days, day_unit: dayUnit, hours, hour_unit: hourUnit });
+      }
+      return t("drop_days_only", { days, day_unit: dayUnit });
+    }
+    if (hours >= 1) {
+      if (mins > 0 && msLeft < 6 * 3600000) {
+        return t("drop_hours_mins", { hours, hour_unit: hourUnit, mins, min_unit: minUnit });
+      }
+      return t("drop_hours_only", { hours, hour_unit: hourUnit });
+    }
+    return t("drop_mins_only", { mins: Math.max(1, Math.ceil(msLeft / 60000)), min_unit: t(Math.max(1, Math.ceil(msLeft / 60000)) === 1 ? "unit_min_one" : "unit_min_many") });
+  }
+
+  function updateDropBar() {
+    if (!dropBar || !dropCountdown) return;
+    const now = Date.now();
+    const openNow = isDropOpenNow(now);
+    window.__ZWEIERLEI_SHOP_OPEN = openNow;
+
+    if (!openNow) {
+      dropBar.classList.add("is-closed");
+      dropCountdown.textContent = t("drop_closed_preview");
+      if (dropProgress) dropProgress.style.width = "0%";
+      if (!hasCodeUnlock()) showGate();
+      return;
+    }
+
+    dropBar.classList.remove("is-closed");
+    if (Number.isFinite(closeMs)) {
+      const msLeft = Math.max(0, closeMs - now);
+      dropCountdown.textContent = formatCountdown(msLeft);
+      if (dropProgress) {
+        let pct = 100;
+        if (Number.isFinite(startMs) && closeMs > startMs) {
+          pct = Math.max(2, Math.min(100, (msLeft / (closeMs - startMs)) * 100));
+        }
+        dropProgress.style.width = `${pct.toFixed(2)}%`;
+      }
+    } else {
+      dropCountdown.textContent = t("drop_fallback");
+    }
   }
 
   async function sha256Hex(str) {
     const data = new TextEncoder().encode(str);
     const buf = await crypto.subtle.digest("SHA-256", data);
     return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  }
-
-  if (gate) {
-    gate.hidden = false;
-    gate.setAttribute("aria-hidden", "false");
-    (function trackGateView(attempt) {
-      try {
-        if (window.umami && typeof window.umami.track === "function") {
-          window.umami.track((props) => ({ ...props, url: "/shop/gate" }));
-          return;
-        }
-      } catch {}
-      if (attempt < 20) setTimeout(() => trackGateView(attempt + 1), 250);
-    })(0);
   }
 
   // Aufklappbarer Zugangscode ("ZUGANGSCODE EINGEBEN +")
@@ -80,9 +157,6 @@
       }
     });
   }
-
-  const t = (key, vars) => (window.ZWE_I18N ? window.ZWE_I18N.t(key, vars) : key);
-  const getLang = () => (window.ZWE_I18N ? window.ZWE_I18N.getLang() : "de");
 
   // E-Mail-Benachrichtigung direkt an Brevo ("Drop-Warteliste" DE / EN mit Double-Opt-In)
   const BREVO_FORMS = {
@@ -174,7 +248,8 @@
       try {
         const hash = await sha256Hex(val);
         if (hash === EXPECTED_HASH) {
-          unlock();
+          unlock({ persistCode: true, scrollTop: true });
+          updateDropBar();
         } else {
           if (errEl) errEl.textContent = t("gate_code_wrong");
           if (input) { input.select(); input.focus(); }
@@ -183,5 +258,18 @@
         if (errEl) errEl.textContent = t("gate_code_https");
       }
     });
+  }
+
+  // Initialzustand + Live-Aktualisierung (DE/EN + Auto-Close)
+  updateDropBar();
+  window.addEventListener("zweierlei:langchange", updateDropBar);
+  if (Number.isFinite(closeMs)) {
+    setInterval(updateDropBar, 30000);
+  }
+
+  if (isDropOpenNow() || hasCodeUnlock()) {
+    unlock();
+  } else {
+    showGate();
   }
 })();

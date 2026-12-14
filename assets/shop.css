@@ -1448,6 +1448,127 @@ html[data-theme="dark"] .sig-announcement {
   }
 }
 
+/* Pop-up-Shop Laufzeit-Leiste (Variante 3: Top-Leiste + 2px Restzeit-Linie) */
+.sig-announcement--drop {
+  position: relative;
+  border-bottom: 0;
+  padding: 10px var(--gutter) 12px;
+  background: var(--bg-soft);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  text-align: left;
+}
+
+.sig-drop-bar__inner {
+  max-width: var(--max);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sig-drop-bar__main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sig-drop-bar__dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 7px rgba(136, 184, 147, 0.65);
+  flex: none;
+}
+
+html[data-theme="light"] .sig-drop-bar__dot {
+  box-shadow: 0 0 6px rgba(44, 82, 52, 0.35);
+}
+
+.sig-drop-bar__meta {
+  color: var(--muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.sig-drop-bar__track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--line);
+}
+
+.sig-drop-bar__fill {
+  height: 100%;
+  background: linear-gradient(90deg, rgba(44, 82, 52, 0.45), var(--ok));
+  transition: width 0.5s var(--ease);
+}
+
+html[data-theme="dark"] .sig-drop-bar__fill {
+  background: linear-gradient(90deg, rgba(136, 184, 147, 0.45), var(--ok));
+}
+
+.sig-announcement--drop.is-closed .sig-drop-bar__dot {
+  background: var(--subtle);
+  box-shadow: none;
+}
+
+.sig-announcement--drop.is-closed .sig-drop-bar__fill {
+  width: 0 !important;
+}
+
+@media (max-width: 860px) {
+  .sig-announcement--drop {
+    padding: 9px 10px 11px;
+    font-size: clamp(9px, 2.45vw, 10.5px);
+    letter-spacing: clamp(0.05em, 0.5vw, 0.1em);
+    text-align: center;
+  }
+
+  .sig-drop-bar__inner {
+    justify-content: center;
+  }
+
+  .sig-drop-bar__main {
+    gap: 6px;
+  }
+
+  .sig-drop-bar__meta {
+    display: none;
+  }
+}
+
+.sig-gate__gallery-wrap {
+  margin-top: 2px;
+}
+
+.sig-gate__gallery-link {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gate-ink);
+  border-bottom: 1px solid var(--gate-line-strong);
+  padding-bottom: 3px;
+  transition: opacity 0.18s ease, border-color 0.18s ease;
+}
+
+.sig-gate__gallery-link:hover {
+  opacity: 0.72;
+}
+
 .sig-gate__header {
   border-bottom: 1px solid var(--gate-line);
 }
