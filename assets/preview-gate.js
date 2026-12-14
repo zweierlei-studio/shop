@@ -56,6 +56,15 @@
   if (gate) {
     gate.hidden = false;
     gate.setAttribute("aria-hidden", "false");
+    (function trackGateView(attempt) {
+      try {
+        if (window.umami && typeof window.umami.track === "function") {
+          window.umami.track((props) => ({ ...props, url: "/shop/gate" }));
+          return;
+        }
+      } catch {}
+      if (attempt < 20) setTimeout(() => trackGateView(attempt + 1), 250);
+    })(0);
   }
 
   // Aufklappbarer Zugangscode ("ZUGANGSCODE EINGEBEN +")

@@ -1709,6 +1709,7 @@
     if (giftLink) { giftLink.hidden = !giftProduct(); giftLink.textContent = giftText("Gutschein","Gift card"); }
     if (h === "#/gutschein" && CONFIG.giftCardEnabled) {
       renderGiftCard();
+      trackPageView("/shop/gutschein");
     } else if (h.startsWith("#/stueck/")) {
       if (mainEl.querySelector(".sig-toolbar")) {
         returnGrid = { color: filterColor, form: filterForm, top: window.scrollY };
