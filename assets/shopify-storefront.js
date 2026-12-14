@@ -1731,6 +1731,20 @@
     window.scrollTo({ top, left: 0, behavior: "instant" });
   }
 
+  document.querySelector(".sig-brand")?.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    returnGrid = null;
+    if (history.state?.shopGrid) {
+      const { shopGrid, ...rest } = history.state;
+      history.replaceState(rest, "");
+    }
+    const h = location.hash || "#/";
+    if (h === "#/" || h === "#") {
+      event.preventDefault();
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    }
+  });
+
   window.addEventListener("hashchange", renderRoute);
   window.addEventListener("zweierlei:langchange", () => {
     updateFooterPolicies();
