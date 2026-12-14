@@ -1109,6 +1109,24 @@
               </span>
             </button>
           </li>
+          ${
+            thumbUrl
+              ? `<li class="sig-share-item">
+                  <button class="sig-share-row" type="button" data-share-pin>
+                    <span class="sig-share-row__icon">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.4"/>
+                        <path d="M10.4 17.5 11.8 12m0 0c-.4-.7-.5-1.7-.2-2.5.4-1 1.4-1.5 2.4-1.2 1 .3 1.5 1.3 1.3 2.5-.2 1.2-1 2.2-2.1 2.2-.6 0-1.1-.3-1.4-1Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <span class="sig-share-row__text">
+                      <span class="sig-share-row__title">Pinterest</span>
+                      <span class="sig-share-row__desc">${esc(t("share_pin_desc"))}</span>
+                    </span>
+                  </button>
+                </li>`
+              : ""
+          }
           <li class="sig-share-item">
             <button class="sig-share-row" type="button" data-share-copy>
               <span class="sig-share-row__icon">
@@ -1162,6 +1180,13 @@
         trackEvent("geteilt", { kanal: "whatsapp", sku: skuFromHandle(p.handle) });
         const msg = t("share_wa_piece_msg", { price: priceStr, url });
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+      shareBody.querySelector("[data-share-pin]")?.addEventListener("click", () => {
+        trackEvent("geteilt", { kanal: "pinterest", sku: skuFromHandle(p.handle) });
+        const pinUrl = `https://shop.zweierlei.studio/stueck/${p.handle}/`;
+        const pinDesc = `${p.title} – ZWEIERLEI Studio Bad Nauheim`;
+        const pinHref = `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(pinUrl)}&media=${encodeURIComponent(thumbUrl)}&description=${encodeURIComponent(pinDesc)}`;
+        window.open(pinHref, "_blank", "noopener,noreferrer");
       });
       shareBody.querySelector("[data-share-copy]")?.addEventListener("click", async () => {
         trackEvent("geteilt", { kanal: "link", sku: skuFromHandle(p.handle) });
@@ -1436,7 +1461,7 @@
           <div class="sig-pdp__grid">
             <div class="sig-pdp__gallery">
               <figure class="sig-pdp__frame">
-                ${imgs[0] ? `<img data-main-img data-ai-wear="${isAiWearImage(imgs[0]) ? "1" : "0"}" src="${esc(imgs[0].url)}" alt="${esc(imgs[0].altText || p.title)}">` : ""}
+                ${imgs[0] ? `<img data-main-img data-ai-wear="${isAiWearImage(imgs[0]) ? "1" : "0"}" data-pin-url="https://shop.zweierlei.studio/stueck/${esc(p.handle)}/" data-pin-description="${esc(p.title)} – ZWEIERLEI Studio Bad Nauheim" src="${esc(imgs[0].url)}" alt="${esc(imgs[0].altText || p.title)}">` : ""}
                 <button class="sig-zoom-btn" type="button" data-zoom aria-label="${esc(t("pdp_zoom_aria"))}">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="1.45"/>

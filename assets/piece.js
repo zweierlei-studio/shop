@@ -70,10 +70,14 @@
       if(el.tagName==='INPUT') el.placeholder = el.title;
     }
     for(const el of all('[data-alt]')) el.alt = t(...el.dataset.alt.split('|'));
+    for(const el of all('[data-pin-de][data-pin-en]')) el.href = english() ? el.dataset.pinEn : el.dataset.pinDe;
     filter();
   }
   localize();
   new MutationObserver(localize).observe(root,{attributes:true,attributeFilter:['lang']});
+  one('.pin-btn')?.addEventListener('click', () => {
+    track('pinterest-klick', {seite: location.pathname});
+  });
   one('.share')?.addEventListener('click',async () => {
     const url = new URL(one('link[rel=canonical]').href);
     if(english()) url.searchParams.set('lang','en');
