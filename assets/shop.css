@@ -11,15 +11,15 @@
   --surface: #ffffff;
   --media-bg: #f3f3f3;
   --ink: #121212;
-  --muted: #555555;
-  --subtle: #787878;
-  --line: rgba(18, 18, 18, 0.11);
-  --line-strong: rgba(18, 18, 18, 0.3);
+  --muted: #454545;
+  --subtle: #575757;
+  --line: rgba(18, 18, 18, 0.13);
+  --line-strong: rgba(18, 18, 18, 0.34);
   --ok: #2c5234;
-  --sold: #7a7a7a;
+  --sold: #575757;
   --footer-bg: #ffffff;
   --footer-ink: #121212;
-  --footer-muted: #555555;
+  --footer-muted: #454545;
   --footer-line: rgba(18, 18, 18, 0.11);
   --max: 1320px;
   --gutter: clamp(14px, 3.5vw, 44px);
@@ -36,15 +36,15 @@ html[data-theme="dark"] {
   --surface: #141414;
   --media-bg: #1a1a1a;
   --ink: #ffffff;
-  --muted: #c2c2c2;
-  --subtle: #8a8a8a;
-  --line: rgba(255, 255, 255, 0.12);
-  --line-strong: rgba(255, 255, 255, 0.32);
+  --muted: #cccccc;
+  --subtle: #a3a3a3;
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.36);
   --ok: #88b893;
-  --sold: #8a8a8a;
+  --sold: #a3a3a3;
   --footer-bg: #0b0b0b;
   --footer-ink: #ffffff;
-  --footer-muted: #9a9a9a;
+  --footer-muted: #b5b5b5;
   --footer-line: rgba(255, 255, 255, 0.12);
 }
 
@@ -1399,8 +1399,8 @@ html.gate-locked .sig-footer {
 .sig-gate {
   --gate-bg: #ffffff;
   --gate-ink: #121212;
-  --gate-muted: #555555;
-  --gate-subtle: #787878;
+  --gate-muted: #454545;
+  --gate-subtle: #575757;
   --gate-line: rgba(18, 18, 18, 0.11);
   --gate-line-strong: rgba(18, 18, 18, 0.34);
   position: fixed;
@@ -1416,8 +1416,8 @@ html.gate-locked .sig-footer {
 html[data-theme="dark"] .sig-gate {
   --gate-bg: #0b0b0b;
   --gate-ink: #ffffff;
-  --gate-muted: #c2c2c2;
-  --gate-subtle: #8a8a8a;
+  --gate-muted: #cccccc;
+  --gate-subtle: #a3a3a3;
   --gate-line: rgba(255, 255, 255, 0.12);
   --gate-line-strong: rgba(255, 255, 255, 0.34);
 }
@@ -1432,7 +1432,7 @@ html[data-theme="dark"] .sig-gate {
   font: 400 10px/1.45 var(--font-editorial);
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: #707070;
+  color: #525252;
   padding: 10px 14px;
 }
 
@@ -2724,3 +2724,69 @@ body {
 
 /* Fast rendering for large catalogs (100+ pieces) */
 .sig-card { content-visibility: auto; contain-intrinsic-block-size: auto 280px; }
+
+
+/* === CLS-Schutz, Skeleton-Ladezustand & 72er-Paginierung === */
+main#MainContent {
+  min-height: max(84vh, 960px);
+}
+
+.sig-skeleton-toolbar {
+  min-height: 46px;
+}
+
+.sig-skeleton-card {
+  display: grid;
+  gap: 10px;
+}
+
+.sig-skeleton-media {
+  aspect-ratio: 4 / 5;
+  background: var(--media-bg);
+  opacity: 0.72;
+}
+
+.sig-skeleton-line {
+  height: 14px;
+  width: 42%;
+  margin-inline: auto;
+  background: var(--media-bg);
+  opacity: 0.6;
+}
+
+.sig-load-more {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-top: clamp(32px, 5vw, 52px);
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.sig-load-more__meta {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--subtle);
+}
+
+.sig-load-more__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 28px;
+  border: 1px solid var(--line-strong);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.sig-load-more__btn:hover {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}

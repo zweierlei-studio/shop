@@ -83,8 +83,10 @@
   let shopPolicies = {};
   let cart = null;
   let cartBusy = false;
+  const GALLERY_PAGE_SIZE = 72;
   let filterColor = "alle";
   let filterForm = "alle";
+  let visibleLimit = GALLERY_PAGE_SIZE;
   let wishlist = loadWishlist();
 
   function loadWishlist() {
@@ -928,7 +930,7 @@
       <article class="sig-card sig-card--gift">
         <div class="sig-card__media">
           <a class="sig-card__link" href="#/gutschein" aria-label="${esc(label)}">
-            <img class="sig-card__img sig-card__img--gift" src="assets/gutschein-marmor-schwarz.png" alt="${esc(giftText("ZWEIERLEI Gutschein", "ZWEIERLEI gift card"))}" width="1122" height="1402" loading="eager">
+            <img class="sig-card__img sig-card__img--gift" src="assets/zweierlei-gutschein-marmor-560.webp" srcset="assets/zweierlei-gutschein-marmor-560.webp 560w, assets/zweierlei-gutschein-marmor-1122.webp 1122w" sizes="(max-width: 680px) 50vw, 25vw" alt="${esc(giftText("ZWEIERLEI Gutschein", "ZWEIERLEI gift card"))}" width="1122" height="1402" loading="eager" decoding="async" fetchpriority="high">
           </a>
         </div>
         <div class="sig-card__meta">
@@ -965,6 +967,12 @@
       hasFormTags && filterForm !== "alle" && formLabel(CONFIG.formGroups.find((g) => g.id === filterForm)),
     ].filter(Boolean);
     const showGift = Boolean(giftProduct()) && filterColor === "alle" && filterForm === "alle";
+    const totalCount = filtered.length + (showGift ? 1 : 0);
+    const maxProducts = Math.max(0, visibleLimit - (showGift ? 1 : 0));
+    const visibleProducts = filtered.slice(0, maxProducts);
+    const shownCount = visibleProducts.length + (showGift ? 1 : 0);
+    const remainingCount = Math.max(0, totalCount - shownCount);
+    const nextBatch = Math.min(GALLERY_PAGE_SIZE, remainingCount);
 
     const isPreviewHost = location.hostname.endsWith("rausch.co") || location.hostname === "127.0.0.1";
 
@@ -1030,7 +1038,14 @@
         <div class="container">
           ${
             filtered.length || showGift
-              ? `<div class="sig-grid">${showGift ? giftCardTileHTML(giftProduct()) : ""}${filtered.map(cardHTML).join("")}</div>`
+              ? `<div class="sig-grid" data-gallery-grid>${showGift ? giftCardTileHTML(giftProduct()) : ""}${visibleProducts.map(cardHTML).join("")}</div>${
+                  remainingCount > 0
+                    ? `<div class="sig-load-more">
+                         <p class="sig-load-more__meta">${esc(t("gallery_showing", { shown: shownCount, total: totalCount }))}</p>
+                         <button class="sig-load-more__btn" type="button" data-load-more>${esc(t("gallery_load_more", { next: nextBatch }))}</button>
+                       </div>`
+                    : ""
+                }`
               : `<div class="sig-empty"><p>${esc(t("gallery_empty"))}</p></div>`
           }
         </div>
@@ -1041,6 +1056,7 @@
       b.addEventListener("click", () => {
         const next = b.dataset.color;
         filterColor = next !== "alle" && filterColor === next ? "alle" : next;
+        visibleLimit = GALLERY_PAGE_SIZE;
         if (filterColor !== "alle") trackEvent("filter-genutzt", { typ: "farbe", wert: filterColor });
         renderGallery();
         mainEl.querySelector("[data-color].is-active")?.focus({ preventScroll: true });
@@ -1048,6 +1064,7 @@
     );
     mainEl.querySelector("[data-form]")?.addEventListener("change", (e) => {
       filterForm = e.target.value;
+      visibleLimit = GALLERY_PAGE_SIZE;
       if (filterForm !== "alle") trackEvent("filter-genutzt", { typ: "form", wert: filterForm });
       renderGallery();
       mainEl.querySelector("[data-form]")?.focus({ preventScroll: true });
@@ -1056,6 +1073,7 @@
       btn.addEventListener("click", () => {
         const next = btn.dataset.formTab;
         filterForm = next !== "alle" && filterForm === next ? "alle" : next;
+        visibleLimit = GALLERY_PAGE_SIZE;
         if (filterForm !== "alle") trackEvent("filter-genutzt", { typ: "form", wert: filterForm });
         renderGallery();
         mainEl.querySelector(`[data-form-tab="${filterForm}"]`)?.focus({ preventScroll: true });
@@ -1064,8 +1082,15 @@
     mainEl.querySelector("[data-reset]")?.addEventListener("click", () => {
       filterColor = "alle";
       filterForm = "alle";
+      visibleLimit = GALLERY_PAGE_SIZE;
       renderGallery();
       mainEl.querySelector("[data-color], [data-form]")?.focus({ preventScroll: true });
+    });
+    mainEl.querySelector("[data-load-more]")?.addEventListener("click", () => {
+      const y = window.scrollY;
+      visibleLimit += GALLERY_PAGE_SIZE;
+      renderGallery();
+      window.scrollTo({ top: y, behavior: "instant" });
     });
     mainEl.querySelectorAll("[data-wish-handle]").forEach((b) =>
       b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
@@ -1679,7 +1704,7 @@
       || variants.find(v => Number(v.price.amount) === 50) || variants[0];
     const radio = variants.map(v => `<label class="zgv-choice"><input type="radio" name="gift-variant" value="${esc(v.id)}" ${v.id === preferred?.id ? "checked" : ""}><span>${esc(formatMoney(v.price))}</span></label>`).join("");
     renderMain(`<div class="zgv"><a class="zgv-crumb" href="#/">${giftText("← Zurück zum Shop","← Back to shop")}</a>
-      <div class="zgv-grid"><figure class="zgv-media"><img src="assets/gutschein-marmor-schwarz.png" width="1122" height="1402" alt="${giftText("ZWEIERLEI Gutschein auf hellem Marmor vor mattschwarzem Hintergrund","ZWEIERLEI gift card on light marble against a matte black background")}"><figcaption>${giftText("Digitale Gutscheinkarte. Betrag und Einlösecode stehen separat in der E-Mail.","Digital gift card. The amount and redemption code are shown separately in the email.")}</figcaption></figure>
+      <div class="zgv-grid"><figure class="zgv-media"><img src="assets/zweierlei-gutschein-marmor-1122.webp" srcset="assets/zweierlei-gutschein-marmor-560.webp 560w, assets/zweierlei-gutschein-marmor-1122.webp 1122w" sizes="(max-width: 820px) 92vw, 520px" width="1122" height="1402" decoding="async" alt="${giftText("ZWEIERLEI Gutschein auf hellem Marmor vor mattschwarzem Hintergrund","ZWEIERLEI gift card on light marble against a matte black background")}"><figcaption>${giftText("Digitale Gutscheinkarte. Betrag und Einlösecode stehen separat in der E-Mail.","Digital gift card. The amount and redemption code are shown separately in the email.")}</figcaption></figure>
       <section><p class="zgv-eyebrow">Zweierlei Studio · Bad Nauheim</p><h1>${giftText("Gutschein","Gift card")}</h1><p class="zgv-lead">${giftText("Du möchtest ZWEIERLEI verschenken, weißt aber nicht genau welches Paar? Mit unserem digitalen Gutschein bleibt die Wahl ganz offen – einlösbar bei jedem offenen Drop.","Want to gift ZWEIERLEI, but not sure which pair? With our digital gift card, they can choose their favorite during any open drop.")}</p>
       ${preferred ? `<form data-gift-form><fieldset><legend>${giftText("Betrag wählen","Choose an amount")}</legend><div class="zgv-options">${radio}</div></fieldset><button type="submit" class="zgv-buy"><span>${giftText("In den Warenkorb","Add to cart")}</span><output data-gift-amount>${esc(formatMoney(preferred.price))}</output></button><p class="zgv-small">${giftText("Der digitale Gutschein kommt per E-Mail. Kein Versand.","Digital gift card delivered by email. No shipping.")}</p><p class="zgv-status" role="status" data-gift-feedback></p></form>` : `<p class="zgv-small">${giftText("Der Gutschein ist gerade nicht erhältlich.","The gift card is currently unavailable.")}</p>`}
       <details class="zgv-notes"><summary>${giftText("Wie wird der Gutschein eingelöst?","How do I redeem the gift card?")}</summary><p>${giftText("Code an der Kasse eingeben. Nicht verbrauchtes Guthaben bleibt auf demselben Gutschein.","Enter the code at checkout. Any remaining balance stays on the same gift card.")}</p></details></section></div></div>`);
