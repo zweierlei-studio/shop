@@ -915,7 +915,7 @@
       <article class="sig-card">
         <div class="sig-card__media">
           <a class="sig-card__link" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" aria-label="${esc(p.title)}">
-            ${primary ? `<img class="sig-card__img" src="${esc(cdnImg(primary.url, 560))}"${pSrcset ? ` srcset="${esc(pSrcset)}" sizes="(max-width:740px) 48vw, (max-width:1100px) 32vw, 24vw"` : ""} alt="${esc(primary.altText || p.title)}" width="800" height="1000" loading="${eager ? "eager" : "lazy"}" decoding="async"${eager ? ' fetchpriority="high"' : ""}>` : ""}
+            ${primary ? `<img class="sig-card__img" src="${esc(cdnImg(primary.url, 560))}"${pSrcset ? ` srcset="${esc(pSrcset)}" sizes="(max-width:740px) 48vw, (max-width:1100px) 32vw, 24vw"` : ""} alt="${esc(primary.altText || p.title)}" width="800" height="1000" loading="${eager ? "eager" : "lazy"}" decoding="async"${idx === 0 ? ' fetchpriority="high"' : ""}>` : ""}
             ${secondary ? `<img class="sig-card__img sig-card__img--alt" src="${esc(cdnImg(secondary.url, 560))}" alt="${esc(secondary.altText || p.title)}" width="800" height="1000" loading="lazy" decoding="async">` : ""}
           </a>
           <button class="sig-wish-btn" type="button" data-wish-handle="${esc(p.handle)}" data-wished="${isWished(p.handle)}" aria-pressed="${isWished(p.handle)}" aria-label="${esc(t("btn_wish_aria"))}">
@@ -949,7 +949,7 @@
       <article class="sig-card sig-card--gift">
         <div class="sig-card__media">
           <a class="sig-card__link" href="#/gutschein" aria-label="${esc(label)}">
-            <img class="sig-card__img sig-card__img--gift" src="assets/zweierlei-gutschein-marmor-560.webp" srcset="assets/zweierlei-gutschein-marmor-560.webp 560w, assets/zweierlei-gutschein-marmor-1122.webp 1122w" sizes="(max-width: 680px) 50vw, 25vw" alt="${esc(giftText("ZWEIERLEI Gutschein", "ZWEIERLEI gift card"))}" width="1122" height="1402" loading="eager" decoding="async" fetchpriority="high">
+            <img class="sig-card__img sig-card__img--gift" src="assets/zweierlei-gutschein-marmor-560.webp" srcset="assets/zweierlei-gutschein-marmor-560.webp 560w, assets/zweierlei-gutschein-marmor-1122.webp 1122w" sizes="(max-width: 680px) 50vw, 25vw" alt="${esc(giftText("ZWEIERLEI Gutschein", "ZWEIERLEI gift card"))}" width="1122" height="1402" loading="eager" decoding="async">
           </a>
         </div>
         <div class="sig-card__meta">
