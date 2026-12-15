@@ -53,6 +53,7 @@
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-083-salbei-rund/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-084-facette-oliv/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-085-smiley-nachtblau/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-086-salbei-marmor/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-087-terrazzo-marine/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-088-mini-taubenblau/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-089-kiesel-oliv/</loc></url>
@@ -197,11 +198,13 @@
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-230-kontrast-marmor/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-231-goldrahmen-milchweiss/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-232-stab-milchweiss/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-233-kiesel-creme-und-gold/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-234-bluetenstab-weiss/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-235-blueten-creole-creme/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-236-creole-alabaster/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-237-bluetenstab-beere/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-238-rahmen-champagner/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-239-kiesel-creole-weiss/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-240-rahmen-sand/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-241-muschel-creme/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-242-blueten-rose/</loc></url>
@@ -228,12 +231,47 @@
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-263-tropfen-pflaume/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-264-duo-rose-und-rot/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-265-rillenstab-bordeaux/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-266-draht-violett/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-267-mosaik-beere/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-268-perlen-creole-punkt/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-269-creole-dalmatiner/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-270-perlen-creole-terrazzo/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-271-creole-goldkiesel/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-272-mini-creole-beere/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-273-nachtblau-faden/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-274-senf-stab/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-275-flieder-rahmen/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-276-zebra-violett/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-277-marmor-stab-blau/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-278-rauchblau-stab/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-279-salbei-stab/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-280-creole-kobalt-chip/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-281-anthrazit-stab/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-282-rose-marmor-stab/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-283-pflaume-trio/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-284-salbei-marmor-ring/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-285-bordeaux-stein-ring/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-286-terrazzo-tropfen-mini/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-287-nachtblau-raute-stab/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-288-creole-pink-stab/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-289-creole-flieder-marmor/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-290-granit-duo/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-291-creole-oliv-terrazzo/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-292-creole-ocker-creme/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-293-leo-ring/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-294-espresso-rahmen/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-295-terrakotta-stab/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-296-blaugrau-bogen/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-297-beere-stab/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-298-goldstab-marmor/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-299-sonne-blau-stab/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-300-bluete-terrakotta/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-301-bluete-senf/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-302-bluete-blattgold-draht/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-303-bluete-kobalt/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-304-bluete-schwarz/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-305-bluete-creme/</loc></url>
+  <url><loc>https://shop.zweierlei.studio/stueck/zwe-306-creole-bluete-taubenblau/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-307-bluete-rot/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-308-bluete-nachtpetrol/</loc></url>
   <url><loc>https://shop.zweierlei.studio/stueck/zwe-309-bluete-grausalbei/</loc></url>
