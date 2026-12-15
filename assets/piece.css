@@ -1,6 +1,6 @@
 @font-face{font-family:Blosta;src:url('/assets/fonts/BLOSTA.otf') format('opentype');font-display:swap}
-:root{--paper:#fff;--ink:#121212;--muted:#555;--rule:rgba(18,18,18,.11);--soft:#f5f5f5;--gutter:clamp(16px,4vw,70px);color-scheme:light}
-[data-theme=dark]{--paper:#0b0b0b;--ink:#fff;--muted:#c2c2c2;--rule:rgba(255,255,255,.12);--soft:#141414;color-scheme:dark}
+:root{--paper:#fff;--ink:#121212;--muted:#454545;--rule:rgba(18,18,18,.11);--soft:#f5f5f5;--gutter:clamp(16px,4vw,70px);color-scheme:light}
+[data-theme=dark]{--paper:#0b0b0b;--ink:#fff;--muted:#cccccc;--rule:rgba(255,255,255,.12);--soft:#141414;color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;color:var(--ink);background:var(--paper);font:400 15px/1.5 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
