@@ -411,7 +411,7 @@
     let cursor = null;
     let firstPage = true;
 
-    while (products.length < 150) {
+    while (products.length < 1000) {
       const data = await gql(
         `query Catalog($after: String) @inContext(country: DE, language: DE) {
           ${
