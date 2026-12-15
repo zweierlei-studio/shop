@@ -81,7 +81,7 @@
     }
   </style>
   <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
-  <link rel="stylesheet" href="assets/shop.css?v=37">
+  <link rel="stylesheet" href="assets/shop.css?v=38">
   <script>(function(){var dom=/(^|\.)zweierlei\.studio$/i.test(location.hostname)?"; domain=.zweierlei.studio":"";var sec=location.protocol==="https:"?"; Secure":"";var p=new URLSearchParams(location.search).get("notrack");if(p==="1"||p==="true"){try{localStorage.setItem("umami.disabled","1");}catch(e){}try{document.cookie="zweierlei_notrack=1"+dom+"; path=/; max-age=31536000; SameSite=Lax"+sec;}catch(e){}}else if(p==="0"||p==="false"){try{localStorage.removeItem("umami.disabled");}catch(e){}try{document.cookie="zweierlei_notrack="+dom+"; path=/; max-age=0; SameSite=Lax"+sec;}catch(e){}}if(p!==null){try{var u=new URL(location.href);u.searchParams.delete("notrack");history.replaceState(null,"",u.pathname+(u.search||"")+(u.hash||""));}catch(e){}window.addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent=(p==="1"||p==="true")?"Umami-Tracking auf diesem Gerät deaktiviert (zweierlei.studio & shop.zweierlei.studio)":"Umami-Tracking auf diesem Gerät wieder aktiv";b.style.cssText="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;background:#121212;color:#fff;border:1px solid rgba(255,255,255,.28);padding:10px 16px;font:500 12px/1.4 -apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);";document.body.appendChild(b);setTimeout(function(){b.remove();},4500);});}var off=false;try{off=localStorage.getItem("umami.disabled")==="1"||/(?:^|;\s*)zweierlei_notrack=1(?:;|$)/.test(document.cookie);}catch(e){}if(off){try{localStorage.setItem("umami.disabled","1");}catch(e){}return;}var s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.dataset.websiteId="8516e0a0-079f-48cb-a4d6-e794cbd708f6";s.dataset.domains="shop.zweierlei.studio";s.dataset.autoTrack="false";document.head.appendChild(s);})();</script>
   <link rel="stylesheet" href="assets/gutschein.css?v=1">
   <script type="application/ld+json">
@@ -182,6 +182,7 @@
 
   <main id="MainContent" tabindex="-1" role="main">
     <div class="sig-skeleton-shell" aria-busy="true">
+      <div class="container"><h1 class="sig-shop-h1" data-i18n="shop_h1">Handgefertigte Ohrringe aus Polymer Clay</h1></div>
       <div class="sig-toolbar-wrap"><div class="container sig-toolbar sig-skeleton-toolbar"><span class="sr-only" data-i18n="loading_items">Lade verfügbare Stücke …</span></div></div>
       <section class="sig-gallery">
         <div class="container">
@@ -242,6 +243,16 @@
         </div>
 
         <div class="sig-footer__col">
+          <h3 data-i18n="nav_categories">Kategorien</h3>
+          <ul class="sig-footer__links">
+            <li><a href="/creolen/">Creolen</a></li>
+            <li><a href="/ohrstecker/">Ohrstecker</a></li>
+            <li><a href="/haenger/">Hänger</a></li>
+            <li><a href="/polymer-clay-ohrringe/">Alle Polymer-Clay-Ohrringe</a></li>
+          </ul>
+        </div>
+
+        <div class="sig-footer__col">
           <h3 data-i18n="nav_contact">Kontakt</h3>
           <ul class="sig-footer__links">
             <li><a data-gift-entry hidden href="#/gutschein">Gutschein</a></li>
@@ -291,6 +302,10 @@
     </div>
     <div class="sig-drawer__body" data-cart-drawer-body></div>
     <div class="sig-drawer__foot" data-cart-drawer-foot hidden>
+      <div class="sig-free-ship" data-free-ship hidden>
+        <p class="sig-free-ship__text" data-free-ship-text></p>
+        <div class="sig-free-ship__track" aria-hidden="true"><div class="sig-free-ship__fill" data-free-ship-fill style="width:0%"></div></div>
+      </div>
       <div class="sig-summary-row">
         <span data-i18n="cart_subtotal">Zwischensumme</span>
         <strong data-cart-subtotal>0,00 €</strong>
@@ -366,11 +381,11 @@
     <div class="sig-gate__main">
       <div class="sig-gate__split">
         <figure class="sig-gate__media">
-          <img src="assets/brand/drop-hero.jpg" alt="Handgefertigte ZWEIERLEI Ohrringe auf Displaykarten" width="1100" height="1467">
+          <picture><source srcset="assets/brand/drop-hero.webp" type="image/webp"><img src="assets/brand/drop-hero.jpg" alt="Handgefertigte ZWEIERLEI Ohrringe auf Displaykarten" width="1100" height="1467" fetchpriority="high" decoding="async"></picture>
         </figure>
 
         <div class="sig-gate__content">
-          <h1 class="sig-gate__quote" data-i18n-html="gate_quote_html">WIR ÖFFNEN<br>BALD WIEDER</h1>
+          <h2 class="sig-gate__quote" data-i18n-html="gate_quote_html">WIR ÖFFNEN<br>BALD WIEDER</h2>
 
           <p class="sig-gate__desc" data-i18n="gate_desc">Unser Shop ist gerade geschlossen. Wir fertigen in Bad Nauheim fleißig neue Einzelstücke für den nächsten Drop. Dann öffnen wir wieder für kurze Zeit.</p>
 
@@ -439,8 +454,8 @@
     </footer>
   </div>
 
-  <script src="assets/i18n.js?v=9"></script>
+  <script src="assets/i18n.js?v=20261215d"></script>
   <script src="assets/preview-gate.js?v=11"></script>
-  <script src="assets/shopify-storefront.js?v=20261215c"></script>
+  <script src="assets/shopify-storefront.js?v=20261215d"></script>
 </body>
 </html>

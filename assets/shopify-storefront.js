@@ -750,9 +750,9 @@
         const alreadyInCart = Boolean(variant?.id && inCart.has(variant.id));
         return `
           <li class="sig-cart-item">
-            <a class="sig-cart-item__img" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(t("cart_item_title"))}">` : ""}</a>
+            <a class="sig-cart-item__img" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(t("cart_item_title"))}">` : ""}</a>
             <div class="sig-cart-item__body">
-              <a class="sig-cart-item__title" href="#/stueck/${esc(p.handle)}" data-drawer-nav>${esc(formatMoney(price))}</a>
+              <a class="sig-cart-item__title" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" data-drawer-nav>${esc(formatMoney(price))}</a>
               <span class="sig-cart-item__price">${esc(avail ? t("wishlist_item_avail") : t("wishlist_item_sold"))}</span>
               <div class="sig-wish-actions">
                 ${
@@ -808,6 +808,25 @@
     cartDrawer.querySelector("[data-cart-note]").textContent = t(giftOnly ? "cart_gift_note" : "cart_note");
     cartFeedback.textContent = "";
     sub.textContent = formatMoney(cart.cost?.subtotalAmount);
+    const fsWrap = cartDrawer.querySelector("[data-free-ship]");
+    const fsText = cartDrawer.querySelector("[data-free-ship-text]");
+    const fsFill = cartDrawer.querySelector("[data-free-ship-fill]");
+    if (fsWrap && fsText && fsFill) {
+      if (giftOnly) {
+        fsWrap.hidden = true;
+      } else {
+        const subAmt = Number(cart.cost?.subtotalAmount?.amount || 0);
+        const threshold = 99;
+        const remaining = Math.max(0, Math.round((threshold - subAmt) * 100) / 100);
+        const pct = Math.min(100, Math.round((subAmt / threshold) * 100));
+        fsWrap.hidden = false;
+        fsWrap.classList.toggle("is-unlocked", remaining <= 0);
+        fsText.textContent = remaining <= 0
+          ? t("cart_free_ship_ok")
+          : t("cart_free_ship_rem", { amount: formatMoney({ amount: remaining, currencyCode: "EUR" }) });
+        fsFill.style.width = `${pct}%`;
+      }
+    }
 
     body.innerHTML = `<ul class="sig-cart-list">${lines
       .map((line) => {
@@ -819,7 +838,7 @@
           <li class="sig-cart-item">
             <div class="sig-cart-item__img">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(voucher ? giftText("Gutschein","Gift card") : t("cart_item_title"))}">` : ""}</div>
             <div class="sig-cart-item__body">
-              <a class="sig-cart-item__title" href="${voucher ? "#/gutschein" : `#/stueck/${esc(handle)}`}" data-drawer-nav>${voucher ? giftText("Zweierlei Gutschein","Zweierlei gift card") : esc(t("cart_item_title"))}</a>
+              <a class="sig-cart-item__title" href="${voucher ? "#/gutschein" : `/stueck/${esc(handle)}/`}" ${voucher ? "" : `data-piece-handle="${esc(handle)}"`} data-drawer-nav>${voucher ? giftText("Zweierlei Gutschein","Zweierlei gift card") : esc(t("cart_item_title"))}</a>
               <span class="sig-cart-item__price">${esc(formatMoney(line.cost?.totalAmount || m.price))}</span>
               <div class="sig-cart-item__foot">
                 <span>${voucher ? `${line.quantity}× ${giftText("Gutschein","Gift card")}` : esc(t("cart_item_qty", { n: line.quantity }))}</span>
@@ -895,7 +914,7 @@
     return `
       <article class="sig-card">
         <div class="sig-card__media">
-          <a class="sig-card__link" href="#/stueck/${esc(p.handle)}" aria-label="${esc(p.title)}">
+          <a class="sig-card__link" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" aria-label="${esc(p.title)}">
             ${primary ? `<img class="sig-card__img" src="${esc(cdnImg(primary.url, 560))}"${pSrcset ? ` srcset="${esc(pSrcset)}" sizes="(max-width:740px) 48vw, (max-width:1100px) 32vw, 24vw"` : ""} alt="${esc(primary.altText || p.title)}" width="800" height="1000" loading="${eager ? "eager" : "lazy"}" decoding="async"${eager ? ' fetchpriority="high"' : ""}>` : ""}
             ${secondary ? `<img class="sig-card__img sig-card__img--alt" src="${esc(cdnImg(secondary.url, 560))}" alt="${esc(secondary.altText || p.title)}" width="800" height="1000" loading="lazy" decoding="async">` : ""}
           </a>
@@ -915,7 +934,7 @@
           }
         </div>
         <div class="sig-card__meta">
-          <a class="sig-card__price" href="#/stueck/${esc(p.handle)}">${esc(formatMoney(price))}</a>
+          <a class="sig-card__price" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}">${esc(formatMoney(price))}</a>
           <span class="sig-card__feedback" data-quick-feedback role="status" aria-live="polite" aria-atomic="true"></span>
         </div>
       </article>`;
@@ -982,6 +1001,8 @@
           ? `<div class="sig-banner-info"><strong>Live mit Shopify verbunden (${esc(CONFIG.shopDomain)})</strong> · Aktuell liegen im Shopify-Admin noch die alten Demo-Artikel. Sobald wir diese auf „Entwurf“ setzen und eure echten Paare einpflegen, erscheinen sie hier automatisch.</div>`
           : ""
       }
+
+      <div class="container"><h1 class="sig-shop-h1">${esc(t("shop_h1"))}</h1></div>
 
       <div class="sig-toolbar-wrap">
         <div class="container sig-toolbar">
@@ -1772,6 +1793,16 @@
       event.preventDefault();
       window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
     }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const a = event.target?.closest?.("a[data-piece-handle]");
+    if (!a) return;
+    const handle = a.dataset.pieceHandle;
+    if (!handle) return;
+    event.preventDefault();
+    location.hash = `#/stueck/${handle}`;
   });
 
   window.addEventListener("hashchange", renderRoute);

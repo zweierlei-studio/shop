@@ -2790,3 +2790,51 @@ main#MainContent {
   color: var(--bg);
   border-color: var(--ink);
 }
+
+
+/* Editorial Shop H1 & Free-Shipping Progress Bar */
+.sig-shop-h1 {
+  margin: 14px 0 4px;
+  text-align: center;
+  font-family: "Genome", "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(11px, 1.05vw, 12.5px);
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.sig-free-ship {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.sig-free-ship__text {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.sig-free-ship.is-unlocked .sig-free-ship__text {
+  color: var(--ok, #4a7c59);
+  font-weight: 500;
+}
+.sig-free-ship__track {
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.sig-free-ship__fill {
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.3s ease;
+}
+.sig-free-ship.is-unlocked .sig-free-ship__fill {
+  background: var(--ok, #4a7c59);
+}
+@media (min-width: 820px) {
+  .sig-footer__grid {
+    grid-template-columns: 1.8fr repeat(3, minmax(130px, 1fr));
+  }
+}
