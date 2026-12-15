@@ -617,7 +617,7 @@
     if (cartBusy || !cart?.checkoutUrl || !(cart?.lines?.nodes?.length)) return;
     try {
       const url = new URL(cart.checkoutUrl);
-      const validHost = url.hostname === CONFIG.shopDomain || url.hostname.endsWith(".shopify.com");
+      const validHost = url.hostname === CONFIG.shopDomain || url.hostname === "checkout.zweierlei.studio" || url.hostname.endsWith(".myshopify.com") || url.hostname.endsWith(".shopify.com") || url.hostname === "shop.app";
       if (url.protocol !== "https:" || !validHost) {
         throw new Error(t("cart_unexpected_url"));
       }
