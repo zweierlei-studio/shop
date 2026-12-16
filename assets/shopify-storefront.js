@@ -1566,7 +1566,7 @@
             <div class="sig-pdp__info">
               <div class="sig-pdp__head">
                 <h1 class="sig-pdp__price">${esc(formatMoney(price))}</h1>
-                <p class="sig-pdp__tax">${esc(t("pdp_tax_note"))}</p>
+                <p class="sig-pdp__tax"><button class="sig-pdp__tax-link" type="button" data-open-shipping>${esc(t("pdp_tax_shipping_link"))}</button> · ${esc(t("pdp_tax_vat_note"))}</p>
               </div>
 
               <div class="sig-pdp__status">
@@ -1608,11 +1608,10 @@
               </div>
 
               <div class="sig-accordions">
-                <details class="sig-acc" open>
+                <details class="sig-acc" data-shipping-acc>
                   <summary>${esc(t("pdp_shipping_title"))}</summary>
                   <div class="sig-acc__body">
                     <p>${esc(t("pdp_shipping_body"))}</p>
-                    <p style="margin-top:10px;">${esc(t("pdp_withdrawal_body"))} <a href="https://zweierlei.studio/widerruf.html" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px;">${esc(t("pdp_withdrawal_link"))}</a></p>
                   </div>
                 </details>
 
@@ -1689,6 +1688,13 @@
         }
       });
     }
+
+    mainEl.querySelector("[data-open-shipping]")?.addEventListener("click", () => {
+      const acc = mainEl.querySelector("[data-shipping-acc]");
+      if (!acc) return;
+      acc.open = true;
+      acc.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
 
     mainEl.querySelectorAll("[data-wish-handle]").forEach((b) =>
       b.addEventListener("click", () => toggleWish(b.dataset.wishHandle))
