@@ -84,10 +84,128 @@
   let cart = null;
   let cartBusy = false;
   const GALLERY_PAGE_SIZE = 72;
+  const POPULARITY_TOP_COUNT = 20;
+  const POPULARITY_POOL_SIZE = 45;
   let filterColor = "alle";
   let filterForm = "alle";
+  let sortMode = "recommended";
   let visibleLimit = GALLERY_PAGE_SIZE;
+  let popularityScores = {};
+  const sessionSortSeed = (() => {
+    try {
+      const k = "zweierlei_sort_seed_v1";
+      const existing = Number(sessionStorage.getItem(k));
+      if (Number.isFinite(existing) && existing > 0) return existing;
+      const fresh = (Math.floor(Math.random() * 0x7fffffff) + 1) >>> 0;
+      sessionStorage.setItem(k, String(fresh));
+      return fresh;
+    } catch {
+      return (Math.floor(Math.random() * 0x7fffffff) + 1) >>> 0;
+    }
+  })();
   let wishlist = loadWishlist();
+
+  async function loadPopularity() {
+    try {
+      const res = await fetch("assets/popularity.json", { cache: "default" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && typeof data.scores === "object" && data.scores) {
+        popularityScores = data.scores;
+      }
+    } catch {}
+  }
+
+  function hash01(str, seed) {
+    let h = (2166136261 ^ seed) >>> 0;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    h ^= h >>> 13;
+    h = Math.imul(h, 0x5bd1e995) >>> 0;
+    h ^= h >>> 15;
+    return (h >>> 0) / 4294967296;
+  }
+
+  function productPriceAmount(p) {
+    const v = p.variants?.nodes?.find((x) => x.availableForSale) || p.variants?.nodes?.[0];
+    return Number(v?.price?.amount ?? p.priceRange?.minVariantPrice?.amount ?? 0);
+  }
+
+  function productPopularity(p) {
+    const sku = skuFromHandle(p.handle);
+    return Number(popularityScores[sku] || 0);
+  }
+
+  function productVarietyKey(p) {
+    const tags = (p.tags || []).map((x) => x.toLowerCase());
+    const col = tags.find((x) => x.startsWith("farbe-")) || "";
+    const form = tags.find((x) => x.startsWith("form-")) || "";
+    return { col, form };
+  }
+
+  function interleaveVariety(list, lookahead = 10) {
+    const pool = list.slice();
+    const out = [];
+    while (pool.length) {
+      const prev = out.length ? productVarietyKey(out[out.length - 1]) : null;
+      const prev2 = out.length > 1 ? productVarietyKey(out[out.length - 2]) : null;
+      let pickIdx = 0;
+      if (prev) {
+        const limit = Math.min(pool.length, lookahead);
+        let bestIdx = 0;
+        let bestPenalty = Infinity;
+        for (let i = 0; i < limit; i++) {
+          const cur = productVarietyKey(pool[i]);
+          let pen = i * 0.15;
+          if (cur.col && cur.col === prev.col) pen += 4;
+          if (cur.form && cur.form === prev.form) pen += 1.5;
+          if (prev2 && cur.col && cur.col === prev2.col) pen += 1.2;
+          if (pen < bestPenalty) {
+            bestPenalty = pen;
+            bestIdx = i;
+          }
+          if (pen === 0) break;
+        }
+        pickIdx = bestIdx;
+      }
+      out.push(pool.splice(pickIdx, 1)[0]);
+    }
+    return out;
+  }
+
+  function sortCatalogList(items, topCount = POPULARITY_TOP_COUNT) {
+    if (sortMode === "newest") return items.slice();
+    if (sortMode === "price_asc") {
+      return items.slice().sort((a, b) => (productPriceAmount(a) - productPriceAmount(b)) || (productPopularity(b) - productPopularity(a)));
+    }
+    if (sortMode === "price_desc") {
+      return items.slice().sort((a, b) => (productPriceAmount(b) - productPriceAmount(a)) || (productPopularity(b) - productPopularity(a)));
+    }
+    // "recommended" (default): Top 19 (+ Gift Card = 20) or Top 20 popular highlights + weighted session-random discovery
+    const withMeta = items.map((p) => ({
+      p,
+      score: productPopularity(p),
+      r: hash01(p.handle, sessionSortSeed),
+    }));
+    const scored = withMeta
+      .filter((x) => x.score > 0)
+      .sort((a, b) => (b.score * (0.84 + 0.32 * b.r)) - (a.score * (0.84 + 0.32 * a.r)));
+
+    const topCandidates = scored.slice(0, POPULARITY_POOL_SIZE).map((x) => x.p);
+    const zone1 = interleaveVariety(topCandidates).slice(0, topCount);
+    const zone1Handles = new Set(zone1.map((p) => p.handle));
+
+    const rest = withMeta
+      .filter((x) => !zone1Handles.has(x.p.handle))
+      .sort((a, b) => (Math.log1p(b.score) * 0.35 + b.r) - (Math.log1p(a.score) * 0.35 + a.r))
+      .map((x) => x.p);
+    const zone2 = interleaveVariety(rest);
+
+    return zone1.concat(zone2);
+  }
 
   function loadWishlist() {
     try {
@@ -988,7 +1106,8 @@
     const showGift = Boolean(giftProduct()) && filterColor === "alle" && filterForm === "alle";
     const totalCount = filtered.length + (showGift ? 1 : 0);
     const maxProducts = Math.max(0, visibleLimit - (showGift ? 1 : 0));
-    const visibleProducts = filtered.slice(0, maxProducts);
+    const ordered = sortCatalogList(filtered, showGift ? POPULARITY_TOP_COUNT - 1 : POPULARITY_TOP_COUNT);
+    const visibleProducts = ordered.slice(0, maxProducts);
     const shownCount = visibleProducts.length + (showGift ? 1 : 0);
     const remainingCount = Math.max(0, totalCount - shownCount);
     const nextBatch = Math.min(GALLERY_PAGE_SIZE, remainingCount);
@@ -1046,7 +1165,16 @@
             }
           </div>
 
-          <span class="sig-toolbar__count">${filtered.length + (showGift ? 1 : 0)} ${esc(filtered.length + (showGift ? 1 : 0) === 1 ? t("count_one") : t("count_many"))}</span>
+          <div class="sig-toolbar__end">
+            <label class="sr-only" for="LiveSortSelect">${esc(t("sort_label"))}</label>
+            <select id="LiveSortSelect" class="sig-sort" data-sort aria-label="${esc(t("sort_label"))}">
+              <option value="recommended" ${sortMode === "recommended" ? "selected" : ""}>${esc(t("sort_recommended"))}</option>
+              <option value="newest" ${sortMode === "newest" ? "selected" : ""}>${esc(t("sort_newest"))}</option>
+              <option value="price_asc" ${sortMode === "price_asc" ? "selected" : ""}>${esc(t("sort_price_asc"))}</option>
+              <option value="price_desc" ${sortMode === "price_desc" ? "selected" : ""}>${esc(t("sort_price_desc"))}</option>
+            </select>
+            <span class="sig-toolbar__count">${filtered.length + (showGift ? 1 : 0)} ${esc(filtered.length + (showGift ? 1 : 0) === 1 ? t("count_one") : t("count_many"))}</span>
+          </div>
         </div>
         ${activeLabels.length ? `
           <div class="container sig-filters-active">
@@ -1083,6 +1211,13 @@
         mainEl.querySelector("[data-color].is-active")?.focus({ preventScroll: true });
       })
     );
+    mainEl.querySelector("[data-sort]")?.addEventListener("change", (e) => {
+      sortMode = e.target.value;
+      visibleLimit = GALLERY_PAGE_SIZE;
+      trackEvent("filter-genutzt", { typ: "sortierung", wert: sortMode });
+      renderGallery();
+      mainEl.querySelector("[data-sort]")?.focus({ preventScroll: true });
+    });
     mainEl.querySelector("[data-form]")?.addEventListener("change", (e) => {
       filterForm = e.target.value;
       visibleLimit = GALLERY_PAGE_SIZE;
@@ -1530,7 +1665,7 @@
     const price = variant?.price || p.priceRange?.minVariantPrice;
     trackEvent("stueck-angesehen", { sku: skuFromHandle(p.handle), preis: Number(price?.amount || 0) });
     const sizeText = productSizeText(p);
-    const related = catalog.filter((x) => x.availableForSale && x.isGiftCard !== true && x.handle !== p.handle).slice(0, 4);
+    const related = sortCatalogList(catalog.filter((x) => x.availableForSale && x.isGiftCard !== true && x.handle !== p.handle)).slice(0, 4);
 
     renderMain(`
       <section class="sig-pdp">
@@ -1828,7 +1963,7 @@
     try {
       if (window.__zweierleiGateReady) await window.__zweierleiGateReady;
       history.scrollRestoration = "manual";
-      await Promise.all([loadCatalog(), restoreCart()]);
+      await Promise.all([loadCatalog(), loadPopularity(), restoreCart()]);
       renderCartUI();
       syncWishButtons();
       renderRoute();
