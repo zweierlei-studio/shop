@@ -1165,16 +1165,7 @@
             }
           </div>
 
-          <div class="sig-toolbar__end">
-            <label class="sr-only" for="LiveSortSelect">${esc(t("sort_label"))}</label>
-            <select id="LiveSortSelect" class="sig-sort" data-sort aria-label="${esc(t("sort_label"))}">
-              <option value="recommended" ${sortMode === "recommended" ? "selected" : ""}>${esc(t("sort_recommended"))}</option>
-              <option value="newest" ${sortMode === "newest" ? "selected" : ""}>${esc(t("sort_newest"))}</option>
-              <option value="price_asc" ${sortMode === "price_asc" ? "selected" : ""}>${esc(t("sort_price_asc"))}</option>
-              <option value="price_desc" ${sortMode === "price_desc" ? "selected" : ""}>${esc(t("sort_price_desc"))}</option>
-            </select>
-            <span class="sig-toolbar__count">${filtered.length + (showGift ? 1 : 0)} ${esc(filtered.length + (showGift ? 1 : 0) === 1 ? t("count_one") : t("count_many"))}</span>
-          </div>
+          <span class="sig-toolbar__count">${filtered.length + (showGift ? 1 : 0)} ${esc(filtered.length + (showGift ? 1 : 0) === 1 ? t("count_one") : t("count_many"))}</span>
         </div>
         ${activeLabels.length ? `
           <div class="container sig-filters-active">
@@ -1211,13 +1202,6 @@
         mainEl.querySelector("[data-color].is-active")?.focus({ preventScroll: true });
       })
     );
-    mainEl.querySelector("[data-sort]")?.addEventListener("change", (e) => {
-      sortMode = e.target.value;
-      visibleLimit = GALLERY_PAGE_SIZE;
-      trackEvent("filter-genutzt", { typ: "sortierung", wert: sortMode });
-      renderGallery();
-      mainEl.querySelector("[data-sort]")?.focus({ preventScroll: true });
-    });
     mainEl.querySelector("[data-form]")?.addEventListener("change", (e) => {
       filterForm = e.target.value;
       visibleLimit = GALLERY_PAGE_SIZE;
