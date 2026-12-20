@@ -64,6 +64,35 @@
       .collection-nav a+a{position:relative}
       .collection-nav a+a::before{content:"";position:absolute;left:-20px;top:50%;transform:translate(-50%,-50%);width:2px;height:2px;border-radius:50%;background:var(--muted)}
     }
+    @font-face{font-family:Genome;src:url('/assets/fonts/Genome-Thin.woff2') format('woff2');font-display:swap}
+    body[data-page="collection"] .cat-hero{margin:14px auto 10px}
+    body[data-page="collection"] .cat-hero h1{margin:0 0 6px;font:300 clamp(11px,1.05vw,12.5px)/1.45 Genome,"Avenir Next","Helvetica Neue",Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+    body[data-page="collection"] .cat-hero p{margin:0;color:var(--muted)}
+    .cat-filters{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:46px;gap:8px;border-block:1px solid var(--rule);margin-bottom:10px}
+    .cat-form-tabs{display:flex;align-items:center;gap:clamp(10px,1.4vw,20px)}
+    .cat-form-tabs a,.cat-form-mobile{font:500 10.5px/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+    .cat-form-tabs a{min-height:44px;display:inline-flex;align-items:center;color:var(--muted)}
+    .cat-form-tabs [aria-current],.cat-form-tabs a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+    .cat-form-mobile{display:none}
+    .cat-swatches{display:flex;align-items:center;justify-content:center}
+    .cat-swatch{display:inline-grid;place-items:center;position:relative;width:30px;height:44px;flex-shrink:0}
+    .cat-swatch::before{content:"";position:absolute;width:21px;height:21px;border-radius:50%;border:1px solid transparent}
+    .cat-swatch[aria-pressed="true"]::before,.cat-swatch:hover::before{border-color:var(--ink)}
+    .cat-swatch span{display:block;width:12px;height:12px;border-radius:50%;border:1px solid var(--rule)}
+    .cat-swatch--all span{background:conic-gradient(#1f1e1c 0 14.3%,#f3eee4 14.3% 28.6%,#2646b2 28.6% 42.9%,#4a6b5b 42.9% 57.1%,#8b223a 57.1% 71.4%,#d48ca3 71.4% 85.7%,#c8962e 85.7% 100%)}
+    .cat-filter-actions{text-align:center}.cat-filter-actions button{min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--muted);font-size:12px}
+    .cat-empty{margin:28px 0;text-align:center;color:var(--muted)}
+    @media(max-width:819px){
+      .cat-filters{grid-template-columns:minmax(0,1fr) auto;justify-content:space-between}
+      .cat-form-tabs{display:none}
+      .cat-form-mobile{display:flex;align-items:center;position:relative;min-width:50px;justify-self:start}
+      .cat-form-mobile label{min-height:44px;display:flex;align-items:center;gap:5px}
+      .cat-form-mobile label::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-1px) rotate(45deg)}
+      .cat-form-mobile select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+      .cat-form-mobile:focus-within{outline:2px solid currentColor;outline-offset:2px}
+      .cat-swatch{width:clamp(20px,5.4vw,26px)}
+    }
+    @media(scripting:none){.cat-form-tabs{display:flex;flex-wrap:wrap}.cat-form-mobile,.cat-swatches{display:none}}
   </style>
   <script>(function(){var dom=/(^|\.)zweierlei\.studio$/i.test(location.hostname)?"; domain=.zweierlei.studio":"";var sec=location.protocol==="https:"?"; Secure":"";var p=new URLSearchParams(location.search).get("notrack");if(p==="1"||p==="true"){try{localStorage.setItem("umami.disabled","1");}catch(e){}try{document.cookie="zweierlei_notrack=1"+dom+"; path=/; max-age=31536000; SameSite=Lax"+sec;}catch(e){}}else if(p==="0"||p==="false"){try{localStorage.removeItem("umami.disabled");}catch(e){}try{document.cookie="zweierlei_notrack="+dom+"; path=/; max-age=0; SameSite=Lax"+sec;}catch(e){}}if(p!==null){try{var u=new URL(location.href);u.searchParams.delete("notrack");history.replaceState(null,"",u.pathname+(u.search||"")+(u.hash||""));}catch(e){}window.addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent=(p==="1"||p==="true")?"Umami-Tracking auf diesem Gerät deaktiviert (zweierlei.studio & shop.zweierlei.studio)":"Umami-Tracking auf diesem Gerät wieder aktiv";b.style.cssText="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;background:#121212;color:#fff;border:1px solid rgba(255,255,255,.28);padding:10px 16px;font:500 12px/1.4 -apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);";document.body.appendChild(b);setTimeout(function(){b.remove();},4500);});}var off=false;try{off=localStorage.getItem("umami.disabled")==="1"||/(?:^|;\s*)zweierlei_notrack=1(?:;|$)/.test(document.cookie);}catch(e){}if(off){try{localStorage.setItem("umami.disabled","1");}catch(e){}return;}var s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.dataset.websiteId="8516e0a0-079f-48cb-a4d6-e794cbd708f6";s.dataset.domains="zweierlei.studio,shop.zweierlei.studio";document.head.appendChild(s);})();</script>
 </head>
@@ -90,11 +119,22 @@
   </nav>
   <main><div class="wrap">
       <section class="cat-hero">
-        <p class="label"><span lang="de">ZWEIERLEI Studio · Bad Nauheim</span><span lang="en">ZWEIERLEI Studio · Bad Nauheim</span> · 284 <span lang="de">verfügbare Einzelstücke</span><span lang="en">available pieces</span></p>
         <h1><span lang="de">Handgefertigte Ohrstecker aus Polymer Clay</span><span lang="en">Handmade Polymer Clay Studs</span></h1>
         <p><span lang="de">Ohrstecker mit eigenem Charakter: Von klaren geometrischen Formen über feine Marmorierungen bis zu kraftvollen Farbakzenten fertigen wir jedes Paar von Hand in Bad Nauheim – federleicht und alltagstauglich.</span><span lang="en">Stud earrings with personality: from clean geometric silhouettes and soft marbling to bold colour accents – handmade in Bad Nauheim and featherlight for everyday wear.</span></p>
-        <nav class="cat-pills" aria-label="Kategorien"><a class="cat-pill" href="https://shop.zweierlei.studio/creolen/"><span lang="de">Creolen</span><span lang="en">Hoops</span></a><a class="cat-pill" href="https://shop.zweierlei.studio/ohrstecker/" aria-current="page"><span lang="de">Ohrstecker</span><span lang="en">Studs</span></a><a class="cat-pill" href="https://shop.zweierlei.studio/haenger/"><span lang="de">Hänger</span><span lang="en">Drop Earrings</span></a><a class="cat-pill" href="https://shop.zweierlei.studio/polymer-clay-ohrringe/"><span lang="de">Alle Ohrringe</span><span lang="en">All Earrings</span></a><a class="cat-pill" href="https://shop.zweierlei.studio/"><span lang="de">Filter im Shop →</span><span lang="en">Filter in shop →</span></a></nav>
       </section>
+      <div class="cat-filters">
+        <nav class="cat-form-tabs" aria-label="Form / Shape"><a href="https://shop.zweierlei.studio/polymer-clay-ohrringe/" data-category-path="/polymer-clay-ohrringe/"><span lang="de">Alle</span><span lang="en">All</span></a><a href="https://shop.zweierlei.studio/creolen/" data-category-path="/creolen/"><span lang="de">Creolen</span><span lang="en">Hoops</span></a><a href="https://shop.zweierlei.studio/ohrstecker/" data-category-path="/ohrstecker/" aria-current="page"><span lang="de">Stecker</span><span lang="en">Studs</span></a><a href="https://shop.zweierlei.studio/haenger/" data-category-path="/haenger/"><span lang="de">Hänger</span><span lang="en">Drop Earrings</span></a></nav>
+        <div class="cat-form-mobile">
+          <label for="CategoryForm"><span lang="de">Form</span><span lang="en">Shape</span></label>
+          <select id="CategoryForm" data-label="Form|Shape"><option value="/polymer-clay-ohrringe/">Alle</option><option value="/creolen/">Creolen</option><option value="/ohrstecker/" selected>Stecker</option><option value="/haenger/">Hänger</option></select>
+        </div>
+        <div class="cat-swatches" role="group" aria-label="Farbwelten / Colours"><button type="button" class="cat-swatch cat-swatch--all" data-cat-color="" data-label="Alle Farbwelten|All colours" aria-label="Alle Farbwelten" title="Alle Farbwelten" aria-pressed="true"><span></span></button><button type="button" class="cat-swatch" data-cat-color="farbe-schwarz" data-label="Schwarz &amp; Anthrazit|Black &amp; charcoal" aria-label="Schwarz &amp; Anthrazit" title="Schwarz &amp; Anthrazit" aria-pressed="false"><span style="background:#1f1e1c"></span></button><button type="button" class="cat-swatch" data-cat-color="farbe-weiss" data-label="Weiß &amp; Creme|White &amp; cream" aria-label="Weiß &amp; Creme" title="Weiß &amp; Creme" aria-pressed="false"><span style="background:#f3eee4"></span></button><button type="button" class="cat-swatch" data-cat-color="farbe-kobalt" data-label="Blau|Blue" aria-label="Blau" title="Blau" aria-pressed="false"><span style="background:#2646b2"></span></button><button type="button" class="cat-swatch" data-cat-color="farbe-gruen" data-label="Grün &amp; Petrol|Green &amp; teal" aria-label="Grün &amp; Petrol" title="Grün &amp; Petrol" aria-pressed="false"><span style="background:#4a6b5b"></span></button><button type="button" class="cat-swatch" data-cat-color="farbe-beere" data-label="Rot &amp; Beere|Red &amp; berry" aria-label="Rot &amp; Beere" title="Rot &amp; Beere" aria-pressed="false"><span style="background:#8b223a"></span></button><button type="button" class="cat-swatch" data-cat-color="farbe-rose" data-label="Rosé &amp; Flieder|Pink &amp; lilac" aria-label="Rosé &amp; Flieder" title="Rosé &amp; Flieder" aria-pressed="false"><span style="background:#d48ca3"></span></button><button type="button" class="cat-swatch" data-cat-color="farbe-sonne" data-label="Gold, Senf &amp; Braun|Gold, mustard &amp; brown" aria-label="Gold, Senf &amp; Braun" title="Gold, Senf &amp; Braun" aria-pressed="false"><span style="background:#c8962e"></span></button></div>
+      </div>
+      <div class="cat-filter-actions">
+        <span class="sr-only cat-filter-results" role="status"></span>
+        <button type="button" data-cat-clear hidden><span lang="de">Farbfilter zurücksetzen</span><span lang="en">Reset colour filter</span> <span aria-hidden="true">×</span></button>
+      </div>
+      <p class="cat-empty" hidden><span lang="de">Für diese Auswahl gibt es gerade keine Stücke.</span><span lang="en">No pieces match this selection.</span></p>
       <div class="grid"><a class="card" data-tags="farbe-schwarz farbe-sonne form-stecker" href="https://shop.zweierlei.studio/stueck/zwe-861-stecker-mini-split-braun/">
     <span class="photo"><img width="800" height="1000" loading="eager" src="https://cdn.shopify.com/s/files/1/1035/7103/0348/files/ZWE-861.png?v=1797532415&amp;width=480" srcset="https://cdn.shopify.com/s/files/1/1035/7103/0348/files/ZWE-861.png?v=1797532415&amp;width=320 320w, https://cdn.shopify.com/s/files/1/1035/7103/0348/files/ZWE-861.png?v=1797532415&amp;width=480 480w, https://cdn.shopify.com/s/files/1/1035/7103/0348/files/ZWE-861.png?v=1797532415&amp;width=720 720w, https://cdn.shopify.com/s/files/1/1035/7103/0348/files/ZWE-861.png?v=1797532415&amp;width=960 960w" sizes="(max-width:740px) 46vw, (max-width:950px) 31vw, 24vw" alt="Sehr kleine, kontrastreich zweigeteilte Stecker in Dunkelbraun und warmem Creme." data-alt="Sehr kleine, kontrastreich zweigeteilte Stecker in Dunkelbraun und warmem Creme.|Tiny high-contrast two-tone stud earrings in dark brown and warm cream." data-pin-url="https://shop.zweierlei.studio/stueck/zwe-861-stecker-mini-split-braun/" data-pin-description="Mini Karamell – Sehr kleine, kontrastreich zweigeteilte Stecker in Dunkelbraun und warmem Creme. | ZWEIERLEI"><span class="alt" aria-hidden="true"><img width="800" height="1000" loading="lazy" src="https://cdn.shopify.com/s/files/1/1035/7103/0348/files/ZWE-861-Tragebild.png?v=1797532416&amp;width=480" alt="KI-Tragebeispiel" data-alt="KI-Tragebeispiel|AI styling example" data-pin-nopin="true"></span></span>
     <span class="caption"><span class="name">Mini Karamell</span><span class="price"><span lang="de">15,00 €</span><span lang="en">€15.00</span></span></span>
@@ -1232,6 +1272,55 @@
     <span class="caption"><span class="name">Blau Marmor</span><span class="price"><span lang="de">15,00 €</span><span lang="en">€15.00</span></span></span>
   </a></div>
       <section class="cat-copy"><h2><span lang="de">Angenehm für empfindliche Ohren</span><span lang="en">Gentle on sensitive ears</span></h2><p><span lang="de">Die Steckerstifte bestehen aus hautfreundlichem, nickelfreiem Edelstahl und werden fest in den Polymer Clay eingearbeitet. Durch das geringe Gewicht sitzen auch größere Statement-Stecker ruhig und sicher am Ohr.</span><span lang="en">Our posts are made from skin-friendly, nickel-free stainless steel embedded securely into the clay, keeping even larger studs light and balanced.</span></p><h2><span lang="de">Jedes Paar ein Einzelstück</span><span lang="en">True one-of-a-kind pairs</span></h2><p><span lang="de">Bei ZWEIERLEI entstehen keine Massenserien: Marmorierungen, Texturen und Farbkombinationen mischen Kathi &amp; Soni von Hand, sodass jedes Paar nur einmal existiert oder in winziger Auflage entsteht.</span><span lang="en">No mass production: Kathi &amp; Soni hand-mix every marble pattern, texture, and palette so each pair carries its own character.</span></p><h2><span lang="de">Alltag, Geschenk &amp; Versand</span><span lang="en">Everyday wear &amp; dispatch</span></h2><p><span lang="de">Ob zurückhaltend in Schwarz, Creme und Salbei oder leuchtend in Kobaltblau und Beere – unsere Ohrstecker passen zu schlichten Outfits genauso wie zu besonderen Anlässen. Versand immer montags innerhalb Deutschlands.</span><span lang="en">From understated black, cream, and sage to vivid cobalt and berry – dispatched every Monday within Germany (€5.99, free from €99).</span></p></section>
+      <script>
+    (() => {
+      const area = document.querySelector('.cat-filters');
+      const tabs = [...area.querySelectorAll('[data-category-path]')];
+      const choices = [...area.querySelectorAll('[data-cat-color]')];
+      const cards = [...document.querySelectorAll('.grid > .card')];
+      const mobile = area.querySelector('select');
+      const clear = document.querySelector('[data-cat-clear]');
+      const empty = document.querySelector('.cat-empty');
+      const results = document.querySelector('.cat-filter-results');
+      const locale = document.documentElement;
+      const names = [["Alle","All"],["Creolen","Hoops"],["Stecker","Studs"],["Hänger","Drop Earrings"]];
+      const readColor = () => choices.some(x => x.dataset.catColor === location.hash.slice(1)) ? location.hash.slice(1) : '';
+      function render() {
+        const color = readColor();
+        let visible = 0;
+        for (const card of cards) {
+          card.hidden = Boolean(color && !card.dataset.tags.split(' ').includes(color));
+          if (!card.hidden) visible++;
+        }
+        const en = locale.lang === 'en';
+        for (const b of choices) b.setAttribute('aria-pressed', String(b.dataset.catColor === color));
+        for (const a of tabs) {
+          const u = new URL(a.dataset.categoryPath, location.origin);
+          if (en) u.searchParams.set('lang', 'en');
+          if (color) u.hash = color;
+          a.href = u.href;
+        }
+        [...mobile.options].forEach((o,i) => { o.textContent = names[i][en ? 1 : 0]; });
+        mobile.value = location.pathname;
+        clear.hidden = !color;
+        empty.hidden = visible > 0;
+        results.textContent = en ? visible + ' matching pieces' : visible + ' passende Stücke';
+      }
+      function setColor(color) {
+        const u = new URL(location.href);
+        u.hash = color;
+        history.replaceState(history.state, '', u);
+        render();
+      }
+      for (const b of choices) b.addEventListener('click', () => setColor(readColor() === b.dataset.catColor ? '' : b.dataset.catColor));
+      clear.addEventListener('click', () => { setColor(''); choices[0].focus(); });
+      mobile.addEventListener('change', () => { location.href = tabs.find(a => a.dataset.categoryPath === mobile.value).href; });
+      window.addEventListener('hashchange', render);
+      window.addEventListener('pageshow', render);
+      new MutationObserver(render).observe(locale,{attributes:true,attributeFilter:['lang']});
+      render();
+    })();
+  </script>
     </div>
   <section class="drop" id="drop">
   <h2><span lang="de">Neues von ZWEIERLEI</span><span lang="en">News from ZWEIERLEI</span></h2>
