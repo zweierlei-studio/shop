@@ -70,6 +70,7 @@
   const shareBody = document.querySelector("[data-share-body]");
   const checkoutBtn = document.querySelector("[data-checkout-btn]");
   const cartFeedback = document.querySelector("[data-cart-feedback]");
+  const wishlistFeedback = document.querySelector("[data-wishlist-feedback]");
   const lightbox = document.querySelector("[data-lightbox]");
   const lightboxImg = document.querySelector("[data-lightbox-img]");
   const lightboxAiNote = document.querySelector("[data-lightbox-ai-note]");
@@ -408,6 +409,10 @@
   }
   function openWishlist(trigger) {
     if (!wishlistDrawer) return;
+    if (wishlistFeedback) {
+      wishlistFeedback.textContent = "";
+      wishlistFeedback.dataset.error = "false";
+    }
     renderWishlistUI();
     showDrawer(wishlistDrawer, trigger);
   }
@@ -615,6 +620,9 @@
     cartDrawer.querySelectorAll("[data-remove-line]").forEach(button => {
       button.disabled = cartBusy;
     });
+    wishlistDrawer?.querySelectorAll("[data-wish-to-cart]").forEach(button => {
+      button.disabled = cartBusy || button.dataset.inCart === "true";
+    });
   }
 
   function setCartBusy(busy) {
@@ -622,7 +630,7 @@
     syncCartControls();
   }
 
-  async function addVariantToCart(variantId, openDrawerAfter = true, giftCard = false, trigger) {
+  async function addVariantToCart(variantId, openDrawerAfter = true, giftCard = false, trigger, options = {}) {
     if (cartBusy || !variantId) return { ok: false, message: t("cart_wait") };
     if (cartVariantIds().has(variantId)) {
       if (openDrawerAfter) openCart(trigger);
@@ -683,7 +691,11 @@
           return { ok: false, message: t("cart_check_err") };
         }
         const addedProd = catalog.find((p) => p.variants?.nodes?.some((v) => v.id === variantId));
-        if (addedProd) trackEvent("in-warenkorb", { sku: skuFromHandle(addedProd.handle) });
+        if (addedProd) {
+          const sku = skuFromHandle(addedProd.handle);
+          trackEvent("in-warenkorb", { sku });
+          if (options?.fromWishlist) trackEvent("merkliste-zu-warenkorb", { sku });
+        }
         if (openDrawerAfter) openCart(trigger);
         return { ok: true, message: t("cart_added") };
       }
@@ -854,6 +866,10 @@
     if (!items.length) {
       body.innerHTML = `<div class="sig-empty"><p>${esc(t("wishlist_empty_title"))}</p><p style="font-size:12.5px;color:var(--muted);max-width:28ch;margin:0 auto;">${esc(t("wishlist_empty_sub"))}</p></div>`;
       if (foot) foot.hidden = true;
+      if (wishlistFeedback) {
+        wishlistFeedback.textContent = "";
+        wishlistFeedback.dataset.error = "false";
+      }
       return;
     }
 
@@ -864,19 +880,20 @@
         const imgUrl = p.images?.nodes?.[0]?.url || p.featuredImage?.url || "";
         const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
         const price = variant?.price || p.priceRange?.minVariantPrice;
-        const avail = Boolean(p.availableForSale && variant?.availableForSale);
+        const avail = Boolean(p.availableForSale && variant?.availableForSale && variant?.id);
         const alreadyInCart = Boolean(variant?.id && inCart.has(variant.id));
+        const titleText = p.title || t("cart_item_title");
         return `
           <li class="sig-cart-item">
-            <a class="sig-cart-item__img" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(t("cart_item_title"))}">` : ""}</a>
+            <a class="sig-cart-item__img" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(titleText)}">` : ""}</a>
             <div class="sig-cart-item__body">
-              <a class="sig-cart-item__title" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" data-drawer-nav>${esc(formatMoney(price))}</a>
-              <span class="sig-cart-item__price">${esc(avail ? t("wishlist_item_avail") : t("wishlist_item_sold"))}</span>
+              <a class="sig-cart-item__title" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" data-drawer-nav>${esc(titleText)}</a>
+              <span class="sig-cart-item__price">${esc(formatMoney(price))} · ${esc(avail ? t("wishlist_item_avail") : t("wishlist_item_sold"))}</span>
               <div class="sig-wish-actions">
                 ${
                   avail
-                    ? `<button class="sig-wish-add" type="button" data-wish-to-cart="${esc(variant.id)}" ${alreadyInCart ? "disabled" : ""}>${esc(alreadyInCart ? t("btn_in_cart_check") : t("btn_add_to_cart"))}</button>`
-                    : ""
+                    ? `<button class="sig-wish-add" type="button" data-wish-to-cart="${esc(variant.id)}" data-wish-handle="${esc(p.handle)}" data-in-cart="${alreadyInCart ? "true" : "false"}" ${alreadyInCart || cartBusy ? "disabled" : ""} aria-disabled="${alreadyInCart ? "true" : "false"}">${esc(alreadyInCart ? t("btn_in_cart_check") : t("btn_add_to_cart"))}</button>`
+                    : `<span class="sig-wish-status sig-wish-status--sold">${esc(t("pill_sold"))}</span>`
                 }
                 <button class="sig-remove" type="button" data-remove-wish="${esc(p.handle)}">${esc(t("cart_remove"))}</button>
               </div>
@@ -893,8 +910,68 @@
     );
     body.querySelectorAll("[data-wish-to-cart]").forEach((b) =>
       b.addEventListener("click", async () => {
+        const variantId = b.dataset.wishToCart;
+        if (!variantId || b.disabled || b.hasAttribute("aria-busy")) return;
+        if (cartBusy) {
+          if (wishlistFeedback) {
+            wishlistFeedback.dataset.error = "true";
+            wishlistFeedback.textContent = t("cart_busy");
+          }
+          return;
+        }
+        if (cartVariantIds().has(variantId)) {
+          renderWishlistUI();
+          if (wishlistFeedback) {
+            wishlistFeedback.dataset.error = "false";
+            wishlistFeedback.textContent = t("cart_already_in");
+          }
+          return;
+        }
         b.disabled = true;
-        await addVariantToCart(b.dataset.wishToCart, true);
+        b.setAttribute("aria-busy", "true");
+        b.textContent = t("cart_adding");
+        if (wishlistFeedback) {
+          wishlistFeedback.dataset.error = "false";
+          wishlistFeedback.textContent = "";
+        }
+        const res = await addVariantToCart(variantId, true, false, b, { fromWishlist: true });
+        b.removeAttribute("aria-busy");
+        if (res.ok) {
+          if (cartFeedback) {
+            cartFeedback.dataset.error = "false";
+            cartFeedback.textContent = res.message;
+          }
+          return;
+        }
+        if (["MERCHANDISE_OUT_OF_STOCK", "OUT_OF_STOCK"].includes(res.code)) {
+          const prod = catalog.find((x) => x.handle === b.dataset.wishHandle);
+          if (prod) {
+            prod.availableForSale = false;
+            prod.variants?.nodes?.forEach((v) => {
+              if (v.id === variantId) v.availableForSale = false;
+            });
+          }
+          renderWishlistUI();
+          if (wishlistFeedback) {
+            wishlistFeedback.dataset.error = "true";
+            wishlistFeedback.textContent = t("cart_oos");
+          }
+          return;
+        }
+        if (cartVariantIds().has(variantId)) {
+          renderWishlistUI();
+          if (wishlistFeedback) {
+            wishlistFeedback.dataset.error = "false";
+            wishlistFeedback.textContent = t("cart_already_in");
+          }
+          return;
+        }
+        b.disabled = false;
+        b.textContent = t("btn_add_to_cart");
+        if (wishlistFeedback) {
+          wishlistFeedback.dataset.error = "true";
+          wishlistFeedback.textContent = res.message || t("cart_add_err");
+        }
       })
     );
     body.querySelectorAll("[data-drawer-nav]").forEach((a) => a.addEventListener("click", closeDrawers));
@@ -1684,7 +1761,8 @@
 
             <div class="sig-pdp__info">
               <div class="sig-pdp__head">
-                <h1 class="sig-pdp__price">${esc(formatMoney(price))}</h1>
+                <h1 class="sig-pdp__title">${esc(p.title || "")}</h1>
+                <p class="sig-pdp__price">${esc(formatMoney(price))}</p>
                 <p class="sig-pdp__tax"><button class="sig-pdp__tax-link" type="button" data-open-shipping>${esc(t("pdp_tax_shipping_link"))}</button> · ${esc(t("pdp_tax_vat_note"))}</p>
               </div>
 
