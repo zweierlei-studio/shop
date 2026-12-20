@@ -71,6 +71,8 @@
   const checkoutBtn = document.querySelector("[data-checkout-btn]");
   const cartFeedback = document.querySelector("[data-cart-feedback]");
   const wishlistFeedback = document.querySelector("[data-wishlist-feedback]");
+  const wishlistAddAllBtn = document.querySelector("[data-wish-add-all]");
+  const wishlistOpenCartBtn = document.querySelector("[data-wish-open-cart]");
   const lightbox = document.querySelector("[data-lightbox]");
   const lightboxImg = document.querySelector("[data-lightbox-img]");
   const lightboxAiNote = document.querySelector("[data-lightbox-ai-note]");
@@ -84,6 +86,7 @@
   let shopPolicies = {};
   let cart = null;
   let cartBusy = false;
+  let wishlistBulkBusy = false;
   const GALLERY_PAGE_SIZE = 72;
   const POPULARITY_TOP_COUNT = 20;
   const POPULARITY_POOL_SIZE = 45;
@@ -445,6 +448,8 @@
   document.querySelectorAll("[data-open-cart]").forEach((b) => b.addEventListener("click", () => openCart(b)));
   document.querySelectorAll("[data-open-wishlist]").forEach((b) => b.addEventListener("click", () => openWishlist(b)));
   document.querySelectorAll("[data-share-wishlist]").forEach((b) => b.addEventListener("click", () => openWishlistShareSheet(b)));
+  wishlistOpenCartBtn?.addEventListener("click", () => openCart(wishlistOpenCartBtn));
+  wishlistAddAllBtn?.addEventListener("click", () => addAllAvailableFromWishlist());
   document.querySelectorAll("[data-drawer-close]").forEach((b) => b.addEventListener("click", closeDrawers));
   backdrop.addEventListener("click", closeDrawers);
   document.addEventListener("keydown", (e) => {
@@ -615,14 +620,32 @@
     return ids;
   }
 
+  function syncWishlistFooterControls() {
+    const inCart = cartVariantIds();
+    const addable = getAddableWishlistTargets(inCart);
+    if (wishlistAddAllBtn) {
+      const showBulk = wishlistBulkBusy || addable.length >= 2;
+      wishlistAddAllBtn.hidden = !showBulk;
+      wishlistAddAllBtn.disabled = wishlistBulkBusy || cartBusy || addable.length < 2;
+      wishlistAddAllBtn.textContent = wishlistBulkBusy ? t("wishlist_adding_all") : t("wishlist_add_all_btn");
+    }
+    if (wishlistOpenCartBtn) {
+      const totalQty = cart?.totalQuantity || 0;
+      wishlistOpenCartBtn.hidden = totalQty === 0;
+      wishlistOpenCartBtn.disabled = wishlistBulkBusy;
+      if (totalQty > 0) wishlistOpenCartBtn.textContent = t("wishlist_open_cart_btn", { n: totalQty });
+    }
+  }
+
   function syncCartControls() {
     checkoutBtn.disabled = cartBusy || !cart?.lines?.nodes?.length || !cart.checkoutUrl;
     cartDrawer.querySelectorAll("[data-remove-line]").forEach(button => {
       button.disabled = cartBusy;
     });
     wishlistDrawer?.querySelectorAll("[data-wish-to-cart]").forEach(button => {
-      button.disabled = cartBusy || button.dataset.inCart === "true";
+      button.disabled = cartBusy || wishlistBulkBusy || button.dataset.inCart === "true";
     });
+    syncWishlistFooterControls();
   }
 
   function setCartBusy(busy) {
@@ -855,10 +878,87 @@
     }
   }
 
+  function getAddableWishlistTargets(inCart = cartVariantIds()) {
+    const seen = new Set();
+    const out = [];
+    for (const h of wishlist) {
+      const p = catalog.find((x) => x.handle === h);
+      if (!p) continue;
+      const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
+      const avail = Boolean(p.availableForSale && variant?.availableForSale && variant?.id);
+      if (!avail || inCart.has(variant.id) || seen.has(variant.id)) continue;
+      seen.add(variant.id);
+      out.push({ p, variantId: variant.id });
+    }
+    return out;
+  }
+
+  async function addAllAvailableFromWishlist() {
+    if (wishlistBulkBusy || cartBusy) {
+      if (wishlistFeedback) {
+        wishlistFeedback.dataset.error = "true";
+        wishlistFeedback.textContent = t("cart_busy");
+      }
+      return;
+    }
+    const targets = getAddableWishlistTargets();
+    if (targets.length < 2) {
+      renderWishlistUI();
+      return;
+    }
+    const body = document.querySelector("[data-wishlist-drawer-body]");
+    const savedScroll = body ? body.scrollTop : 0;
+    wishlistBulkBusy = true;
+    syncCartControls();
+    if (wishlistFeedback) {
+      wishlistFeedback.dataset.error = "false";
+      wishlistFeedback.textContent = t("wishlist_adding_all");
+    }
+    let added = 0;
+    let failed = 0;
+    try {
+      for (const item of targets) {
+        if (cartVariantIds().has(item.variantId)) continue;
+        const res = await addVariantToCart(item.variantId, false, false, null, { fromWishlist: true });
+        if (res.ok) {
+          added++;
+        } else if (["MERCHANDISE_OUT_OF_STOCK", "OUT_OF_STOCK"].includes(res.code)) {
+          failed++;
+          item.p.availableForSale = false;
+          item.p.variants?.nodes?.forEach((v) => {
+            if (v.id === item.variantId) v.availableForSale = false;
+          });
+        } else if (!cartVariantIds().has(item.variantId)) {
+          failed++;
+        }
+      }
+    } finally {
+      wishlistBulkBusy = false;
+      renderWishlistUI();
+      if (body) body.scrollTop = savedScroll;
+      syncCartControls();
+    }
+    if (wishlistFeedback) {
+      if (added > 0 && failed === 0) {
+        wishlistFeedback.dataset.error = "false";
+        wishlistFeedback.textContent = added === 1
+          ? t("wishlist_add_all_done_one")
+          : t("wishlist_add_all_done_many", { n: added });
+      } else if (added > 0 && failed > 0) {
+        wishlistFeedback.dataset.error = "true";
+        wishlistFeedback.textContent = t("wishlist_add_all_partial", { ok: added, fail: failed });
+      } else {
+        wishlistFeedback.dataset.error = "true";
+        wishlistFeedback.textContent = t("wishlist_add_all_none");
+      }
+    }
+  }
+
   function renderWishlistUI() {
     const body = document.querySelector("[data-wishlist-drawer-body]");
     const foot = document.querySelector("[data-wishlist-drawer-foot]");
     if (!body) return;
+    const prevScrollTop = body.scrollTop;
     const items = wishlist
       .map((h) => catalog.find((p) => p.handle === h))
       .filter(Boolean);
@@ -870,6 +970,7 @@
         wishlistFeedback.textContent = "";
         wishlistFeedback.dataset.error = "false";
       }
+      syncWishlistFooterControls();
       return;
     }
 
@@ -884,7 +985,7 @@
         const alreadyInCart = Boolean(variant?.id && inCart.has(variant.id));
         const titleText = p.title || t("cart_item_title");
         return `
-          <li class="sig-cart-item">
+          <li class="sig-cart-item" data-wish-item="${esc(p.handle)}">
             <a class="sig-cart-item__img" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" data-drawer-nav>${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(titleText)}">` : ""}</a>
             <div class="sig-cart-item__body">
               <a class="sig-cart-item__title" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" data-drawer-nav>${esc(titleText)}</a>
@@ -892,7 +993,7 @@
               <div class="sig-wish-actions">
                 ${
                   avail
-                    ? `<button class="sig-wish-add" type="button" data-wish-to-cart="${esc(variant.id)}" data-wish-handle="${esc(p.handle)}" data-in-cart="${alreadyInCart ? "true" : "false"}" ${alreadyInCart || cartBusy ? "disabled" : ""} aria-disabled="${alreadyInCart ? "true" : "false"}">${esc(alreadyInCart ? t("btn_in_cart_check") : t("btn_add_to_cart"))}</button>`
+                    ? `<button class="sig-wish-add" type="button" data-wish-to-cart="${esc(variant.id)}" data-wish-handle="${esc(p.handle)}" data-in-cart="${alreadyInCart ? "true" : "false"}" ${alreadyInCart || cartBusy || wishlistBulkBusy ? "disabled" : ""} aria-disabled="${alreadyInCart ? "true" : "false"}">${esc(alreadyInCart ? t("btn_in_cart_check") : t("btn_add_to_cart"))}</button>`
                     : `<span class="sig-wish-status sig-wish-status--sold">${esc(t("pill_sold"))}</span>`
                 }
                 <button class="sig-remove" type="button" data-remove-wish="${esc(p.handle)}">${esc(t("cart_remove"))}</button>
@@ -901,17 +1002,20 @@
           </li>`;
       })
       .join("")}</ul>`;
+    body.scrollTop = prevScrollTop;
+    syncWishlistFooterControls();
 
     body.querySelectorAll("[data-remove-wish]").forEach((b) =>
       b.addEventListener("click", () => {
         toggleWish(b.dataset.removeWish);
-        (body.querySelector("[data-remove-wish]") || wishlistDrawer.querySelector("[data-drawer-close]")).focus();
+        (body.querySelector("[data-remove-wish]") || wishlistDrawer.querySelector("[data-drawer-close]")).focus({ preventScroll: true });
       })
     );
     body.querySelectorAll("[data-wish-to-cart]").forEach((b) =>
       b.addEventListener("click", async () => {
         const variantId = b.dataset.wishToCart;
-        if (!variantId || b.disabled || b.hasAttribute("aria-busy")) return;
+        const handle = b.dataset.wishHandle;
+        if (!variantId || b.disabled || b.hasAttribute("aria-busy") || wishlistBulkBusy) return;
         if (cartBusy) {
           if (wishlistFeedback) {
             wishlistFeedback.dataset.error = "true";
@@ -927,6 +1031,7 @@
           }
           return;
         }
+        const savedScroll = body.scrollTop;
         b.disabled = true;
         b.setAttribute("aria-busy", "true");
         b.textContent = t("cart_adding");
@@ -934,17 +1039,20 @@
           wishlistFeedback.dataset.error = "false";
           wishlistFeedback.textContent = "";
         }
-        const res = await addVariantToCart(variantId, true, false, b, { fromWishlist: true });
+        const res = await addVariantToCart(variantId, false, false, b, { fromWishlist: true });
         b.removeAttribute("aria-busy");
         if (res.ok) {
-          if (cartFeedback) {
-            cartFeedback.dataset.error = "false";
-            cartFeedback.textContent = res.message;
+          body.scrollTop = savedScroll;
+          if (wishlistFeedback) {
+            wishlistFeedback.dataset.error = "false";
+            wishlistFeedback.textContent = res.message;
           }
+          const nextFocus = body.querySelector(`[data-wish-item="${handle}"] [data-remove-wish]`);
+          nextFocus?.focus({ preventScroll: true });
           return;
         }
         if (["MERCHANDISE_OUT_OF_STOCK", "OUT_OF_STOCK"].includes(res.code)) {
-          const prod = catalog.find((x) => x.handle === b.dataset.wishHandle);
+          const prod = catalog.find((x) => x.handle === handle);
           if (prod) {
             prod.availableForSale = false;
             prod.variants?.nodes?.forEach((v) => {
@@ -952,6 +1060,7 @@
             });
           }
           renderWishlistUI();
+          body.scrollTop = savedScroll;
           if (wishlistFeedback) {
             wishlistFeedback.dataset.error = "true";
             wishlistFeedback.textContent = t("cart_oos");
@@ -960,6 +1069,7 @@
         }
         if (cartVariantIds().has(variantId)) {
           renderWishlistUI();
+          body.scrollTop = savedScroll;
           if (wishlistFeedback) {
             wishlistFeedback.dataset.error = "false";
             wishlistFeedback.textContent = t("cart_already_in");
@@ -995,6 +1105,7 @@
       if (sub) sub.textContent = formatMoney({ amount: 0, currencyCode: "EUR" });
       if (checkoutBtn) checkoutBtn.disabled = true;
       if (cartFeedback) cartFeedback.textContent = "";
+      syncWishlistFooterControls();
       return;
     }
 

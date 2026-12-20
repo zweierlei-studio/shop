@@ -2260,6 +2260,10 @@ html[data-theme="dark"] .sig-wish-btn__box {
   border: 1px solid var(--line);
 }
 
+#WishlistDrawer .sig-drawer__foot {
+  gap: 8px;
+}
+
 /* === Persönlicher Footer (Studio & Gründerinnen in einer Zeile) === */
 .sig-footer__top--inline {
   align-items: start;
