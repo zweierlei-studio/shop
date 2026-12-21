@@ -229,20 +229,28 @@
 
   function trackEvent(name, data) {
     try {
+      if (window.ZWE_ANALYTICS && typeof window.ZWE_ANALYTICS.trackEvent === "function") {
+        window.ZWE_ANALYTICS.trackEvent(name, data);
+        return;
+      }
       if (window.umami && typeof window.umami.track === "function") {
         window.umami.track(name, data);
       }
     } catch {}
   }
 
-  function trackPageView(virtualPath, attempt = 0) {
+  function trackPageView(virtualPath, meta = {}, attempt = 0) {
     try {
+      if (window.ZWE_ANALYTICS && typeof window.ZWE_ANALYTICS.trackPageView === "function") {
+        window.ZWE_ANALYTICS.trackPageView(virtualPath, meta);
+        return;
+      }
       if (window.umami && typeof window.umami.track === "function") {
         window.umami.track((props) => ({ ...props, url: virtualPath }));
         return;
       }
       if (attempt < 10) {
-        setTimeout(() => trackPageView(virtualPath, attempt + 1), 250);
+        setTimeout(() => trackPageView(virtualPath, meta, attempt + 1), 250);
       }
     } catch {}
   }
@@ -379,6 +387,7 @@
     drawer.inert = true;
     drawer.classList.remove("is-open");
     drawer.setAttribute("aria-hidden", "true");
+    try { window.ZWE_ANALYTICS?.setOverlayContext?.(null); } catch {}
     backdrop.classList.remove("is-open");
     document.body.classList.remove("drawer-open");
     for (const element of background) element.inert = false;
@@ -409,6 +418,7 @@
 
   function openCart(trigger) {
     showDrawer(cartDrawer, trigger);
+    try { window.ZWE_ANALYTICS?.setOverlayContext?.("cart"); } catch {}
   }
   function openWishlist(trigger) {
     if (!wishlistDrawer) return;
@@ -418,6 +428,7 @@
     }
     renderWishlistUI();
     showDrawer(wishlistDrawer, trigger);
+    try { window.ZWE_ANALYTICS?.setOverlayContext?.("wishlist"); } catch {}
   }
   const closeCart = closeDrawers;
 
@@ -732,6 +743,8 @@
 
   async function removeLineFromCart(lineId) {
     if (cartBusy || !cart?.id) return;
+    const removedLine = cart?.lines?.nodes?.find((l) => l.id === lineId);
+    const removedHandle = removedLine?.merchandise?.product?.handle || "";
     cartFeedback.dataset.error = "false";
     cartFeedback.textContent = t("cart_removing");
     setCartBusy(true);
@@ -753,6 +766,9 @@
       cart = result.cart;
       renderCartUI();
       syncQuickButtons();
+      if (removedHandle) {
+        trackEvent("aus-warenkorb", { sku: skuFromHandle(removedHandle) });
+      }
     } catch {
       cartFeedback.dataset.error = "true";
       cartFeedback.textContent = t("cart_remove_error");
@@ -1825,17 +1841,19 @@
     syncWishButtons();
   }
 
-  function renderProduct(handle) {
+  function renderProduct(handle, { trackView = true } = {}) {
     const p = catalog.find((x) => x.handle === handle);
     if (!p) {
       location.hash = "#/";
-      return;
+      return false;
     }
     headerLeft.innerHTML = `<a class="sig-back-link" href="#/" aria-label="${esc(t("back_aria"))}">← <span>${esc(t("back_label"))}</span></a>`;
     const imgs = productImages(p);
     const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
     const price = variant?.price || p.priceRange?.minVariantPrice;
-    trackEvent("stueck-angesehen", { sku: skuFromHandle(p.handle), preis: Number(price?.amount || 0) });
+    if (trackView) {
+      trackEvent("stueck-angesehen", { sku: skuFromHandle(p.handle), preis: Number(price?.amount || 0) });
+    }
     const sizeText = productSizeText(p);
     const related = sortCatalogList(catalog.filter((x) => x.availableForSale && x.isGiftCard !== true && x.handle !== p.handle)).slice(0, 4);
 
@@ -2060,7 +2078,7 @@
     });
   }
 
-  function renderRoute() {
+  function renderRoute({ isRerender = false } = {}) {
     if (!catalogLoaded) return;
     const h = location.hash || "#/";
     if (lightbox.open) lightbox.close();
@@ -2069,18 +2087,25 @@
     if (giftLink) { giftLink.hidden = !giftProduct(); giftLink.textContent = giftText("Gutschein","Gift card"); }
     if (h === "#/gutschein" && CONFIG.giftCardEnabled) {
       renderGiftCard();
-      trackPageView("/shop/gutschein");
+      if (!isRerender) {
+        trackPageView("/shop/gutschein", { route_id: "gift_card", page_group: "gift_card", sku: null });
+      }
     } else if (h.startsWith("#/stueck/")) {
       if (mainEl.querySelector(".sig-toolbar")) {
         returnGrid = { color: filterColor, form: filterForm, top: window.scrollY };
       }
       const handle = decodeURIComponent(h.replace("#/stueck/", ""));
-      renderProduct(handle);
-      trackPageView(`/shop/${skuFromHandle(handle)}`);
+      const sku = skuFromHandle(handle);
+      const rendered = renderProduct(handle, { trackView: !isRerender });
+      if (rendered !== false && !isRerender) {
+        trackPageView(`/shop/${sku}`, { route_id: "product_detail", page_group: "product", sku });
+      }
     } else if (h.startsWith("#/auswahl/")) {
       returnGrid = null;
       renderSharedSelection(h.replace("#/auswahl/", ""));
-      trackPageView("/shop/auswahl");
+      if (!isRerender) {
+        trackPageView("/shop/auswahl", { route_id: "shared_selection", page_group: "selection", sku: null });
+      }
     } else {
       const grid = history.state?.shopGrid || returnGrid;
       if (grid) {
@@ -2090,7 +2115,9 @@
       }
       returnGrid = null;
       renderGallery();
-      trackPageView("/shop");
+      if (!isRerender) {
+        trackPageView("/shop", { route_id: "shop_catalog", page_group: "catalog", sku: null });
+      }
     }
     window.scrollTo({ top, left: 0, behavior: "instant" });
   }
@@ -2119,7 +2146,7 @@
     location.hash = `#/stueck/${handle}`;
   });
 
-  window.addEventListener("hashchange", renderRoute);
+  window.addEventListener("hashchange", () => renderRoute());
   window.addEventListener("zweierlei:langchange", () => {
     updateFooterPolicies();
     renderCartUI();
@@ -2127,7 +2154,7 @@
     if (wishlistDrawer?.classList.contains("is-open")) renderWishlistUI();
     if (catalogLoaded) {
       const y = window.scrollY;
-      renderRoute();
+      renderRoute({ isRerender: true });
       window.scrollTo({ top: y, left: 0, behavior: "instant" });
     }
   });

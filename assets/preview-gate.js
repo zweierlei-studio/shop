@@ -69,15 +69,19 @@
       gate.setAttribute("aria-hidden", "false");
       if (!gateTracked) {
         gateTracked = true;
-        (function trackGateView(attempt) {
-          try {
-            if (window.umami && typeof window.umami.track === "function") {
-              window.umami.track((props) => ({ ...props, url: "/shop/gate" }));
-              return;
-            }
-          } catch {}
-          if (attempt < 20) setTimeout(() => trackGateView(attempt + 1), 250);
-        })(0);
+        if (window.ZWE_ANALYTICS && typeof window.ZWE_ANALYTICS.trackPageView === "function") {
+          window.ZWE_ANALYTICS.trackPageView("/shop/gate", { route_id: "shop_gate", page_group: "gate", sku: null, gateLocked: true });
+        } else {
+          (function trackGateView(attempt) {
+            try {
+              if (window.umami && typeof window.umami.track === "function") {
+                window.umami.track((props) => ({ ...props, url: "/shop/gate" }));
+                return;
+              }
+            } catch {}
+            if (attempt < 20) setTimeout(() => trackGateView(attempt + 1), 250);
+          })(0);
+        }
       }
     }
   }
@@ -216,7 +220,9 @@
           throw new Error("Brevo did not confirm the submission");
         }
 
-        if (window.umami && typeof window.umami.track === "function") {
+        if (window.ZWE_ANALYTICS && typeof window.ZWE_ANALYTICS.trackEvent === "function") {
+          window.ZWE_ANALYTICS.trackEvent("drop-benachrichtigung", { sprache: lang });
+        } else if (window.umami && typeof window.umami.track === "function") {
           try { window.umami.track("drop-benachrichtigung", { sprache: lang }); } catch {}
         }
         if (notifyInput) notifyInput.value = "";

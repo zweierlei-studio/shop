@@ -538,8 +538,12 @@
     try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
     applyDom(currentLang);
     window.dispatchEvent(new CustomEvent("zweierlei:langchange", { detail: { lang: currentLang } }));
-    if (fromUser && window.umami && typeof window.umami.track === "function") {
-      try { window.umami.track("sprache-umgeschaltet", { sprache: currentLang, seite: "/shop" }); } catch {}
+    if (fromUser) {
+      if (window.ZWE_ANALYTICS && typeof window.ZWE_ANALYTICS.trackEvent === "function") {
+        window.ZWE_ANALYTICS.trackEvent("sprache-umgeschaltet", { sprache: currentLang, seite: "/shop" });
+      } else if (window.umami && typeof window.umami.track === "function") {
+        try { window.umami.track("sprache-umgeschaltet", { sprache: currentLang, seite: "/shop" }); } catch {}
+      }
     }
   }
 
