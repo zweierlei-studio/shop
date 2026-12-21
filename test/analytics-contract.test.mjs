@@ -272,3 +272,22 @@ test('reconcileShopifyOrders excludes test/cancelled, applies refunds to net KPI
   assert.equal(suppressed.sample_size_suppressed, true);
   assert.equal(suppressed.metrics, null);
 });
+
+test('getCartAttributionAttributes emits only non-PII allowlisted attributes and respects opt-out/consent', () => {
+  const win = makeMockWindow({
+    search: '?utm_source=instagram&utm_medium=story&utm_campaign=drop01&email=kunde@example.com',
+  });
+  const tr = mod.createBrowserTracker(win);
+  assert.deepEqual(tr.getCartAttributionAttributes(), [
+    {key: 'drop_id', value: 'drop-01-2026-12'},
+    {key: 'utm_source', value: 'instagram'},
+    {key: 'utm_medium', value: 'story'},
+    {key: 'utm_campaign', value: 'drop01'},
+  ]);
+
+  const optedOut = mod.createBrowserTracker(makeMockWindow({search: '?notrack=1&utm_source=instagram'}));
+  assert.deepEqual(optedOut.getCartAttributionAttributes(), []);
+
+  const noConsent = mod.createBrowserTracker(makeMockWindow({search: '?utm_source=instagram', analyticsConsent: false}));
+  assert.deepEqual(noConsent.getCartAttributionAttributes(), []);
+});

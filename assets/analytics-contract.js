@@ -196,6 +196,20 @@
     };
   }
 
+  function buildCartAttributes(dropId, landingUtms) {
+    const attrs = [];
+    const cleanDrop = sanitizeCampaignValue(dropId);
+    if (cleanDrop) attrs.push({ key: "drop_id", value: cleanDrop });
+    if (landingUtms && typeof landingUtms === "object") {
+      for (const k of ALLOWED_CAMPAIGN_PARAMS) {
+        if (k === "drop_id") continue;
+        const v = sanitizeCampaignValue(landingUtms[k]);
+        if (v) attrs.push({ key: k, value: v });
+      }
+    }
+    return attrs;
+  }
+
   function buildPageViewUrl(virtualPath, landingUtms, isInitialLanding) {
     const cleanPath = String(virtualPath || "/shop").split("?")[0].split("#")[0] || "/shop";
     if (!isInitialLanding || !landingUtms) return cleanPath;
@@ -454,12 +468,22 @@
       };
     }
 
+    function getCartAttributionAttributes() {
+      try {
+        if (!isAllowed() || !isV2Enabled(win)) return [];
+        return buildCartAttributes(state.dropId, state.landingAttribution);
+      } catch {
+        return [];
+      }
+    }
+
     return {
       SCHEMA_VERSION,
       EVENT_CONTRACT,
       trackPageView,
       trackEvent,
       setOverlayContext,
+      getCartAttributionAttributes,
       isAllowed,
       getState,
     };
@@ -580,6 +604,7 @@
     resolveShopRoute,
     resolveDropId,
     parseLandingAttribution,
+    buildCartAttributes,
     buildPageViewUrl,
     resolveEventNames,
     sanitizeEventData,

@@ -672,16 +672,19 @@
     }
     setCartBusy(true);
     try {
+      const cartAttrs = (() => {
+        try { return window.ZWE_ANALYTICS?.getCartAttributionAttributes?.() || []; } catch { return []; }
+      })();
       let result;
       if (!cart?.id) {
         const data = await gql(
-          `mutation CartCreate($lines: [CartLineInput!]) @inContext(country: DE, language: DE) {
-            cartCreate(input: { lines: $lines }) {
+          `mutation CartCreate($lines: [CartLineInput!], $attributes: [AttributeInput!]) @inContext(country: DE, language: DE) {
+            cartCreate(input: { lines: $lines, attributes: $attributes }) {
               cart { ${CART_FIELDS} }
               userErrors { code message }
             }
           }`,
-          { lines: [{ merchandiseId: variantId, quantity: 1 }] }
+          { lines: [{ merchandiseId: variantId, quantity: 1 }], attributes: cartAttrs }
         );
         result = data.cartCreate;
       } else {
@@ -702,13 +705,13 @@
           .filter((l) => l.merchandise?.id)
           .map((l) => ({ merchandiseId: l.merchandise.id, quantity: l.quantity || 1 }));
         const retryData = await gql(
-          `mutation CartRecreate($lines: [CartLineInput!]) @inContext(country: DE, language: DE) {
-            cartCreate(input: { lines: $lines }) {
+          `mutation CartRecreate($lines: [CartLineInput!], $attributes: [AttributeInput!]) @inContext(country: DE, language: DE) {
+            cartCreate(input: { lines: $lines, attributes: $attributes }) {
               cart { ${CART_FIELDS} }
               userErrors { code message }
             }
           }`,
-          { lines: [...existingLines, { merchandiseId: variantId, quantity: 1 }] }
+          { lines: [...existingLines, { merchandiseId: variantId, quantity: 1 }], attributes: cartAttrs }
         );
         result = retryData.cartCreate;
       }
@@ -1236,7 +1239,7 @@
     return `
       <article class="sig-card">
         <div class="sig-card__media">
-          <a class="sig-card__link" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}" aria-label="${esc(p.title)}">
+          <a class="sig-card__link" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}"${typeof idx === "number" ? ` data-grid-pos="${idx + 1}"` : ""} aria-label="${esc(p.title)}">
             ${primary ? `<img class="sig-card__img" src="${esc(cdnImg(primary.url, 560))}"${pSrcset ? ` srcset="${esc(pSrcset)}" sizes="(max-width:740px) 48vw, (max-width:1100px) 32vw, 24vw"` : ""} alt="${esc(primary.altText || p.title)}" width="800" height="1000" loading="${eager ? "eager" : "lazy"}" decoding="async"${idx === 0 ? ' fetchpriority="high"' : ""}>` : ""}
             ${secondary ? `<img class="sig-card__img sig-card__img--alt" src="${esc(cdnImg(secondary.url, 560))}" alt="${esc(secondary.altText || p.title)}" width="800" height="1000" loading="lazy" decoding="async">` : ""}
           </a>
@@ -1256,7 +1259,7 @@
           }
         </div>
         <div class="sig-card__meta">
-          <a class="sig-card__price" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}">${esc(formatMoney(price))}</a>
+          <a class="sig-card__price" href="/stueck/${esc(p.handle)}/" data-piece-handle="${esc(p.handle)}"${typeof idx === "number" ? ` data-grid-pos="${idx + 1}"` : ""}>${esc(formatMoney(price))}</a>
           <span class="sig-card__feedback" data-quick-feedback role="status" aria-live="polite" aria-atomic="true"></span>
         </div>
       </article>`;
@@ -1852,7 +1855,12 @@
     const variant = p.variants?.nodes?.find((v) => v.availableForSale) || p.variants?.nodes?.[0];
     const price = variant?.price || p.priceRange?.minVariantPrice;
     if (trackView) {
-      trackEvent("stueck-angesehen", { sku: skuFromHandle(p.handle), preis: Number(price?.amount || 0) });
+      const clickMeta = pendingPieceClick && pendingPieceClick.handle === p.handle ? pendingPieceClick : null;
+      pendingPieceClick = null;
+      const viewData = { sku: skuFromHandle(p.handle), preis: Number(price?.amount || 0) };
+      if (clickMeta?.grid_position) viewData.grid_position = clickMeta.grid_position;
+      if (clickMeta) viewData.filter_active = clickMeta.filter_active;
+      trackEvent("stueck-angesehen", viewData);
     }
     const sizeText = productSizeText(p);
     const related = sortCatalogList(catalog.filter((x) => x.availableForSale && x.isGiftCard !== true && x.handle !== p.handle)).slice(0, 4);
@@ -2035,6 +2043,7 @@
   // Save on the overview entry before a product link changes the hash. A new
   // overview link has no history state, so retain the origin through related items.
   let returnGrid = null;
+  let pendingPieceClick = null;
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (!event.target.closest('a[href^="#/stueck/"]') || !mainEl.querySelector(".sig-toolbar")) return;
@@ -2142,6 +2151,10 @@
     if (!a) return;
     const handle = a.dataset.pieceHandle;
     if (!handle) return;
+    const gPos = Number(a.dataset.gridPos || 0);
+    pendingPieceClick = gPos > 0
+      ? { handle, grid_position: gPos, filter_active: filterColor !== "alle" || filterForm !== "alle" }
+      : null;
     event.preventDefault();
     location.hash = `#/stueck/${handle}`;
   });
