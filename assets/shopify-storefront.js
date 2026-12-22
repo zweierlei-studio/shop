@@ -334,7 +334,6 @@
     writeThemeCookie(mode);
     if (themeMeta) themeMeta.setAttribute("content", mode === "dark" ? "#0b0b0b" : "#ffffff");
     document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(mode === "dark")));
-    syncStudioThemeLinks(mode);
   }
   applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
   document.querySelectorAll("[data-theme-toggle]").forEach((b) =>
@@ -360,13 +359,6 @@
     const a = e.target?.closest?.("a[href]");
     if (!a) return;
     const href = (a.getAttribute("href") || "").trim();
-    if (/^https?:\/\/(www\.)?zweierlei\.studio(\/|$|\?)/i.test(href)) {
-      try {
-        const u = new URL(href);
-        u.searchParams.set("theme", document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
-        a.setAttribute("href", u.toString());
-      } catch {}
-    }
     if (/instagram\.com/i.test(href)) {
       trackEvent("instagram-klick", { seite: "/shop" });
     } else if (/^mailto:/i.test(href)) {
