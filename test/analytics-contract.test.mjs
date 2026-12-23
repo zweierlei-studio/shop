@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const mod = require('../assets/analytics-contract.js');
@@ -290,4 +291,17 @@ test('getCartAttributionAttributes emits only non-PII allowlisted attributes and
 
   const noConsent = mod.createBrowserTracker(makeMockWindow({search: '?utm_source=instagram', analyticsConsent: false}));
   assert.deepEqual(noConsent.getCartAttributionAttributes(), []);
+});
+
+test('cross-domain links never rewrite ?theme= while shared theme cookie and legacy inbound ?theme= remain intact', () => {
+  const sfSrc = readFileSync(new URL('../assets/shopify-storefront.js', import.meta.url), 'utf8');
+  const pieceSrc = readFileSync(new URL('../assets/piece.js', import.meta.url), 'utf8');
+  const idxSrc = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(/syncStudioThemeLinks/.test(sfSrc), false);
+  assert.equal(/searchParams\.set\(['"]theme['"]/.test(sfSrc), false);
+  assert.equal(/searchParams\.set\(['"]theme['"]/.test(pieceSrc), false);
+  assert.equal(/zweierlei_theme=/.test(sfSrc), true, 'shared theme cookie must stay intact');
+  assert.equal(/searchParams\.get\("theme"\)/.test(idxSrc), true, 'legacy inbound ?theme= handling must stay intact');
+  assert.equal(/searchParams\.delete\("theme"\)/.test(idxSrc), true, 'legacy inbound ?theme= must be stripped');
+  assert.equal(/<link rel="canonical" href="https:\/\/shop\.zweierlei\.studio\/">/.test(idxSrc), true);
 });

@@ -316,17 +316,6 @@
       document.cookie = "zweierlei_theme=" + mode + dom + "; path=/; max-age=31536000; SameSite=Lax" + sec;
     } catch {}
   }
-  function syncStudioThemeLinks(mode) {
-    document.querySelectorAll("a[href]").forEach((a) => {
-      const raw = (a.getAttribute("href") || "").trim();
-      if (!/^https?:\/\/(www\.)?zweierlei\.studio(\/|$|\?)/i.test(raw)) return;
-      try {
-        const u = new URL(raw);
-        u.searchParams.set("theme", mode);
-        a.setAttribute("href", u.toString());
-      } catch {}
-    });
-  }
   function applyTheme(t) {
     const mode = t === "light" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", mode);
