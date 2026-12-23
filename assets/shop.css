@@ -311,20 +311,69 @@ html[data-theme="dark"] .sig-icon-btn .icon-sun {
 }
 
 .sig-cart-btn {
+  width: 40px;
   min-height: 44px;
-  padding: 0 2px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  justify-content: center;
   color: var(--ink);
+  transition: opacity 0.16s ease;
 }
 
-.sig-cart-btn__label {
-  display: none;
+.sig-cart-btn:hover {
+  opacity: 0.68;
+}
+
+.sig-cart-btn__icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
+
+.sig-cart-btn__svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.sig-cart-btn__badge {
+  position: absolute;
+  right: -5px;
+  bottom: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 0 0 1.5px var(--bg);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.sig-cart-btn__badge[hidden] {
+  display: none !important;
+}
+
+@keyframes sig-cart-badge-pop {
+  0% { transform: scale(0.72); }
+  65% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.sig-cart-btn__badge.is-bumped {
+  animation: sig-cart-badge-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sig-cart-btn__count {
@@ -1283,11 +1332,7 @@ html:has(.sig-modal[open]) {
 }
 
 /* === Responsive Breakpoints === */
-@media (min-width: 680px) and (max-width: 819px) {
-  .sig-toolbar__count {
-    display: block;
-  }
-}
+/* Katalog-Gesamtzahl bewusst ausgeblendet (nur Warenkorb-Badge am Bag) */
 
 @media (min-width: 680px) {
   .sig-grid {
@@ -1326,23 +1371,19 @@ html:has(.sig-modal[open]) {
     width: 34px;
   }
 
-  .sig-toolbar .sig-shop-actions {
-    justify-self: end;
+  .sig-header__right .sig-shop-actions {
+    gap: 2px;
+    padding-left: 8px;
+    margin-left: 4px;
+    border-left: 1px solid var(--line);
   }
 
-  .sig-toolbar .sig-shop-actions > button {
-    min-width: 44px;
-  }
-
-  .sig-toolbar .sig-cart-btn__label {
-    display: inline;
+  .sig-header__right .sig-shop-actions > button {
+    min-width: 40px;
   }
 }
 
 @media (min-width: 1040px) {
-  .sig-cart-btn__label {
-    display: inline;
-  }
 
   .sig-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1699,6 +1740,19 @@ html[data-theme="dark"] .sig-gate__logo {
     justify-content: center;
   }
 
+  .sig-toolbar-wrap {
+    position: sticky;
+    top: 64px;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  html[data-theme="dark"] .sig-toolbar-wrap {
+    background: rgba(11, 11, 11, 0.94);
+  }
+
   .sig-toolbar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -1730,7 +1784,7 @@ html[data-theme="dark"] .sig-gate__logo {
   }
 
   .sig-toolbar .sig-shop-actions > button {
-    min-width: 34px;
+    min-width: 36px;
     gap: 2px;
     padding: 0;
   }
@@ -2890,5 +2944,182 @@ main#MainContent {
 @media (min-width: 820px) {
   .sig-footer__grid {
     grid-template-columns: 1.8fr repeat(3, minmax(130px, 1fr));
+  }
+}
+
+
+/* === Katalog-Anzahl visuell ausblenden (Screenreader-Kontext bleibt erhalten) === */
+.sig-toolbar__count,
+.sig-load-more__meta {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* === Cart-Drawer „Passend dazu“ (1-Klick-Stecker aus derselben Farbwelt) === */
+.sig-cart-list .sig-cart-item:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.sig-cart-rec {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.sig-cart-rec__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.sig-cart-rec__title {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.sig-cart-rec__sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.sig-cart-rec__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sig-cart-rec__card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sig-cart-rec__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--media-bg);
+  overflow: hidden;
+}
+
+.sig-cart-rec__img-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sig-cart-rec__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sig-cart-rec__card:hover .sig-cart-rec__media img {
+    transform: scale(1.03);
+  }
+}
+
+.sig-cart-rec__add {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line-strong, var(--line));
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  transition: background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+}
+
+.sig-cart-rec__add:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.sig-cart-rec__add:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+
+.sig-cart-rec__price {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.2;
+}
+
+@media (max-width: 519px) {
+  .sig-drawer__body {
+    padding: 14px 16px;
+  }
+
+  .sig-cart-item {
+    grid-template-columns: 60px 1fr;
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+
+  .sig-cart-list {
+    gap: 12px;
+  }
+
+  .sig-cart-rec {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .sig-cart-rec__head {
+    margin-bottom: 8px;
+  }
+
+  .sig-cart-rec__grid {
+    gap: 8px;
+  }
+
+  .sig-cart-rec__media {
+    aspect-ratio: 1 / 1;
+  }
+
+  .sig-cart-rec__add {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+
+  .sig-cart-rec__price {
+    font-size: 11.5px;
+  }
+
+  .sig-drawer__foot {
+    padding: 14px 16px 18px;
+    gap: 8px;
   }
 }

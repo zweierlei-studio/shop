@@ -35,7 +35,7 @@ const tags = card.dataset.tags.split(' ');
 card.hidden = Boolean((shape && !tags.includes(shape)) || (color && !tags.includes(color)));
 if (!card.hidden) total++;
 }
-one('.meta').textContent = total + ' ' + t('Stück',total === 1 ? 'piece' : 'pieces');
+const metaEl = one('.meta'); if (metaEl) metaEl.textContent = total + ' ' + t('Stück',total === 1 ? 'piece' : 'pieces');
 one('.empty').hidden = total > 0;
 one('#archive').hidden = !one('#archive .card:not([hidden])');
 }
@@ -110,4 +110,91 @@ feedback.textContent=t('Das hat nicht geklappt. Versuch es noch einmal oder schr
 } finally { input.readOnly = button.disabled = false; }
 });
 })();
+})();
+
+// === Live Shopify Cart Bag + Badge (shared source of truth with main shop) ===
+(() => {
+  const CART_KEY = "zweierlei_shopify_cart_id_v2";
+  const ENDPOINT = "https://zweierlei.myshopify.com/api/2026-07/graphql.json";
+  const TOKEN = "6e50fcd185853e070a15c360efe4b5ce";
+  const root = document.documentElement;
+  const isEn = () => root.lang === "en";
+  const slot = document.querySelector(".collection-header__actions, .top nav");
+  if (!slot || slot.querySelector(".zwe-header-cart")) return;
+
+  const shopRootHref = (() => {
+    const brand = document.querySelector(".collection-brand[href], .top-links a[href*='shop'], .gallery-shop-nav a[href]");
+    if (brand) {
+      const raw = brand.getAttribute("href") || "";
+      if (raw.startsWith("../")) return raw.replace(/#.*$/, "") + "#/warenkorb";
+    }
+    return location.pathname.includes("/stueck/") ? "../../#/warenkorb" : "../#/warenkorb";
+  })();
+
+  const link = document.createElement("a");
+  link.className = "zwe-header-cart";
+  link.href = shopRootHref;
+  link.dataset.cartQty = "0";
+  link.innerHTML =
+    '<span class="zwe-header-cart__icon" aria-hidden="true">' +
+      '<svg class="zwe-header-cart__svg" width="18" height="18" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M5.5 8.5h13l.9 10.6a1.7 1.7 0 0 1-1.7 1.9H6.3a1.7 1.7 0 0 1-1.7-1.9l.9-10.6Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<path d="M9 8.5V6.7a3 3 0 0 1 6 0v1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' +
+      '</svg>' +
+      '<span class="zwe-header-cart__badge" data-cart-count hidden></span>' +
+    '</span>';
+  const live = document.createElement("span");
+  live.className = "sr-only";
+  live.setAttribute("role", "status");
+  live.setAttribute("aria-live", "polite");
+  live.setAttribute("aria-atomic", "true");
+  slot.append(link, live);
+
+  const badge = link.querySelector("[data-cart-count]");
+  let lastQty = 0;
+
+  function applyQty(qty) {
+    const n = Math.max(0, Number(qty) || 0);
+    lastQty = n;
+    link.dataset.cartQty = String(n);
+    const label = isEn()
+      ? (n === 0 ? "Bag, empty" : n === 1 ? "Bag, 1 item" : "Bag, " + n + " items")
+      : (n === 0 ? "Warenkorb, leer" : n === 1 ? "Warenkorb, 1 Artikel" : "Warenkorb, " + n + " Artikel");
+    link.setAttribute("aria-label", label);
+    link.setAttribute("title", isEn() ? "Bag" : "Warenkorb");
+    if (n === 0) {
+      badge.hidden = true;
+      badge.textContent = "";
+    } else {
+      badge.hidden = false;
+      badge.textContent = n > 99 ? "99+" : String(n);
+    }
+  }
+
+  async function syncFromShopify() {
+    let savedId = null;
+    try { savedId = localStorage.getItem(CART_KEY); } catch {}
+    if (!savedId) { applyQty(0); return; }
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": TOKEN },
+        body: JSON.stringify({ query: "query GetCartQty($id: ID!) { cart(id: $id) { totalQuantity } }", variables: { id: savedId } }),
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json?.data?.cart) {
+        applyQty(json.data.cart.totalQuantity);
+      } else {
+        try { localStorage.removeItem(CART_KEY); } catch {}
+        applyQty(0);
+      }
+    } catch {}
+  }
+
+  applyQty(0);
+  syncFromShopify();
+  window.addEventListener("storage", (e) => { if (e.key === CART_KEY) syncFromShopify(); });
+  window.addEventListener("pageshow", () => syncFromShopify());
+  new MutationObserver(() => applyQty(lastQty)).observe(root, { attributes: true, attributeFilter: ["lang"] });
 })();
