@@ -9,3 +9,28 @@
 .zwe-header-cart__svg{display:block;width:20px;height:20px}
 .zwe-header-cart__badge{position:absolute;right:-4px;bottom:-2px;min-width:13px;height:13px;padding:0 3px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--paper);box-shadow:0 0 0 1.25px var(--paper);font-size:8.5px;font-weight:700;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;pointer-events:none}
 .zwe-header-cart__badge[hidden]{display:none!important}
+
+/* === Mobile Header Spacing Fix für statische Seiten (/creolen/, /stueck/) === */
+@media(max-width:819px){
+  body[data-page="collection"] .collection-header__inner{grid-template-columns:98px minmax(0,1fr) 98px!important;gap:4px!important}
+  body[data-page="collection"] .collection-brand img{width:clamp(118px,36vw,156px)!important;max-width:100%}
+  body[data-page="collection"] .collection-header__actions{gap:0!important}
+  body[data-page="collection"] .collection-header__actions [data-lang-toggle]{min-width:26px!important;padding:0 2px!important}
+  body[data-page="collection"] .collection-header__actions [data-theme-toggle]{width:34px!important;min-width:34px!important}
+  body[data-page="collection"] .zwe-header-cart{width:36px!important;min-width:36px!important}
+  .top.top--gallery .wrap{grid-template-columns:98px minmax(0,1fr) 98px;gap:4px}
+  .top.top--gallery .wrap>a img{width:clamp(118px,36vw,156px)}
+  .top.top--gallery nav{gap:0}
+  .top.top--gallery [data-theme-toggle]{width:34px}
+  .top.top--gallery .zwe-header-cart{width:36px;min-width:36px}
+}
+@media(max-width:740px){
+  .top:not(.top--gallery) .wrap{height:auto;grid-template-columns:1fr auto;grid-template-rows:56px auto;row-gap:0;column-gap:8px}
+  .top:not(.top--gallery) .wrap>a{grid-column:1;grid-row:1;justify-self:start;display:inline-flex;align-items:center}
+  .top:not(.top--gallery) .wrap>a img{width:132px}
+  .top:not(.top--gallery) nav{grid-column:2;grid-row:1;justify-self:end;gap:2px}
+  .top:not(.top--gallery) nav button{min-width:28px}
+  .top:not(.top--gallery) [data-theme-toggle]{width:34px}
+  .top:not(.top--gallery) .zwe-header-cart{width:36px;min-width:36px}
+  .top:not(.top--gallery) .top-links{grid-column:1 / -1;grid-row:2;justify-self:stretch;justify-content:center;gap:22px;padding:10px 0;border-top:1px solid var(--rule)}
+}
