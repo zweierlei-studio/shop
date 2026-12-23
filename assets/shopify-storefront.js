@@ -876,7 +876,7 @@
       : wishlist;
     const count = activeHandles.length;
     document.querySelectorAll("[data-wish-count]").forEach((el) => {
-      el.textContent = `(${count})`;
+      el.textContent = count === 0 ? "" : (count > 99 ? "99+" : String(count));
       el.hidden = count === 0;
     });
     document.querySelectorAll("[data-open-wishlist]").forEach((btn) => {

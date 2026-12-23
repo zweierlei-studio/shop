@@ -330,32 +330,32 @@ html[data-theme="dark"] .sig-icon-btn .icon-sun {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 .sig-cart-btn__svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .sig-cart-btn__badge {
   position: absolute;
   right: -4px;
-  bottom: -1px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
+  bottom: -2px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--ink);
   color: var(--bg);
-  box-shadow: 0 0 0 1.5px var(--bg);
-  font-size: 9.5px;
-  font-weight: 600;
+  box-shadow: 0 0 0 1.25px var(--bg);
+  font-size: 8.5px;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
@@ -2183,13 +2183,12 @@ html[data-theme="dark"] .sig-gate__status.is-notice {
 
 /* === Merkliste (kleines Herz auf Karte, Header & Detailseite) === */
 .sig-wish-header-btn {
-  min-width: 36px;
+  width: 40px;
   min-height: 44px;
-  padding: 0 2px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   color: var(--ink);
   transition: opacity 0.16s ease;
 }
