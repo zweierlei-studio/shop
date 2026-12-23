@@ -137,9 +137,9 @@ feedback.textContent=t('Das hat nicht geklappt. Versuch es noch einmal oder schr
   link.dataset.cartQty = "0";
   link.innerHTML =
     '<span class="zwe-header-cart__icon" aria-hidden="true">' +
-      '<svg class="zwe-header-cart__svg" width="18" height="18" viewBox="0 0 24 24" fill="none">' +
-        '<path d="M5.5 8.5h13l.9 10.6a1.7 1.7 0 0 1-1.7 1.9H6.3a1.7 1.7 0 0 1-1.7-1.9l.9-10.6Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>' +
-        '<path d="M9 8.5V6.7a3 3 0 0 1 6 0v1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<svg class="zwe-header-cart__svg" width="16" height="16" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M5.2 8.2h13.6l.85 10.1a1.65 1.65 0 0 1-1.65 1.8H6a1.65 1.65 0 0 1-1.65-1.8l.85-10.1Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>' +
+        '<path d="M9 8.2V6.4a3 3 0 0 1 6 0v1.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>' +
       '</svg>' +
       '<span class="zwe-header-cart__badge" data-cart-count hidden></span>' +
     '</span>';
