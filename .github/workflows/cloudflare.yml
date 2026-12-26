@@ -1,0 +1,93 @@
+name: Cloudflare · zweierlei-shop
+'on':
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-zweierlei-shop
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'zweierlei-studio/shop' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.deleted == false &&
+      github.event.forced == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      WRANGLER_WRITE_LOGS: 'false'
+      NPM_CONFIG_FETCH_RETRIES: '0'
+      NPM_CONFIG_LOGS_MAX: '0'
+    steps:
+      - name: Checkout only the current main branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: refs/heads/main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Node 22.22.3
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22.22.3'
+          package-manager-cache: false
+
+      - name: Validate source and target
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = zweierlei-studio/shop
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(node --version)" = v22.22.3
+          test "$(git status --porcelain)" = ""
+          printf '%s  %s\n' 0e420316aba012351356102db659e13377ce8c36021562b8689d797fab780e88 .github/cloudflare/check.sh | sha256sum -c -
+          bash .github/cloudflare/check.sh
+
+      - name: Shop tests
+        run: node --test test/*.mjs
+
+      - name: Build static files
+        run: node cf-build.mjs
+
+      - name: Install locked Wrangler outside the checkout
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/cf-tools"
+          cp .github/cloudflare/package{,-lock}.json "$RUNNER_TEMP/cf-tools/"
+          cd "$RUNNER_TEMP/cf-tools"
+          npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=0
+          test "$(node -p "require('./node_modules/wrangler/package.json').version")" = 4.177.0
+
+      - name: Validate deployment without credentials
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' 0e420316aba012351356102db659e13377ce8c36021562b8689d797fab780e88 .github/cloudflare/check.sh | sha256sum -c -
+          bash .github/cloudflare/check.sh
+          node "$RUNNER_TEMP/cf-tools/node_modules/wrangler/wrangler-dist/cli.js" deploy --dry-run --config wrangler.jsonc --name zweierlei-shop
+
+      - name: Deploy only zweierlei-shop
+        if: success()
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "${CLOUDFLARE_ACCOUNT_ID:-}" =~ ^[0-9a-f]{32}$ ]] || { echo "::error::Missing or invalid account variable"; exit 1; }
+          test -n "${CLOUDFLARE_API_TOKEN:-}" || { echo "::error::Missing worker credential"; exit 1; }
+          printf '%s  %s\n' 0e420316aba012351356102db659e13377ce8c36021562b8689d797fab780e88 .github/cloudflare/check.sh | sha256sum -c -
+          bash .github/cloudflare/check.sh
+          node --require "$PWD/.github/cloudflare/stop.cjs" "$RUNNER_TEMP/cf-tools/node_modules/wrangler/wrangler-dist/cli.js" deploy --config wrangler.jsonc --name zweierlei-shop > /dev/null 2>&1 || {
+            code=$?
+            if [[ "$code" == 43 ]]; then echo "::error::HTTP 403 - stop"; elif [[ "$code" == 29 ]]; then echo "::error::HTTP 429 - stop"; else echo "::error::Deployment failed, check active deployment before continuing"; fi
+            exit "$code"
+          }

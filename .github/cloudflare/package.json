@@ -1,0 +1,8 @@
+{
+  "name": "r3-local-toolchain",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "wrangler": "4.177.0"
+  }
+}
