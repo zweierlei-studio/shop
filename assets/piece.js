@@ -57,6 +57,8 @@ one('#ai').hidden = i === 0;
 });
 function localize() {
 document.title = t(root.dataset.de,root.dataset.en);
+const description = one('meta[name="description"][data-de][data-en]');
+if(description) description.content = t(description.dataset.de, description.dataset.en);
 for(const el of all('[data-label]')){
 const [de,en] = el.dataset.label.split('|');
 el.title = t(de,en);
